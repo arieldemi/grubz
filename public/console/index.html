@@ -2104,20 +2104,20 @@
 	          </section>
 
           <section id="boxNowSection" class="hidden lg:col-span-2 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-end justify-between gap-3 border-b border-zinc-200 pb-3">
               <div>
-                <h2 class="text-xl font-extrabold">BOX NOW Integration</h2>
+                <h3 class="text-lg font-extrabold">BOX NOW Integration</h3>
                 <p class="text-sm text-zinc-500">Credentials, manual shipment creation, and staging tests.</p>
               </div>
-            </div>
-            <div class="flex flex-wrap gap-2" role="tablist" aria-label="BOX NOW sections">
-              <button id="boxNowTabSettings" class="btn-soft" type="button" data-boxnow-tab="settings">Settings</button>
-              <button id="boxNowTabShipping" class="btn-soft" type="button" data-boxnow-tab="shipping">Shipping</button>
-              <button id="boxNowTabPacking" class="btn-soft" type="button" data-boxnow-tab="packing">Packing</button>
-              <button id="boxNowTabPlayground" class="btn-soft" type="button" data-boxnow-tab="playground">Playground</button>
+              <div class="flex flex-wrap gap-2" role="tablist" aria-label="BOX NOW sections">
+                <button id="boxNowTabSettings" class="btn-soft" type="button" data-boxnow-tab="settings">Settings</button>
+                <button id="boxNowTabShipping" class="btn-soft" type="button" data-boxnow-tab="shipping">Shipping</button>
+                <button id="boxNowTabPacking" class="btn-soft" type="button" data-boxnow-tab="packing">Packing</button>
+                <button id="boxNowTabPlayground" class="btn-soft" type="button" data-boxnow-tab="playground">Playground</button>
+              </div>
             </div>
             <div class="space-y-4">
-              <div id="boxNowPanelSettings" class="panel p-4 space-y-4" data-boxnow-panel="settings">
+              <div id="boxNowPanelSettings" class="space-y-4" data-boxnow-panel="settings">
                 <form id="boxNowEnvironmentForm" class="flex flex-wrap items-end gap-3" autocomplete="off">
                   <div>
                     <label class="label" for="boxNowActiveEnvironment">Active environment</label>
@@ -2264,7 +2264,7 @@
                 </div>
               </div>
 
-              <div id="boxNowPanelShipping" class="panel p-4 space-y-4 hidden" data-boxnow-panel="shipping">
+              <div id="boxNowPanelShipping" class="space-y-4 hidden" data-boxnow-panel="shipping">
                 <div>
                   <h3 class="font-extrabold text-lg">Shipping</h3>
                   <p class="text-sm text-zinc-500">Configure BOX NOW shipping prices and customer discounts.</p>
@@ -2320,7 +2320,7 @@
                 </div>
               </div>
 
-              <div id="boxNowPanelPacking" class="panel p-4 space-y-3 hidden" data-boxnow-panel="packing">
+              <div id="boxNowPanelPacking" class="space-y-3 hidden" data-boxnow-panel="packing">
                   <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h3 class="font-extrabold text-lg">Packing calculator</h3>
@@ -2384,7 +2384,7 @@
                   <div id="packingResult" class="rounded-md border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-700"></div>
               </div>
 
-              <div id="boxNowPanelPlayground" class="panel p-4 hidden" data-boxnow-panel="playground">
+              <div id="boxNowPanelPlayground" class="hidden" data-boxnow-panel="playground">
                 <div class="grid lg:grid-cols-[minmax(0,1fr)_minmax(360px,520px)] gap-4">
                   <div class="space-y-3">
                     <h3 class="font-extrabold text-lg">API Playground</h3>
@@ -4019,6 +4019,7 @@
 	        const content = appView?.querySelector(":scope > div");
 	        if (!appView || !sidebar || !content) return;
 	        content.querySelectorAll(":scope > section[id$='Section']").forEach(section => {
+	          if (section.id === "boxNowSection") return;
 	          if (section.querySelector(":scope > .console-page-sticky-header")) return;
 	          const title = section.firstElementChild;
 	          if (!title) return;
