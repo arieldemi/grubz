@@ -8387,6 +8387,11 @@ exports.getShippingSettings = onRequest(
           boxnowFeeDiscountEnabled: shipping.boxnowFeeDiscountEnabled === true,
           boxnowFeeDiscountCents: Math.max(0, Number(shipping.boxnowFeeDiscountCents || 0)),
           boxnowParcelPrices: shipping.boxnowParcelPrices || {},
+          boxnowIslandSurchargeEnabled: shipping.boxnowIslandSurchargeEnabled !== false,
+          boxnowIslandSurchargePrices: shipping.boxnowIslandSurchargePrices || {},
+          boxnowIslandPostalPrefixes: Array.isArray(shipping.boxnowIslandPostalPrefixes) ? shipping.boxnowIslandPostalPrefixes : [],
+          boxnowCodSurchargeEnabled: shipping.boxnowCodSurchargeEnabled !== false,
+          boxnowCodSurchargeCents: Math.max(0, Number(shipping.boxnowCodSurchargeCents || 0)),
         },
         marketing: {
           firstOrderOffer: {
