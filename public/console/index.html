@@ -88,6 +88,22 @@
       .nav-icon{width:1rem;height:1rem;flex:0 0 auto}
 	      #sidebarToggle{display:none;width:2.25rem;height:2.25rem;flex:0 0 auto;align-items:center;justify-content:center;padding:0}
 	      #sidebarToggle svg{display:block;width:1rem;height:1rem;transition:transform .18s ease}
+	      @media(max-width:1023px){
+	        #appView>aside>div{padding:.5rem .75rem}
+	        #sidebarHeader{align-items:center}
+	        #sidebarHeader .sidebar-brand img{width:2.5rem;height:2.5rem}
+	        #sidebarHeader .sidebar-brand .sidebar-copy{font-size:1.25rem;line-height:1.5rem}
+	        #sidebarHeader~.sidebar-copy{display:none}
+	        #sidebarToggle{display:inline-flex}
+	        #sidebarToggle svg{display:none}
+	        #sidebarToggle::before{content:"☰";font-size:1.25rem;line-height:1}
+	        #appView.mobile-nav-open #sidebarToggle::before{content:"×";font-size:1.65rem;font-weight:400}
+	        #appView>aside nav{display:none;margin-top:.5rem;max-height:calc(100dvh - 4rem);grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;overflow-y:auto;padding:.15rem 0 .35rem}
+	        #appView.mobile-nav-open>aside nav{display:grid}
+	        #appView>aside nav [data-section-tab],#appView>aside nav #signOutBtn{min-width:0;justify-content:flex-start;padding:.55rem .65rem;font-size:.8rem}
+	        #appView>aside nav .nav-label{min-width:0}
+	        #appView>aside nav .nav-label>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+	      }
 	      @media(min-width:1024px){
 	        #sidebarToggle{display:inline-flex}
 	        #appView,#appView>aside{transition:all .18s ease}
@@ -137,6 +153,72 @@
 	      @media(max-width:639px){#collaborationDialog{border-radius:6px;padding:1rem}#collaborationDialogHeader{top:-1rem;margin:-1rem -1rem .75rem;padding:1rem;flex-wrap:wrap}}
       .modal-panel{position:relative;background:#fff;border-radius:8px;width:min(96vw,880px);max-height:90vh;overflow:auto}
 	      @media(max-width:639px){
+	        #productsSection>[data-product-manager-panel="products"]>.flex{justify-content:stretch}
+	        #productsSection #newProductBtn{width:100%;min-height:2.75rem}
+	        #productsSection .products-table-frame{overflow:visible;border:0;background:transparent}
+	        #productsListTable,#productsListTable tbody{display:block;width:100%}
+	        #productsListTable thead{display:none}
+	        #productsTable{display:grid;gap:.75rem}
+	        #productsTable tr{display:grid;grid-template-columns:7rem minmax(0,1fr) minmax(0,1fr);grid-template-areas:"image main main" "price price stock" "status status status";overflow:hidden;border:1px solid #e4e4e7;border-radius:.85rem;background:#fff;box-shadow:0 2px 8px rgba(24,24,27,.06)}
+	        #productsTable td{display:block;width:auto;padding:.75rem 1rem;min-width:0}
+	        #productsTable .product-image-cell{grid-area:image;padding:.85rem 0 .65rem .85rem}
+	        #productsTable .product-image-cell .thumb{width:6rem;height:6rem;object-fit:contain;border-radius:.7rem}
+	        #productsTable .product-main-cell{grid-area:main;padding:.85rem 1rem .65rem .7rem}
+	        #productsTable .product-main-cell>div:first-child{align-items:flex-start;justify-content:space-between;gap:.5rem}
+	        #productsTable .product-main-cell [data-edit-product]{min-width:0;font-size:1rem;line-height:1.3;text-align:left}
+	        #productsTable .product-main-cell [data-duplicate-product]{flex:0 0 auto;padding:.35rem .55rem}
+	        #productsTable .product-price-cell{grid-area:price;border-top:1px solid #e4e4e7;border-right:1px solid #e4e4e7}
+	        #productsTable .product-stock-cell{grid-area:stock;border-top:1px solid #e4e4e7}
+	        #productsTable .product-price-cell::before,#productsTable .product-stock-cell::before{display:block;margin-bottom:.2rem;font-size:.68rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#71717a}
+	        #productsTable .product-price-cell::before{content:"Price"}
+	        #productsTable .product-stock-cell::before{content:"Stock"}
+	        #productsTable .product-price-cell{font-size:1.05rem;font-weight:800}
+	        #productsTable .product-status-cell{grid-area:status;border-top:1px solid #e4e4e7;padding-top:.65rem;padding-bottom:.65rem}
+	        #productsTable .product-status-cell .product-status-badge{display:inline-flex;border-radius:999px;padding:.25rem .6rem;font-size:.72rem;font-weight:800}
+	        #productsTable .product-status-cell .product-status-badge.is-active{border:1px solid #a7f3d0;background:#ecfdf5;color:#047857}
+	        #productsTable .product-status-cell .product-status-badge.is-hidden{border:1px solid #d4d4d8;background:#f4f4f5;color:#52525b}
+	        #ordersSection .console-page-sticky-header{gap:.5rem;padding:.55rem .75rem}
+	        #ordersSection .orders-header-layout{display:block}
+	        #ordersSection .orders-heading-copy{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:.25rem .6rem}
+	        #ordersSection .orders-heading-copy h2{font-size:1rem;line-height:1.25rem;white-space:nowrap}
+	        #ordersSection #orderSearchMsg{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.7rem;line-height:1rem}
+	        #ordersSection #orderSalesSummary{grid-column:1/-1;flex-wrap:nowrap;margin-top:.15rem;gap:.35rem;overflow-x:auto;padding-bottom:.15rem;scrollbar-width:none}
+	        #ordersSection #orderSalesSummary::-webkit-scrollbar{display:none}
+	        #ordersSection #orderSalesSummary>span{flex:0 0 auto;padding:.2rem .45rem;font-size:.65rem;line-height:1rem}
+	        #ordersSection .orders-toolbar{width:100%;flex-wrap:nowrap;align-items:center;gap:.35rem;overflow-x:auto;padding:.05rem 0 .2rem;scrollbar-width:none}
+	        #ordersSection .orders-toolbar::-webkit-scrollbar{display:none}
+	        #ordersSection .orders-search-wrap{width:auto;min-width:10.5rem;flex:1 0 10.5rem}
+	        #ordersSection .orders-search-wrap .label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+	        #ordersSection #orderSearch{height:2.35rem;padding:.4rem .55rem;font-size:.8rem}
+	        #ordersSection .order-icon-button{width:2.35rem;height:2.35rem;padding:.3rem}
+	        #ordersSection .order-action-icon{width:1.5rem;height:1.5rem}
+	        #ordersSection .order-action-svg{width:1.2rem;height:1.2rem}
+	        #ordersSection .orders-table-frame{overflow:visible;border:0;background:transparent}
+	        #ordersListTable,#ordersListTable tbody{display:block;width:100%}
+	        #ordersListTable thead{display:none}
+	        #ordersTable{display:grid;gap:.75rem}
+	        #ordersTable tr{position:relative;display:block;overflow:hidden;border:1px solid #e4e4e7;border-radius:.85rem;background:#fff;box-shadow:0 2px 8px rgba(24,24,27,.06)}
+	        #ordersTable td{display:block;width:auto;padding:.75rem 1rem;text-align:left;white-space:normal}
+	        #ordersTable .order-select-cell{position:absolute;right:.8rem;top:.8rem;z-index:2;width:2rem;padding:0;text-align:right}
+	        #ordersTable .order-select-cell input{width:1.15rem;height:1.15rem}
+	        #ordersTable .order-main-cell{padding-right:3.25rem;padding-bottom:.65rem}
+	        #ordersTable .order-heading-line{flex-wrap:wrap;gap:.4rem;white-space:normal}
+	        #ordersTable .order-number-button{font-size:.95rem;line-height:1.25rem}
+	        #ordersTable .order-created-cell{border-top:1px solid rgba(212,212,216,.7);padding-top:.6rem;padding-bottom:.6rem;color:#71717a}
+	        #ordersTable .order-created-cell::before{content:"Created";margin-right:.45rem;font-weight:800;color:#3f3f46}
+	        #ordersTable .order-status-cell{padding-top:.65rem;padding-bottom:.75rem;border-top:1px solid rgba(212,212,216,.7)}
+	        #ordersTable .order-product-list{display:flex;width:auto;flex-wrap:wrap;justify-content:flex-start;margin:0 0 .5rem;gap:.35rem}
+	        #ordersTable .order-status-list{display:flex;width:auto;flex-wrap:wrap;justify-content:flex-start;margin:0;gap:.35rem}
+	        #ordersTable .order-status-list>span{width:auto;justify-content:center}
+	        #ordersTable .order-invoice-cell{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.35rem .75rem;border-top:1px solid rgba(212,212,216,.7);background:rgba(250,250,250,.65)}
+	        #ordersTable .order-invoice-cell::before{content:"Invoice / receipt";font-size:.72rem;font-weight:800;color:#52525b}
+	        #ordersTable .order-invoice-cell>label{margin-left:auto}
+	        #ordersTable .order-invoice-cell>div{grid-column:1/-1;max-width:none;margin:0;text-align:right}
+	        #ordersTable tr.order-row-note,#ordersTable tr.order-row-pending-payment,#ordersTable tr.order-row-delivered,#ordersTable tr.order-row-cancelled{box-shadow:inset 5px 0 0 var(--order-state-color,#d4d4d8),0 2px 8px rgba(24,24,27,.06)}
+	        #ordersTable tr.order-row-note{--order-state-color:#f59e0b}
+	        #ordersTable tr.order-row-pending-payment{--order-state-color:#dc2626}
+	        #ordersTable tr.order-row-delivered{--order-state-color:#059669}
+	        #ordersTable tr.order-row-cancelled{--order-state-color:#71717a}
 	        [role="dialog"].fixed{padding:0!important;align-items:stretch!important}
 	        [role="dialog"].fixed>.modal-panel{width:100vw!important;max-width:none!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;border-radius:0!important}
 	        .modal-screen-header{position:sticky!important;top:-1rem;z-index:12;margin:-1rem -1rem 1rem!important;padding:1rem!important;background:rgba(255,255,255,.97);border-bottom:1px solid #e4e4e7;box-shadow:0 8px 18px -18px rgba(24,24,27,.65);backdrop-filter:blur(10px)}
@@ -150,7 +232,7 @@
 	      }
 	    #productModal>.modal-panel{width:min(96vw,1080px)}
 	      #orderModal>.modal-panel{height:90vh;max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
-	      .thumb{width:72px;height:54px;object-fit:contain;border-radius:6px;border:1px solid #e4e4e7;background:#f4f4f5}
+	      .thumb{width:112px;height:84px;object-fit:contain;border-radius:8px;border:1px solid #e4e4e7;background:#f4f4f5}
 	      .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
       :focus-visible{outline:3px solid #111;outline-offset:2px}
     </style>
@@ -250,9 +332,6 @@
               <button id="tabScalePlanning" class="btn-soft text-left shrink-0 inline-flex items-center gap-2" type="button" data-section-tab="scalePlanning">
                 <span class="nav-label"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/><path d="m15 7 3-3 3 3"/></svg><span>Scale planning</span></span>
               </button>
-              <button id="tabSettings" class="btn-soft text-left shrink-0 inline-flex items-center gap-2" type="button" data-section-tab="settings">
-                <span class="nav-label"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6h.1a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.6 1h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1z"/></svg><span>Settings</span></span>
-              </button>
               <button id="signOutBtn" class="btn-danger text-left shrink-0 inline-flex items-center gap-2 lg:mt-auto" type="button">
                 <span class="nav-label"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>Sign out</span></span>
               </button>
@@ -269,15 +348,14 @@
 	            </div>
 	            <div class="space-y-4" data-product-manager-panel="products" role="tabpanel">
 	              <div class="flex justify-end"><button id="newProductBtn" class="btn" type="button">New product</button></div>
-	              <div class="panel overflow-x-auto">
-	                <table class="w-full text-sm">
+	              <div class="panel products-table-frame overflow-x-auto">
+	                <table id="productsListTable" class="w-full text-sm">
 	                  <thead class="bg-zinc-50 text-left">
 	                    <tr>
 	                      <th class="p-3">Image</th>
 	                      <th class="p-3">Product</th>
 	                      <th class="p-3">Price</th>
 	                      <th class="p-3">Stock</th>
-	                      <th class="p-3">Stripe</th>
 	                      <th class="p-3">Status</th>
 	                    </tr>
 	                  </thead>
@@ -308,11 +386,10 @@
 	          <section id="couponsSection" class="hidden lg:col-span-2 space-y-4">
 	            <div class="flex items-center justify-between gap-3">
 	              <div>
-	                <h2 class="text-xl font-extrabold">Coupons</h2>
-	                <p class="text-sm text-zinc-500">Discount codes for checkout, cash on delivery, and Stripe card orders.</p>
+	                <h2 class="text-xl font-extrabold">Marketing</h2>
 	              </div>
-	              <button id="newCouponBtn" class="btn" type="button">New coupon</button>
 	            </div>
+	            <div class="flex justify-end"><button id="newCouponBtn" class="btn" type="button">New coupon</button></div>
 	            <div class="panel overflow-hidden">
 	              <table class="w-full text-sm">
 	                <thead class="bg-zinc-50 text-left">
@@ -331,14 +408,14 @@
 	          </section>
 
 	          <section id="ordersSection" class="hidden min-w-0 space-y-4 lg:col-span-2">
-	            <div class="flex flex-wrap items-end justify-between gap-3">
-	              <div>
+	            <div class="orders-header-layout flex flex-wrap items-end justify-between gap-3">
+	              <div class="orders-heading-copy">
 	                <h2 class="text-xl font-extrabold">Orders Manager</h2>
 	                <p id="orderSearchMsg" class="text-sm font-semibold text-zinc-500" role="status" aria-live="polite">0 orders</p>
 	                <div id="orderSalesSummary" class="mt-2 flex flex-wrap gap-2" aria-label="Loaded order sales totals"></div>
 	              </div>
-	              <div class="flex flex-wrap items-end gap-2">
-	                <div class="w-full sm:w-auto">
+	              <div class="orders-toolbar flex flex-wrap items-end gap-2">
+	                <div class="orders-search-wrap w-full sm:w-auto">
 	                  <label class="label" for="orderSearch">Search</label>
 	                  <input id="orderSearch" class="input w-full min-w-0 sm:min-w-[260px]" placeholder="Order, customer, product, status">
 	                </div>
@@ -350,7 +427,6 @@
 	                <button id="emailSelectedReceiptsBtn" class="btn-soft order-icon-button" type="button" aria-label="Email selected receipts" title="Email selected receipts" disabled><svg class="order-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path><path d="M8 17h8"></path></svg><span id="emailSelectedReceiptsCount" class="order-action-count"></span></button>
 	                <button id="deleteSelectedOrdersBtn" class="btn-danger order-icon-button" type="button" aria-label="Delete selected orders" title="Delete selected orders" disabled><span class="order-action-icon" style="--order-icon-position:71.4286%" aria-hidden="true"></span><span id="deleteSelectedOrdersCount" class="order-action-count"></span></button>
 	                <button id="newManualOrderBtn" class="btn order-icon-button" type="button" aria-label="New order" title="New order"><span class="order-action-icon" style="--order-icon-position:85.7143%" aria-hidden="true"></span></button>
-	                <button id="refreshOrdersBtn" class="btn-soft order-icon-button" type="button" aria-label="Refresh orders" title="Refresh orders"><span class="order-action-icon" style="--order-icon-position:100%" aria-hidden="true"></span></button>
 	              </div>
 	            </div>
 	            <div class="panel orders-table-frame">
@@ -374,15 +450,13 @@
 	          <section id="feedbackSection" class="hidden lg:col-span-2 space-y-4">
 	            <div class="flex flex-wrap items-end justify-between gap-3">
 	              <div>
-	                <h2 class="text-xl font-extrabold">Customer Feedback</h2>
-	                <p class="text-sm text-zinc-500">Ratings and comments linked to customer orders.</p>
+	                <h2 class="text-xl font-extrabold">Marketing</h2>
 	              </div>
-	              <button id="refreshFeedbackBtn" class="btn-soft" type="button">Refresh feedback</button>
 	            </div>
 	            <div class="panel space-y-3 border-l-4 border-l-violet-500 p-4">
 	              <div>
 	                <h3 class="font-extrabold">Feedback invitation campaign</h3>
-	                <p class="text-sm text-zinc-500">One invitation per delivered customer, sent in safe batches of up to 250. Submitted customers and customers already invited are excluded automatically.</p>
+	                <p class="text-sm text-zinc-500">One invitation per customer whose order was delivered at least 3 days ago, sent in safe batches of up to 250. Submitted customers and customers already invited are excluded automatically.</p>
 	              </div>
 	              <div id="feedbackBulkPreview" class="rounded-md bg-zinc-50 p-3 text-sm text-zinc-600">Preview eligibility before sending.</div>
 	              <div class="flex flex-wrap gap-2">
@@ -481,7 +555,6 @@
                         <label><span class="label">Connection</span><select id="nomaExpensesConnection" class="input min-w-52"><option value="">Loading connections…</option></select></label>
                         <label><span class="label">From</span><input id="nomaExpensesStart" class="input" type="date"></label>
                         <label><span class="label">To</span><input id="nomaExpensesEnd" class="input" type="date"></label>
-                        <button id="nomaExpensesRefreshBtn" class="btn-soft" type="button">Refresh</button>
                       </div>
                     </div>
                     <div class="p-4">
@@ -532,7 +605,6 @@
                   <div class="border-b border-zinc-200 bg-zinc-50 p-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                       <div><h3 id="profitDataAppTitle" class="font-extrabold">Operating data app</h3><p class="text-xs text-zinc-500">Capture source records on a phone or desktop. Records are securely stored on the server.</p></div>
-                      <button id="profitDataRefreshBtn" class="btn-soft" type="button">Refresh</button>
                     </div>
                   </div>
                   <div class="grid gap-4 p-4 xl:grid-cols-[minmax(300px,.7fr)_minmax(0,1.3fr)]">
@@ -817,10 +889,9 @@
 	                    <option value="7">Last 7 days</option>
 	                    <option value="90">Last 90 days</option>
 	                    <option value="365">Last 365 days</option>
-	                    <option value="all">All loaded orders</option>
+	                    <option value="all">All orders</option>
 	                  </select>
 	                </div>
-	                <button id="refreshAnalyticsBtn" class="btn-soft" type="button">Refresh orders</button>
 	              </div>
 	            </div>
 	            <div id="analyticsKpis" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"></div>
@@ -920,7 +991,6 @@
 	                    <option value="all">All analytics</option>
 	                  </select>
 	                </div>
-	                <button id="refreshUxAnalyticsBtn" class="btn-soft" type="button">Refresh analytics</button>
 	              </div>
 	            </div>
 	            <div class="panel p-4 space-y-4">
@@ -1017,12 +1087,18 @@
 	          </section>
 
 	          <section id="customersSection" class="hidden lg:col-span-2 space-y-4">
-	            <div class="flex flex-wrap items-end justify-between gap-3">
+	            <div>
 	              <div>
 	                <h2 class="text-xl font-extrabold">Customers</h2>
 	                <p class="text-sm text-zinc-500">Profiles, order activity, and saved delivery details.</p>
 	              </div>
-	              <div class="flex items-end gap-2">
+	            </div>
+	            <div class="flex gap-2 border-b border-zinc-200 pb-2" role="tablist" aria-label="Customer views">
+	              <button id="customerListViewBtn" class="btn" type="button" role="tab" aria-controls="customerListView" aria-selected="true">Customers</button>
+	              <button id="customerMapViewBtn" class="btn-soft" type="button" role="tab" aria-controls="customerMapView" aria-selected="false">Order map</button>
+	            </div>
+	            <div id="customerListView" class="space-y-4" role="tabpanel">
+	              <div class="flex flex-wrap items-end justify-end gap-2">
 	                <div>
 	                  <label class="label" for="customerSearch">Search</label>
 		                  <input id="customerSearch" class="input min-w-[240px]" placeholder="Name, email, phone, address">
@@ -1031,11 +1107,9 @@
 	                <button id="deselectAllCustomersBtn" class="btn-soft" type="button">Deselect all</button>
 	                <button id="clearSelectedCustomersBtn" class="btn-soft" type="button">Clear</button>
 	                <button id="emailSelectedCustomersBtn" class="btn" type="button">Email selected</button>
-	                <button id="refreshCustomersBtn" class="btn-soft" type="button">Refresh customers</button>
 	              </div>
-	            </div>
-	            <div class="panel overflow-hidden">
-	              <table id="customersListTable" class="w-full text-sm">
+	              <div class="panel overflow-hidden">
+	                <table id="customersListTable" class="w-full text-sm">
 	                <thead class="bg-orange-600 text-left text-white">
 	                  <tr>
 	                    <th class="p-3 w-10">
@@ -1050,28 +1124,33 @@
 	                    <th class="p-3">Tags</th>
 	                  </tr>
 	                </thead>
-	                <tbody id="customersTable" class="divide-y"></tbody>
-	              </table>
+	                  <tbody id="customersTable" class="divide-y"></tbody>
+	                </table>
+	              </div>
+	              <p id="customerSelectionMsg" class="text-xs text-zinc-500" role="status" aria-live="polite"></p>
 	            </div>
-	            <p id="customerSelectionMsg" class="text-xs text-zinc-500" role="status" aria-live="polite"></p>
+	            <div id="customerMapView" class="hidden space-y-3" role="tabpanel">
+	              <div class="flex flex-wrap items-start justify-between gap-3">
+	                <div><h3 class="font-extrabold">Order destinations</h3><p class="text-sm text-zinc-500">Pickup points use their saved coordinates. Home deliveries are grouped at postcode/city level for customer privacy.</p></div>
+	                <div id="customerMapSummary" class="rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-bold text-orange-900"></div>
+	              </div>
+	              <div id="customerOrderMap" class="min-h-[500px] h-[65vh] overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100" role="region" aria-label="Map of order destinations"></div>
+	              <p id="customerMapMsg" class="text-sm text-zinc-500" role="status" aria-live="polite"></p>
+	            </div>
 	            <p id="customerMsg" class="text-sm" role="status" aria-live="polite"></p>
 	          </section>
 
 	          <section id="newsletterSection" class="hidden lg:col-span-2 space-y-4">
 	            <div class="flex flex-wrap items-end justify-between gap-3">
 	              <div>
-	                <h2 class="text-xl font-extrabold">Newsletter</h2>
-	                <p class="text-sm text-zinc-500">Send only to people who explicitly opted in. Every email includes an unsubscribe link.</p>
-	              </div>
-	              <div class="flex flex-wrap gap-2">
-	                <button id="refreshNewsletterBtn" class="btn-soft" type="button">Refresh</button>
-	                <button id="composeNewsletterBtn" class="btn" type="button">Compose newsletter</button>
+	                <h2 class="text-xl font-extrabold">Marketing</h2>
 	              </div>
 	            </div>
 	            <div class="flex gap-2 border-b border-zinc-200 pb-2" role="tablist" aria-label="Newsletter views">
 	              <button id="newsletterSubscribersViewBtn" class="btn" type="button" role="tab" aria-controls="newsletterSubscribersView" aria-selected="true">Subscribers</button>
 	              <button id="newsletterIdeasViewBtn" class="btn-soft" type="button" role="tab" aria-controls="newsletterIdeasView" aria-selected="false">Ideas</button>
 	            </div>
+	            <div class="flex justify-end"><button id="composeNewsletterBtn" class="btn" type="button">Compose newsletter</button></div>
 	            <div id="newsletterSubscribersView" class="space-y-4" role="tabpanel">
 	            <div class="grid gap-3 sm:grid-cols-3">
 	              <div class="panel p-4"><div class="text-xs text-zinc-500">Subscribed</div><div id="newsletterSubscribedCount" class="text-2xl font-extrabold">0</div></div>
@@ -1110,14 +1189,12 @@
 	          <section id="emailHistorySection" class="hidden lg:col-span-2 space-y-4">
 	            <div class="flex flex-wrap items-end justify-between gap-3">
 	              <div>
-	                <h2 class="text-xl font-extrabold">Email history</h2>
-	                <p class="text-sm text-zinc-500">Order, customer, newsletter, and scheduled emails in one place.</p>
+	                <h2 class="text-xl font-extrabold">Marketing</h2>
 	              </div>
-	              <div class="flex items-end gap-2">
-	                <div><label class="label" for="emailHistorySearch">Search</label><input id="emailHistorySearch" class="input min-w-[260px]" placeholder="Customer, subject, order"></div>
-	                <select id="emailHistoryStatus" class="input"><option value="">All statuses</option><option value="sent">Sent</option><option value="pending">Scheduled</option><option value="failed">Failed</option><option value="skipped">Skipped</option></select>
-	                <button id="refreshEmailHistoryBtn" class="btn-soft" type="button">Refresh</button>
-	              </div>
+	            </div>
+	            <div class="flex flex-wrap items-end gap-2">
+	              <div class="min-w-[260px] flex-1"><label class="label" for="emailHistorySearch">Search</label><input id="emailHistorySearch" class="input" placeholder="Customer, subject, order"></div>
+	              <div><label class="label" for="emailHistoryStatus">Status</label><select id="emailHistoryStatus" class="input"><option value="">All statuses</option><option value="sent">Sent</option><option value="pending">Scheduled</option><option value="failed">Failed</option><option value="skipped">Skipped</option></select></div>
 	            </div>
 	            <div class="panel overflow-x-auto">
 	              <table class="w-full text-sm">
@@ -1134,25 +1211,40 @@
 	                <h2 class="text-xl font-extrabold">Messages</h2>
 	                <p class="text-sm text-zinc-500">Read and reply to website chat conversations.</p>
 	              </div>
-	              <button id="refreshMessagesBtn" class="btn-soft" type="button">Refresh messages</button>
+	              <button id="mergeDuplicateChatsBtn" class="btn-soft" type="button">Merge duplicate threads</button>
 	            </div>
 	            <div class="grid lg:grid-cols-[360px_minmax(0,1fr)] gap-4 items-start">
-	              <div class="panel overflow-hidden">
+	              <div id="chatConversationListPane" class="panel overflow-hidden">
 	                <div id="chatConversationList" class="divide-y"></div>
 	              </div>
-	              <div class="panel p-4 space-y-3">
+	              <div id="chatThreadPane" class="panel hidden p-4 space-y-3 lg:block">
+	                <button id="backToChatListBtn" class="btn-soft mb-1 inline-flex items-center gap-2 lg:hidden" type="button" aria-label="Back to message threads">
+	                  <span aria-hidden="true">←</span> Messages
+	                </button>
 	                <div class="flex flex-wrap items-start justify-between gap-3">
 	                  <div>
 	                    <h3 id="chatAdminTitle" class="font-extrabold text-lg">Select a conversation</h3>
 	                    <p id="chatAdminMeta" class="text-xs text-zinc-500"></p>
 	                  </div>
-	                  <button id="toggleChatStatusBtn" class="btn-soft hidden" type="button">Close conversation</button>
+	                  <div class="flex flex-wrap justify-end gap-2">
+	                    <button id="sendChatEmailBtn" class="btn-soft hidden" type="button">Send Email</button>
+	                    <button id="toggleChatStatusBtn" class="btn-soft hidden" type="button">Close conversation</button>
+	                    <button id="deleteChatConversationBtn" class="btn-soft hidden border-red-200 text-red-700 hover:bg-red-50" type="button">Delete</button>
+	                  </div>
 	                </div>
 	                <div id="chatAdminMessages" class="h-[460px] overflow-y-auto rounded-md border border-zinc-200 bg-zinc-50 p-3 space-y-2 text-sm"></div>
 	                <div class="grid gap-2">
 	                  <label class="label" for="chatAdminReply">Reply</label>
+	                  <div id="chatQuickReplies" class="hidden flex-wrap items-center gap-2" aria-label="Quick replies"></div>
 	                  <textarea id="chatAdminReply" class="input" rows="4" placeholder="Write a reply..."></textarea>
+	                  <div id="chatAdminImagePreview" class="hidden items-center gap-2 rounded-md border border-zinc-200 bg-zinc-50 p-2">
+	                    <img id="chatAdminImagePreviewImg" class="h-14 w-14 rounded-md object-cover" alt="Selected chat image preview">
+	                    <span id="chatAdminImageName" class="min-w-0 flex-1 truncate text-xs text-zinc-600"></span>
+	                    <button id="chatAdminImageRemove" class="btn-soft px-2 py-1 text-xs" type="button">Remove</button>
+	                  </div>
 	                  <div class="flex flex-wrap justify-end gap-2">
+	                    <label class="btn-soft cursor-pointer" for="chatAdminImageInput">Add image</label>
+	                    <input id="chatAdminImageInput" class="hidden" type="file" accept="image/jpeg,image/png,image/webp">
 	                    <button id="generateChatbotDraftBtn" class="btn-soft" type="button">Generate draft</button>
 	                    <button id="sendChatReplyBtn" class="btn" type="button">Send reply</button>
 	                  </div>
@@ -1165,14 +1257,10 @@
 	          <section id="collaborationsSection" class="hidden lg:col-span-2 space-y-4">
 	            <div class="flex flex-wrap items-center justify-between gap-3">
 	              <div>
-	                <h2 class="text-xl font-extrabold">Collaborations</h2>
-	                <p class="text-sm text-zinc-500">Manage ambassadors, creator deals, farm trials, coupon-code partnerships, and follow-ups.</p>
-	              </div>
-	              <div class="flex flex-wrap gap-2">
-	                <button id="refreshCollaborationsBtn" class="btn-soft" type="button">Refresh</button>
-	                <button id="newCollaborationBtn" class="btn" type="button">New collaboration</button>
+	                <h2 class="text-xl font-extrabold">Marketing</h2>
 	              </div>
 	            </div>
+	            <div class="flex justify-end"><button id="newCollaborationBtn" class="btn" type="button">New collaboration</button></div>
 	            <div>
 	              <div class="panel overflow-hidden">
 	                <div class="grid gap-3 border-b border-zinc-200 bg-zinc-50 p-3 sm:grid-cols-[1fr_180px_160px]">
@@ -1211,7 +1299,6 @@
 	                <div class="rounded-md border border-zinc-200 bg-zinc-50 p-3">
 	                  <div class="flex items-center justify-between gap-3">
 	                    <div class="font-bold">Coupon performance</div>
-	                    <button id="refreshCollabMetricsBtn" class="btn-soft px-2 py-1 text-xs" type="button">Refresh</button>
 	                  </div>
 	                  <div id="collabMetrics" class="mt-2 text-sm text-zinc-600"></div>
 	                </div>
@@ -1365,22 +1452,24 @@
 	            <div class="flex flex-wrap items-center justify-between gap-3">
 	              <div>
 	                <h2 class="text-xl font-extrabold">Marketing</h2>
-	                <p class="text-sm text-zinc-500">Research audience conversations, plan soft GRUBZ content, and prepare brand-aware replies for review.</p>
 	              </div>
 	              <div class="flex flex-wrap gap-2">
-	                <button id="refreshSocialAgentBtn" class="btn-soft" type="button">Refresh</button>
-	                <button id="scanSocialAgentBtn" class="btn" type="button">Scan now</button>
 	              </div>
 	            </div>
-	            <div class="flex flex-wrap gap-2" role="tablist" aria-label="Marketing sections">
-	              <button id="marketingTabSettings" class="btn-soft" type="button" data-marketing-tab="settings">Settings</button>
-	              <button id="marketingTabIntake" class="btn-soft" type="button" data-marketing-tab="intake">Intake</button>
-	              <button id="marketingTabIdeas" class="btn-soft" type="button" data-marketing-tab="ideas">Ideas</button>
-	              <button id="marketingTabPosts" class="btn-soft" type="button" data-marketing-tab="posts">Social posts</button>
-	              <button id="marketingTabCalendar" class="btn-soft" type="button" data-marketing-tab="calendar">The Calendar</button>
-	              <button id="marketingTabGroups" class="btn-soft" type="button" data-marketing-tab="groups">Facebook groups</button>
-	              <button id="marketingTabAbandonedCarts" class="btn-soft" type="button" data-marketing-tab="abandonedCarts">Abandoned carts</button>
-	              <button id="marketingTabOpportunities" class="btn-soft" type="button" data-marketing-tab="opportunities">Opportunities</button>
+	            <div class="flex flex-wrap gap-1 border-b border-zinc-200 pb-2" aria-label="Marketing navigation">
+	              <button class="rounded-md px-2.5 py-1.5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100" type="button" data-marketing-destination="workspace:calendar">Calendar</button>
+	              <button class="rounded-md px-2.5 py-1.5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100" type="button" data-marketing-destination="workspace:ideas">Content ideas</button>
+	              <button class="rounded-md px-2.5 py-1.5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100" type="button" data-marketing-destination="workspace:posts">Social posts</button>
+	              <button class="rounded-md px-2.5 py-1.5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100" type="button" data-marketing-destination="workspace:opportunities">Opportunities</button>
+	              <button class="rounded-md px-2.5 py-1.5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100" type="button" data-marketing-destination="workspace:intake">Post intake</button>
+	              <button class="rounded-md px-2.5 py-1.5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100" type="button" data-marketing-destination="workspace:groups">Facebook groups</button>
+	              <button class="rounded-md px-2.5 py-1.5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100" type="button" data-marketing-destination="workspace:abandonedCarts">Abandoned carts</button>
+	              <button class="rounded-md px-2.5 py-1.5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100" type="button" data-marketing-destination="section:collaborations">Collaborations</button>
+	              <button class="rounded-md px-2.5 py-1.5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100" type="button" data-marketing-destination="section:newsletter">Newsletter</button>
+	              <button class="rounded-md px-2.5 py-1.5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100" type="button" data-marketing-destination="section:coupons">Coupons</button>
+	              <button class="rounded-md px-2.5 py-1.5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100" type="button" data-marketing-destination="section:feedback">Feedback</button>
+	              <button class="rounded-md px-2.5 py-1.5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100" type="button" data-marketing-destination="section:emailHistory">Email history</button>
+	              <button class="rounded-md px-2.5 py-1.5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100" type="button" data-marketing-destination="workspace:settings">Marketing settings</button>
 	            </div>
 	            <div class="space-y-4">
 	              <div id="marketingPanelSettings" class="panel p-4 space-y-3" data-marketing-panel="settings">
@@ -1431,7 +1520,7 @@
 	                  <div class="mt-1 font-mono break-all">POST https://www.grubz.gr/api/social-agent/webhook</div>
 	                  <div class="mt-1">Send <span class="font-mono">x-grubz-social-secret</span> or <span class="font-mono">Authorization: Bearer ...</span>. Payload can contain <span class="font-mono">items</span>, <span class="font-mono">posts</span>, or one post with <span class="font-mono">title</span>, <span class="font-mono">text</span>, <span class="font-mono">url</span>, and <span class="font-mono">groupName</span>.</div>
 	                </div>
-	                <button id="saveSocialAgentBtn" class="btn w-full" type="button">Save Marketing</button>
+	                <button id="saveSocialAgentBtn" class="btn w-full" type="button">Save marketing settings</button>
 	                <p id="socialMsg" class="text-sm" role="status" aria-live="polite"></p>
 	              </div>
 	              <div id="marketingPanelIntake" class="panel p-4 space-y-3 hidden" data-marketing-panel="intake">
@@ -1981,8 +2070,8 @@
 	              </div>
 	              <div id="marketingPanelOpportunities" class="panel p-4 space-y-3 hidden" data-marketing-panel="opportunities">
 	                <div class="flex flex-wrap items-center justify-between gap-3">
-	                  <h3 class="font-extrabold text-lg">Opportunities</h3>
-	                  <p id="socialScanSummary" class="text-sm text-zinc-500"></p>
+	                  <div><h3 class="font-extrabold text-lg">Audience opportunities</h3><p class="text-sm text-zinc-500">Review relevant conversations found from your configured sources and turn them into thoughtful responses.</p></div>
+	                  <div class="flex flex-wrap items-center gap-2"><p id="socialScanSummary" class="text-sm text-zinc-500"></p><button id="scanSocialAgentBtn" class="btn" type="button">Scan sources</button></div>
 	                </div>
 	                <div id="socialOpportunities" class="space-y-3"></div>
 	              </div>
@@ -2005,7 +2094,6 @@
 	                        <option value="cleared">Cleared</option>
 	                      </select>
 	                    </div>
-	                    <button id="refreshAbandonedCartsBtn" class="btn-soft" type="button">Refresh carts</button>
 	                  </div>
 	                </div>
 	                <div id="abandonedCartSummary" class="grid gap-3 sm:grid-cols-4"></div>
@@ -2021,7 +2109,6 @@
                 <h2 class="text-xl font-extrabold">BOX NOW Integration</h2>
                 <p class="text-sm text-zinc-500">Credentials, manual shipment creation, and staging tests.</p>
               </div>
-              <button id="refreshBoxNowBtn" class="btn-soft" type="button">Refresh settings</button>
             </div>
             <div class="flex flex-wrap gap-2" role="tablist" aria-label="BOX NOW sections">
               <button id="boxNowTabSettings" class="btn-soft" type="button" data-boxnow-tab="settings">Settings</button>
@@ -2145,7 +2232,6 @@
 	              </div>
                   <div class="flex flex-wrap gap-2">
                     <button id="copyBoxNowWebhookUrlBtn" class="btn-soft" type="button">Copy selected URL</button>
-                    <button id="refreshBoxNowWebhookStatusBtn" class="btn" type="button">Refresh status</button>
                   </div>
                   <div id="boxNowWebhookStatus" class="rounded-md border border-violet-200 bg-white p-3 text-sm text-zinc-700">
                     Select an environment and refresh to check local configuration and the latest verified event.
@@ -2381,24 +2467,28 @@
           </section>
 
           <section id="integrationsSection" class="hidden lg:col-span-2 space-y-4">
-            <div class="flex items-center justify-between gap-3"><div><h2 class="text-xl font-extrabold">Integrations</h2><p class="text-sm text-zinc-500">Connect GRUBZ to payments, shipping, fulfillment, and production systems.</p></div></div>
-            <div class="flex flex-wrap gap-2" role="tablist" aria-label="Integration systems">
-              <button id="integrationTabStripe" class="btn-soft inline-flex items-center gap-2" type="button" data-integration-tab="stripe"><span class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white p-1"><img src="/images/payments/stripe.svg" alt="" class="h-full w-full object-contain"></span><span>Stripe</span></button>
-              <button id="integrationTabShipping" class="btn-soft inline-flex items-center gap-2" type="button" data-integration-tab="shipping"><span class="inline-flex h-7 w-9 items-center justify-center overflow-hidden rounded-md border border-zinc-200 bg-white p-0.5"><img src="/images/boxnow-logo.png" alt="" class="h-full w-full object-contain"></span><span>BOX NOW</span></button>
-              <button id="integrationTabAcs" class="btn-soft inline-flex items-center gap-2" type="button" data-integration-tab="acs"><span class="inline-flex h-7 w-10 items-center justify-center overflow-hidden rounded-md border border-zinc-200 bg-white p-0.5"><img src="/images/acs-courier-logo.png" alt="" class="h-full w-full object-contain"></span><span>ACS</span></button>
-              <button id="integrationTabNoma" class="btn-soft inline-flex items-center gap-2" type="button" data-integration-tab="noma"><span class="inline-flex h-7 w-7 items-center justify-center overflow-hidden rounded-md border border-zinc-200 bg-white p-0.5"><img src="/images/noma-flow-logo-fly.png" alt="" class="h-full w-full object-contain"></span><span>NOMA Flow</span></button>
+            <div class="flex items-center justify-between gap-3"><div><h2 class="text-xl font-extrabold">Configuration</h2><p class="text-sm text-zinc-500">Manage integrations and customer communication settings.</p></div></div>
+            <div class="flex flex-wrap gap-2" role="tablist" aria-label="Configuration sections">
+              <button class="btn-soft" type="button" data-unified-settings-tab="integrations">Integrations</button>
+              <button class="btn-soft" type="button" data-unified-settings-tab="emails">Emails</button>
+              <button class="btn-soft" type="button" data-unified-settings-tab="notifications">Notifications</button>
+              <button class="btn-soft" type="button" data-unified-settings-tab="chatbot">Chatbot</button>
             </div>
-            <div id="integrationPanelsMount" class="panel p-4 space-y-4"></div>
+            <div id="unifiedPanelIntegrations" class="space-y-4" data-unified-settings-panel="integrations">
+              <div class="flex flex-wrap gap-2" role="tablist" aria-label="Integration systems">
+                <button id="integrationTabStripe" class="btn-soft inline-flex items-center gap-2" type="button" data-integration-tab="stripe"><span class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white p-1"><img src="/images/payments/stripe.svg" alt="" class="h-full w-full object-contain"></span><span>Stripe</span></button>
+                <button id="integrationTabShipping" class="btn-soft inline-flex items-center gap-2" type="button" data-integration-tab="shipping"><span class="inline-flex h-7 w-9 items-center justify-center overflow-hidden rounded-md border border-zinc-200 bg-white p-0.5"><img src="/images/boxnow-logo.png" alt="" class="h-full w-full object-contain"></span><span>BOX NOW</span></button>
+                <button id="integrationTabAcs" class="btn-soft inline-flex items-center gap-2" type="button" data-integration-tab="acs"><span class="inline-flex h-7 w-10 items-center justify-center overflow-hidden rounded-md border border-zinc-200 bg-white p-0.5"><img src="/images/acs-courier-logo.png" alt="" class="h-full w-full object-contain"></span><span>ACS</span></button>
+                <button id="integrationTabNoma" class="btn-soft inline-flex items-center gap-2" type="button" data-integration-tab="noma"><span class="inline-flex h-7 w-7 items-center justify-center overflow-hidden rounded-md border border-zinc-200 bg-white p-0.5"><img src="/images/noma-flow-logo-fly.png" alt="" class="h-full w-full object-contain"></span><span>NOMA Flow</span></button>
+              </div>
+              <div id="integrationPanelsMount" class="panel p-4 space-y-4"></div>
+            </div>
+            <div id="unifiedSettingsPanelsMount" class="panel p-4 space-y-4"></div>
           </section>
 
           <section id="settingsSection" class="hidden lg:col-span-2 space-y-4">
             <div class="flex items-center justify-between gap-3">
               <h2 class="text-xl font-extrabold">Settings</h2>
-            </div>
-            <div class="flex flex-wrap gap-2" role="tablist" aria-label="Settings sections">
-              <button id="settingsTabEmails" class="btn-soft" type="button" data-settings-tab="emails">Emails</button>
-              <button id="settingsTabNotifications" class="btn-soft" type="button" data-settings-tab="notifications">Notifications</button>
-              <button id="settingsTabChatbot" class="btn-soft" type="button" data-settings-tab="chatbot">Chatbot</button>
             </div>
             <div class="panel p-4 space-y-4">
               <div id="settingsPanelStripe" class="space-y-4 hidden" data-integration-panel="stripe">
@@ -2430,7 +2520,6 @@
                     <h3 class="font-extrabold text-lg">NOMA Flow integration</h3>
                     <p class="text-sm text-zinc-500">Connect GRUBZ to production data from any NOMA tenant and farm. Credentials remain server-side and are never displayed here.</p>
                   </div>
-                  <button id="refreshNomaSettingsBtn" class="btn-soft" type="button">Refresh</button>
                 </div>
                 <label class="flex items-center justify-between gap-4 rounded-xl border border-zinc-200 bg-white p-4">
                   <span><strong class="block">Enable NOMA Flow</strong><span class="text-xs text-zinc-500">Controls all NOMA production and physical-inventory features in GRUBZ.</span></span>
@@ -2542,7 +2631,7 @@
               <div id="settingsPanelShipping" class="space-y-4 hidden" data-integration-panel="shipping">
                 <div id="boxNowSettingsMount" class="space-y-4"></div>
               </div>
-              <div id="settingsPanelEmails" class="space-y-4 hidden" data-settings-panel="emails">
+              <div id="settingsPanelEmails" class="space-y-4 hidden" data-unified-settings-panel="emails">
                 <div class="flex items-center justify-between gap-3">
                   <div>
                     <h3 class="font-extrabold text-lg">Templates</h3>
@@ -2554,8 +2643,24 @@
                   </div>
                 </div>
                 <div id="templateList" class="space-y-4"></div>
+                <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-3">
+                  <div>
+                    <h3 class="font-extrabold text-lg">Biological production updates</h3>
+                    <p class="text-xs text-zinc-600">Start with Dry run. It previews overdue orders but never contacts customers. Live sends the production-waiting template automatically.</p>
+                  </div>
+                  <div class="grid gap-3 sm:grid-cols-5">
+                    <div><label class="label" for="productionUpdateMode">Rollout mode</label><select id="productionUpdateMode" class="input"><option value="off">Off</option><option value="dry_run">Dry run</option><option value="live">Live</option></select></div>
+                    <div><label class="label" for="productionUpdateInitialDays">First update (business days)</label><input id="productionUpdateInitialDays" class="input" type="number" min="1" max="30"></div>
+                    <div><label class="label" for="productionUpdateRepeatDays">Repeat every (days)</label><input id="productionUpdateRepeatDays" class="input" type="number" min="1" max="30"></div>
+                    <div><label class="label" for="productionUpdateUrgentDays">Urgent after (days)</label><input id="productionUpdateUrgentDays" class="input" type="number" min="1" max="90"></div>
+                    <div><label class="label" for="productionUpdateMaxPerRun">Maximum per run</label><input id="productionUpdateMaxPerRun" class="input" type="number" min="1" max="200"></div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-3"><button id="saveProductionUpdatesBtn" class="btn" type="button">Save production settings</button><button id="previewProductionUpdatesBtn" class="btn-soft" type="button">Preview affected orders</button></div>
+                  <p id="productionUpdateSettingsMsg" class="text-sm" role="status" aria-live="polite"></p>
+                  <pre id="productionUpdatePreview" class="hidden overflow-auto rounded-md bg-zinc-950 p-3 text-xs text-zinc-100"></pre>
+                </div>
               </div>
-              <div id="settingsPanelNotifications" class="space-y-4 hidden" data-settings-panel="notifications">
+              <div id="settingsPanelNotifications" class="space-y-4 hidden" data-unified-settings-panel="notifications">
                 <div class="rounded-xl border border-zinc-200 bg-zinc-50 p-4">
                   <label class="label" for="receiptRecipientEmail">System notification recipient email</label>
                   <input id="receiptRecipientEmail" class="input" type="email" autocomplete="email" placeholder="info@example.com">
@@ -2576,7 +2681,7 @@
                   <p id="telegramOrderSoundMsg" class="mt-3 text-sm" role="status" aria-live="polite"></p>
                 </div>
               </div>
-              <div id="settingsPanelChatbot" class="space-y-4 hidden" data-settings-panel="chatbot">
+              <div id="settingsPanelChatbot" class="space-y-4 hidden" data-unified-settings-panel="chatbot">
                 <div>
                   <h3 class="font-extrabold text-lg">Chatbot</h3>
                   <p class="text-xs text-zinc-500">Draft generation fills the admin reply box for review. The bot will not send customer messages automatically.</p>
@@ -2664,7 +2769,7 @@
                 </div>
               </div>
               <p id="settingsMsg" class="text-sm" role="status" aria-live="polite"></p>
-              <div class="flex justify-end">
+              <div id="globalSettingsSave" class="flex justify-end">
                 <button id="saveSettingsBtn" class="btn" type="button">Save settings</button>
               </div>
             </div>
@@ -3554,6 +3659,21 @@
 	        </section>
 	      </div>
 
+	      <div id="chatEmailPreviewModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="chatEmailPreviewTitle">
+	        <div class="modal-backdrop" data-close-modal="chatEmailPreviewModal"></div>
+	        <section class="modal-panel p-4 space-y-3">
+	          <div class="flex flex-wrap items-start justify-between gap-3">
+	            <div><h3 id="chatEmailPreviewTitle" class="font-extrabold text-lg">New-message email preview</h3><p id="chatEmailPreviewRecipient" class="text-xs text-zinc-500"></p></div>
+	            <button id="closeChatEmailPreviewModal" class="btn-soft" type="button">Close</button>
+	          </div>
+	          <div class="max-w-xs"><label class="label" for="chatEmailLanguage">Language</label><select id="chatEmailLanguage" class="input"><option value="en">English</option><option value="el">Greek</option></select></div>
+	          <div><div class="label">Subject</div><div id="chatEmailPreviewSubject" class="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm font-semibold"></div></div>
+	          <div><label class="label" for="chatEmailBody">Body</label><textarea id="chatEmailBody" class="input" rows="6" maxlength="5000"></textarea></div>
+	          <iframe id="chatEmailPreviewFrame" class="h-[44vh] w-full rounded-md border border-zinc-200 bg-white" sandbox title="New-message email preview"></iframe>
+	          <div class="flex flex-wrap items-center justify-between gap-3"><p id="chatEmailPreviewMsg" class="text-sm" role="status" aria-live="polite"></p><button id="confirmSendChatEmailBtn" class="btn" type="button">Send Email</button></div>
+	        </section>
+	      </div>
+
 	      <div id="subscriberNewsletterHistoryModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="subscriberNewsletterHistoryTitle">
 	        <div class="modal-backdrop" data-close-modal="subscriberNewsletterHistoryModal"></div>
 	        <section class="modal-panel p-4 space-y-3">
@@ -3944,6 +4064,8 @@
 	      let coupons = [];
 	      let orders = [];
 	      let ordersNextCursor = null;
+	      let analyticsOrderRows = [];
+	      let analyticsOrdersLoaded = false;
 		      let feedbackRows = [];
 		      let feedbackSummary = {};
 		      const FEEDBACK_CACHE_KEY = "grubz_admin_feedback_cache_v1";
@@ -3961,11 +4083,19 @@
 		      } catch {}
 		      let uxAnalytics = null;
 		      let customers = [];
+		      let customerOrderLocations = [];
+		      let customerMapApiKey = "";
+		      let customerMap = null;
+		      let customerMapMarkers = [];
+		      let customerMapViewActive = false;
+		      let customerMapRenderToken = 0;
 		      let newsletterSubscribers = [];
 		      let newsletterIdeas = [];
 	      let chatConversations = [];
 	      let chatMessages = [];
 	      let chatPollTimer = null;
+	      let chatAdminImageDataUrl = "";
+	      let chatMobileThreadOpen = false;
 	      let abandonedCarts = [];
 	      let currentConsoleSection = "";
 	      let selectedCoupon = null;
@@ -4348,6 +4478,25 @@
 	      const itemKgSold = item => {
 	        const quantity = Math.max(1, Number(item?.quantity || item?.qty || 1));
 	        return (productWeightGramsForItem(item) * quantity) / 1000;
+	      };
+	      const orderItemDisplayName = item => {
+	        const product = productForOrderItem(item);
+	        return String(
+	          item?.name ||
+	          item?.description ||
+	          product?.name ||
+	          item?.id ||
+	          item?.productId ||
+	          "Product"
+	        ).trim();
+	      };
+	      const orderProductsHtml = order => {
+	        const items = Array.isArray(order?.items) ? order.items : [];
+	        if (!items.length) return `<div class="mb-2 text-xs text-zinc-500">No products recorded</div>`;
+	        return `<ul class="mb-2 space-y-1 text-left text-xs">${items.map(item => {
+	          const quantity = Math.max(1, Number(item?.quantity || item?.qty || 1));
+	          return `<li class="font-semibold text-zinc-800"><span class="tabular-nums">${esc(quantity)} ×</span> ${esc(orderItemDisplayName(item))}</li>`;
+	        }).join("")}</ul>`;
 	      };
 	      const orderProductKgTotals = order => {
 	        const totals = { happyChicken:0, terragrub:0 };
@@ -4916,14 +5065,7 @@
       });
 
 	      $("signOutBtn").addEventListener("click", () => auth.signOut().then(() => showLogin()));
-	      $("refreshOrdersBtn").addEventListener("click", () => loadOrders().catch(() => {}));
 	      $("loadOlderOrdersBtn").addEventListener("click", () => loadOrders({ append:true }).catch(() => {}));
-	      $("refreshAnalyticsBtn").addEventListener("click", () => loadOrders().catch(() => {}));
-	      $("refreshCustomersBtn").addEventListener("click", () => loadCustomers().catch(() => {}));
-	      $("refreshMessagesBtn").addEventListener("click", () => loadChatConversations(selectedChatConversation?.id || "").catch(() => {}));
-	      $("refreshCollaborationsBtn").addEventListener("click", () => loadCollaborations().catch(() => {}));
-	      $("refreshSocialAgentBtn").addEventListener("click", () => loadSocialAgent().catch(() => {}));
-	      $("refreshBoxNowBtn").addEventListener("click", () => loadSettings().catch(() => {}));
 	      $("closeProductModal").addEventListener("click", () => closeModal("productModal"));
 	      $("closeCouponModal").addEventListener("click", () => closeModal("couponModal"));
 	      $("closeCollaborationModal").addEventListener("click", () => closeModal("collaborationModal"));
@@ -4959,47 +5101,81 @@
 	        closeModal("collaborationModal");
 	      });
 	      const marketingSections = ["social", "collaborations", "newsletter", "coupons", "feedback", "emailHistory"];
-	      const settingsSections = ["settings", "integrations"];
-	      const consoleSections = ["analytics", "profitCalculator", "scalePlanning", "orders", "products", "customers", "marketing", "messages", "uxAnalytics", "settingsGroup", ...marketingSections, ...settingsSections];
+	      const marketingToolSections = ["collaborations", "coupons", "newsletter", "feedback", "emailHistory"];
+	      const consoleSections = ["analytics", "profitCalculator", "scalePlanning", "orders", "products", "customers", "marketing", "messages", "uxAnalytics", "integrations", ...marketingSections];
 	      const consoleTabStorageKey = "grubz_console_tab";
 	      const marketingTabStorageKey = "grubz_marketing_tab";
-	      const settingsGroupTabStorageKey = "grubz_settings_group_tab";
 	      const sidebarCollapsedStorageKey = "grubz_console_sidebar_collapsed";
 	      const sectionRoutes = {
 	        analytics:"analytics", profitCalculator:"profit-calculator", scalePlanning:"scale-planning", orders:"orders", products:"products", customers:"customers",
-	        social:"marketing", collaborations:"collaborations", newsletter:"newsletter", coupons:"coupons", feedback:"feedback",
-	        emailHistory:"email-history", messages:"messages", uxAnalytics:"ux-analytics", settings:"settings", integrations:"integrations",
+	        social:"marketing/calendar", collaborations:"marketing/collaborations", newsletter:"marketing/newsletter", coupons:"marketing/coupons", feedback:"marketing/feedback",
+	        emailHistory:"marketing/email-history", messages:"messages", uxAnalytics:"ux-analytics", integrations:"integrations",
 	      };
-	      const routeSections = Object.fromEntries(Object.entries(sectionRoutes).map(([section, route]) => [route, section]));
+	      const marketingWorkspaceRoutes = {
+	        calendar:"calendar", ideas:"ideas", posts:"social-posts", opportunities:"opportunities", intake:"post-intake",
+	        groups:"facebook-groups", abandonedCarts:"abandoned-carts", settings:"settings",
+	      };
+	      const routeSections = {
+	        ...Object.fromEntries(Object.entries(sectionRoutes).map(([section, route]) => [route, section])),
+	        ...Object.fromEntries(Object.values(marketingWorkspaceRoutes).map(route => [`marketing/${route}`, "social"])),
+	        settings:"integrations",
+	        marketing:"social",
+	      };
+	      const marketingWorkspaceTabFromPath = () => {
+	        const route = location.pathname.replace(/^\/console\/?/, "").replace(/\/$/, "");
+	        const segment = route.startsWith("marketing/") ? route.slice("marketing/".length) : "";
+	        return Object.entries(marketingWorkspaceRoutes).find(([, value]) => value === segment)?.[0] || "";
+	      };
 	      const sectionLoadPromises = new Map();
 	      function setupConsoleNavigation(){
 	        const nav = $("signOutBtn")?.parentElement;
 	        if (!nav) return;
 	        $("tabSocialAgent").dataset.sectionTab = "marketing";
-	        $("tabSettings").dataset.sectionTab = "settingsGroup";
-	        const topIds = ["tabAnalytics", "tabOrders", "tabProducts", "tabCustomers", "tabSocialAgent", "tabMessages", "tabUxAnalytics", "tabProduction", "tabScalePlanning", "tabSettings"];
-	        ["tabCoupons", "tabFeedback", "tabNewsletter", "tabCollaborations", "tabEmailHistory", "tabIntegrations"].forEach(id => $(id)?.classList.add("hidden"));
+	        const topIds = ["tabAnalytics", "tabOrders", "tabProducts", "tabCustomers", "tabSocialAgent", "tabMessages", "tabUxAnalytics", "tabProduction", "tabScalePlanning", "tabIntegrations"];
+	        ["tabCoupons", "tabFeedback", "tabNewsletter", "tabCollaborations", "tabEmailHistory"].forEach(id => $(id)?.classList.add("hidden"));
 	        topIds.forEach(id => { const item = $(id); if (item) nav.insertBefore(item, $("signOutBtn")); });
 	        const addSubnav = (sectionId, group, items) => {
 	          const section = $(sectionId);
 	          if (!section || section.querySelector(`[data-console-group-nav="${group}"]`)) return;
-	          const labels = { social:"Marketing", collaborations:"Collaborations", newsletter:"Newsletter", coupons:"Coupons", feedback:"Feedback", emailHistory:"Email history", settings:"Settings", integrations:"Integrations" };
-	          const bar = document.createElement("div");
+	          const labels = { collaborations:"Collaborations", newsletter:"Newsletter", coupons:"Coupons", feedback:"Feedback", emailHistory:"Email history", settings:"Settings", integrations:"Integrations" };
+	          let bar = document.createElement("div");
 	          bar.dataset.consoleGroupNav = group;
-	          bar.className = "flex gap-2 overflow-x-auto border-b border-zinc-200 pb-2";
-	          bar.innerHTML = items.map(item => `<button class="btn-soft shrink-0" type="button" data-console-group-section="${item}">${labels[item]}</button>`).join("");
+	          if (group === "marketing") {
+	            const sourceMenu = $("socialSection")?.querySelector('[aria-label="Marketing navigation"]');
+	            if (!sourceMenu) return;
+	            if (sectionId !== "socialSection") {
+	              bar = sourceMenu.cloneNode(true);
+	              bar.dataset.consoleGroupNav = group;
+	              bar.setAttribute("aria-label", "Marketing navigation");
+	              bar.querySelectorAll("[id]").forEach(element => element.removeAttribute("id"));
+	              bar.querySelectorAll("[data-console-group-nav]").forEach(element => element.removeAttribute("data-console-group-nav"));
+	            } else {
+	              const stickyHeader = section.querySelector(":scope > .console-page-sticky-header");
+	              if (stickyHeader && sourceMenu.parentElement !== stickyHeader) stickyHeader.appendChild(sourceMenu);
+	              sourceMenu.dataset.consoleGroupNav = group;
+	              return;
+	            }
+	          } else {
+	            bar.className = "flex gap-2 overflow-x-auto border-b border-zinc-200 pb-2";
+	            bar.innerHTML = items.map(item => `<button class="btn-soft shrink-0" type="button" data-console-group-section="${item}">${labels[item]}</button>`).join("");
+	          }
 	          const stickyHeader = section.querySelector(":scope > .console-page-sticky-header");
-	          if (stickyHeader) stickyHeader.appendChild(bar);
+	          const newsletterSubmenu = sectionId === "newsletterSection"
+	            ? stickyHeader?.querySelector('[aria-label="Newsletter views"]')
+	            : null;
+	          if (newsletterSubmenu) stickyHeader.insertBefore(bar, newsletterSubmenu);
+	          else if (stickyHeader) stickyHeader.appendChild(bar);
 	          else section.insertBefore(bar, section.firstChild);
 	        };
-	        marketingSections.forEach(item => addSubnav(`${item}Section`, "marketing", marketingSections));
-	        settingsSections.forEach(item => addSubnav(`${item}Section`, "settings", settingsSections));
+	        marketingSections.forEach(item => addSubnav(`${item}Section`, "marketing", marketingToolSections));
 	        document.querySelectorAll("[data-console-group-section]").forEach(button => button.addEventListener("click", () => showSection(button.dataset.consoleGroupSection)));
 	      }
 	      function setupSidebarCollapse(){
 	        const appView = $("appView");
 	        const toggle = $("sidebarToggle");
 	        if (!appView || !toggle) return;
+	        const mobileQuery = window.matchMedia("(max-width: 1023px)");
+	        let desktopCollapsed = localStorage.getItem(sidebarCollapsedStorageKey) === "true";
 	        document.querySelectorAll("[data-section-tab], #signOutBtn").forEach(button => {
 	          const label = button.querySelector(".nav-label>span")?.textContent?.trim();
 	          if (label) {
@@ -5007,31 +5183,67 @@
 	            if (!button.getAttribute("aria-label")) button.setAttribute("aria-label", label);
 	          }
 	        });
-	        const setCollapsed = collapsed => {
-	          appView.classList.toggle("sidebar-collapsed", collapsed);
-	          toggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
-	          toggle.setAttribute("aria-label", collapsed ? "Expand side menu" : "Collapse side menu");
-	          toggle.title = collapsed ? "Expand side menu" : "Collapse side menu";
+	        const renderSidebarState = () => {
+	          if (mobileQuery.matches) {
+	            appView.classList.remove("sidebar-collapsed");
+	            const open = appView.classList.contains("mobile-nav-open");
+	            toggle.setAttribute("aria-expanded", open ? "true" : "false");
+	            toggle.setAttribute("aria-label", open ? "Close main menu" : "Open main menu");
+	            toggle.title = open ? "Close main menu" : "Open main menu";
+	            return;
+	          }
+	          appView.classList.remove("mobile-nav-open");
+	          appView.classList.toggle("sidebar-collapsed", desktopCollapsed);
+	          toggle.setAttribute("aria-expanded", desktopCollapsed ? "false" : "true");
+	          toggle.setAttribute("aria-label", desktopCollapsed ? "Expand side menu" : "Collapse side menu");
+	          toggle.title = desktopCollapsed ? "Expand side menu" : "Collapse side menu";
 	        };
-	        setCollapsed(localStorage.getItem(sidebarCollapsedStorageKey) === "true");
+	        renderSidebarState();
 	        toggle.addEventListener("click", () => {
-	          const collapsed = !appView.classList.contains("sidebar-collapsed");
-	          setCollapsed(collapsed);
-	          localStorage.setItem(sidebarCollapsedStorageKey, String(collapsed));
+	          if (mobileQuery.matches) {
+	            appView.classList.toggle("mobile-nav-open");
+	          } else {
+	            desktopCollapsed = !desktopCollapsed;
+	            localStorage.setItem(sidebarCollapsedStorageKey, String(desktopCollapsed));
+	          }
+	          renderSidebarState();
 	        });
+	        document.querySelectorAll("[data-section-tab], #signOutBtn").forEach(button => {
+	          button.addEventListener("click", () => {
+	            if (!mobileQuery.matches) return;
+	            appView.classList.remove("mobile-nav-open");
+	            renderSidebarState();
+	          });
+	        });
+	        mobileQuery.addEventListener("change", renderSidebarState);
 	      }
 	      function savedConsoleSection(){
 	        const route = location.pathname.replace(/^\/console\/?/, "").replace(/\/$/, "");
 	        if (routeSections[route]) return routeSections[route];
 	        const saved = localStorage.getItem(consoleTabStorageKey);
-	        if (saved === "boxnow") return "integrations";
+	        if (["boxnow", "settings", "settingsGroup"].includes(saved)) return "integrations";
 	        return consoleSections.includes(saved) ? saved : "analytics";
 	      }
 	      function loadSectionData(section){
 	        if (!currentAdminUser || !section) return Promise.resolve();
 	        if (sectionLoadPromises.has(section)) return sectionLoadPromises.get(section);
 	        const task = (async () => {
-	          if (section === "analytics" || section === "orders") return loadOrders();
+	          if (section === "analytics") return Promise.all([loadAnalyticsOrders(), loadUxAnalytics(), loadFeedback()]);
+	          if (section === "orders") {
+	            const [ordersResult, settingsResult, chatResult] = await Promise.allSettled([
+	              loadOrders(),
+	              loadSettings(),
+	              loadChatConversations(),
+	            ]);
+	            if (ordersResult.status === "rejected") throw ordersResult.reason;
+	            if (settingsResult.status === "rejected") {
+	              console.warn("Order email templates could not load", settingsResult.reason);
+	            }
+	            if (chatResult.status === "rejected") {
+	              console.warn("Order message indicators could not load", chatResult.reason);
+	            }
+	            return;
+	          }
 	          if (section === "products") {
 	            await loadProducts();
 	            if (localStorage.getItem("grubz_product_manager_tab") === "inventory") {
@@ -5049,7 +5261,6 @@
 	          if (section === "emailHistory") return loadEmailHistory();
 	          if (section === "messages") return loadChatConversations(selectedChatConversation?.id || "").then(() => markMessagesRead());
 	          if (section === "uxAnalytics") return loadUxAnalytics();
-	          if (section === "settings") return loadSettings();
 	          if (section === "integrations") return Promise.all([loadSettings(), loadNomaSettings()]);
 	        })();
 	        sectionLoadPromises.set(section, task);
@@ -5057,11 +5268,12 @@
 	        return task;
 	      }
 	      function showSection(section, options = {}){
+	        const previousSection = currentConsoleSection;
 	        let requested = consoleSections.includes(section) ? section : "analytics";
-	        if (requested === "marketing") requested = marketingSections.includes(localStorage.getItem(marketingTabStorageKey)) ? localStorage.getItem(marketingTabStorageKey) : "social";
-	        if (requested === "settingsGroup") requested = settingsSections.includes(localStorage.getItem(settingsGroupTabStorageKey)) ? localStorage.getItem(settingsGroupTabStorageKey) : "settings";
+	        if (requested === "marketing") requested = "social";
 	        const active = requested;
-	        const activeGroup = marketingSections.includes(active) ? "marketing" : settingsSections.includes(active) ? "settingsGroup" : active;
+	        const activeGroup = marketingSections.includes(active) ? "marketing" : active;
+	        if (active === "messages" && previousSection !== "messages" && options.openChatThread !== true) chatMobileThreadOpen = false;
 	        currentConsoleSection = active;
 	        $("productsSection").classList.toggle("hidden", active !== "products");
 	        $("couponsSection").classList.toggle("hidden", active !== "coupons");
@@ -5075,10 +5287,11 @@
 	        $("newsletterSection").classList.toggle("hidden", active !== "newsletter");
 	        $("emailHistorySection").classList.toggle("hidden", active !== "emailHistory");
 	        $("messagesSection").classList.toggle("hidden", active !== "messages");
+	        if (active === "messages") updateChatMobileView();
 	        $("collaborationsSection").classList.toggle("hidden", active !== "collaborations");
 	        $("socialSection").classList.toggle("hidden", active !== "social");
 	        $("integrationsSection").classList.toggle("hidden", active !== "integrations");
-	        $("settingsSection").classList.toggle("hidden", active !== "settings");
+	        $("settingsSection").classList.add("hidden");
 	        document.querySelectorAll("[data-section-tab]").forEach(button => {
 	          const isActive = button.dataset.sectionTab === activeGroup;
 	          button.classList.toggle("btn", isActive);
@@ -5090,13 +5303,25 @@
 	          button.classList.toggle("btn", isActive);
 	          button.classList.toggle("btn-soft", !isActive);
 	        });
+	        if (marketingSections.includes(active) && active !== "social") {
+	          updateMarketingNavigation(`section:${active}`);
+	        }
+	        let activeMarketingWorkspaceTab = "";
+	        if (active === "social") {
+	          activeMarketingWorkspaceTab = section === "marketing"
+	            ? "calendar"
+	            : (options.updateUrl === false ? marketingWorkspaceTabFromPath() : "") || localStorage.getItem(marketingWorkspaceTabStorageKey) || "calendar";
+	          showMarketingTab(activeMarketingWorkspaceTab, { updateUrl:false });
+	        }
 	        if (options.persist !== false) {
 	          localStorage.setItem(consoleTabStorageKey, activeGroup);
 	          if (marketingSections.includes(active)) localStorage.setItem(marketingTabStorageKey, active);
-	          if (settingsSections.includes(active)) localStorage.setItem(settingsGroupTabStorageKey, active);
 	        }
 	        if (options.updateUrl !== false) {
-	          const nextPath = `/console/${sectionRoutes[active] || "analytics"}/`;
+	          const route = active === "social"
+	            ? `marketing/${marketingWorkspaceRoutes[activeMarketingWorkspaceTab] || "calendar"}`
+	            : sectionRoutes[active] || "analytics";
+	          const nextPath = `/console/${route}/`;
 	          if (location.pathname !== nextPath) {
 	            const method = options.replaceUrl ? "replaceState" : "pushState";
 	            history[method]({ consoleSection:active }, "", nextPath);
@@ -5159,24 +5384,43 @@
 	        button.addEventListener("click", () => showProductManagerTab(button.dataset.productManagerTab));
 	      });
 	      showProductManagerTab(localStorage.getItem(productManagerTabStorageKey) || "products");
-	      function showMarketingTab(tab = "settings"){
-	        const active = ["settings", "intake", "ideas", "posts", "calendar", "groups", "abandonedCarts", "opportunities"].includes(tab) ? tab : "settings";
+	      const marketingWorkspaceTabStorageKey = "grubz_marketing_workspace_tab";
+	      function updateMarketingNavigation(destination){
+	        document.querySelectorAll('[aria-label="Marketing navigation"]').forEach(navigation => {
+	          navigation.querySelectorAll("[data-marketing-destination]").forEach(button => {
+	            const isActive = button.dataset.marketingDestination === destination;
+	            button.classList.toggle("bg-zinc-900", isActive);
+	            button.classList.toggle("text-white", isActive);
+	            button.classList.toggle("text-zinc-600", !isActive);
+	            button.classList.toggle("hover:bg-zinc-100", !isActive);
+	            button.classList.toggle("hover:bg-zinc-900", isActive);
+	            button.setAttribute("aria-current", isActive ? "page" : "false");
+	          });
+	        });
+	      }
+	      function showMarketingTab(tab = "calendar", options = {}){
+	        const active = ["settings", "intake", "ideas", "posts", "calendar", "groups", "abandonedCarts", "opportunities"].includes(tab) ? tab : "calendar";
 	        document.querySelectorAll("[data-marketing-panel]").forEach(panel => {
 	          panel.classList.toggle("hidden", panel.dataset.marketingPanel !== active);
 	        });
-	        document.querySelectorAll("[data-marketing-tab]").forEach(button => {
-	          const isActive = button.dataset.marketingTab === active;
-	          button.classList.toggle("btn", isActive);
-	          button.classList.toggle("btn-soft", !isActive);
-	          button.setAttribute("aria-selected", isActive ? "true" : "false");
-	        });
+	        updateMarketingNavigation(`workspace:${active}`);
+	        localStorage.setItem(marketingWorkspaceTabStorageKey, active);
+	        if (options.updateUrl !== false) {
+	          const nextPath = `/console/marketing/${marketingWorkspaceRoutes[active] || "calendar"}/`;
+	          if (location.pathname !== nextPath) history.pushState({ consoleSection:"social", marketingTab:active }, "", nextPath);
+	        }
 	        if (active === "abandonedCarts") loadAbandonedCarts().catch(() => {});
 	        if (active === "calendar") loadMarketingCalendar().catch(() => {});
 	      }
-	      document.querySelectorAll("[data-marketing-tab]").forEach(button => {
-	        button.addEventListener("click", () => showMarketingTab(button.dataset.marketingTab));
+	      document.querySelectorAll("[data-marketing-destination]").forEach(button => {
+	        button.addEventListener("click", () => {
+	          const [type, value] = button.dataset.marketingDestination.split(":");
+	          if (type === "section") return showSection(value);
+	          if (currentConsoleSection !== "social") showSection("social", { updateUrl:false });
+	          showMarketingTab(value);
+	        });
 	      });
-	      showMarketingTab("settings");
+	      showMarketingTab(marketingWorkspaceTabFromPath() || localStorage.getItem(marketingWorkspaceTabStorageKey) || "calendar", { updateUrl:false });
 	      $("marketingCalendarEventFields").append($("marketingCalendarForm"));
 	      $("marketingCalendarForm").classList.remove("hidden");
 	      $("marketingCalendarRecurrence").addEventListener("change", updateMarketingCalendarDateFields);
@@ -5328,7 +5572,6 @@
 	        } catch (err) { setMsg("nomaSettingsMsg", err.message || "Could not save connection", false); }
 	        finally { button.disabled = false; }
 	      });
-	      $("refreshNomaSettingsBtn").addEventListener("click", loadNomaSettings);
 	      $("nomaIntegrationEnabled").addEventListener("change", async event => {
 	        const checkbox = event.currentTarget;
 	        const enabled = checkbox.checked;
@@ -5344,6 +5587,8 @@
 	        } finally { checkbox.disabled = false; }
 	      });
 	      document.querySelectorAll("[data-integration-panel]").forEach(panel => $("integrationPanelsMount").appendChild(panel));
+	      document.querySelectorAll("[data-unified-settings-panel]:not(#unifiedPanelIntegrations)").forEach(panel => $("unifiedSettingsPanelsMount").appendChild(panel));
+	      $("unifiedSettingsPanelsMount").appendChild($("globalSettingsSave"));
 	      function showIntegrationTab(tab = "stripe"){
 	        const active = ["stripe", "shipping", "acs", "noma"].includes(tab) ? tab : "stripe";
 	        document.querySelectorAll("[data-integration-panel]").forEach(panel => {
@@ -5361,21 +5606,24 @@
 	      document.querySelectorAll("[data-integration-tab]").forEach(button => {
 	        button.addEventListener("click", () => showIntegrationTab(button.dataset.integrationTab));
 	      });
-	      function showSettingsTab(tab = "emails"){
-	        const active = ["emails", "notifications", "chatbot"].includes(tab) ? tab : "emails";
-	        document.querySelectorAll("[data-settings-panel]").forEach(panel => {
-	          panel.classList.toggle("hidden", panel.dataset.settingsPanel !== active);
+	      function showUnifiedSettingsTab(tab = "integrations"){
+	        const active = ["integrations", "emails", "notifications", "chatbot"].includes(tab) ? tab : "integrations";
+	        document.querySelectorAll("[data-unified-settings-panel]").forEach(panel => {
+	          panel.classList.toggle("hidden", panel.dataset.unifiedSettingsPanel !== active);
 	        });
-	        document.querySelectorAll("[data-settings-tab]").forEach(button => {
-	          const isActive = button.dataset.settingsTab === active;
+	        $("unifiedSettingsPanelsMount").classList.toggle("hidden", active === "integrations");
+	        $("globalSettingsSave").classList.toggle("hidden", active === "integrations");
+	        document.querySelectorAll("[data-unified-settings-tab]").forEach(button => {
+	          const isActive = button.dataset.unifiedSettingsTab === active;
 	          button.classList.toggle("btn", isActive);
 	          button.classList.toggle("btn-soft", !isActive);
 	          button.setAttribute("aria-selected", isActive ? "true" : "false");
 	        });
+	        localStorage.setItem("grubz_unified_settings_tab", active);
 	      }
-		      document.querySelectorAll("[data-settings-tab]").forEach(button => {
-		        button.addEventListener("click", () => showSettingsTab(button.dataset.settingsTab));
-		      });
+	      document.querySelectorAll("[data-unified-settings-tab]").forEach(button => {
+	        button.addEventListener("click", () => showUnifiedSettingsTab(button.dataset.unifiedSettingsTab));
+	      });
 		      $("editPlaceholdersBtn").addEventListener("click", () => {
 		        renderEmailPlaceholderSettings();
 		        openModal("placeholdersModal");
@@ -5400,7 +5648,7 @@
 	        }
 	      });
 	      showIntegrationTab(localStorage.getItem("grubz_integrations_tab") || "stripe");
-	      showSettingsTab("emails");
+	      showUnifiedSettingsTab(localStorage.getItem("grubz_unified_settings_tab") || "integrations");
 	      document.querySelectorAll("[data-section-tab]").forEach(button => {
 	        button.addEventListener("click", () => showSection(button.dataset.sectionTab));
 	      });
@@ -5467,6 +5715,9 @@
 	        }
 	      });
 	      $("customerSearch").addEventListener("input", renderCustomers);
+	      $("customerListViewBtn").addEventListener("click", () => setCustomerView("list"));
+	      $("customerMapViewBtn").addEventListener("click", () => setCustomerView("map"));
+	      setCustomerView(localStorage.getItem("grubz_customer_view") || "list");
 	      $("selectVisibleCustomersBtn").addEventListener("click", () => {
 	        filteredCustomers().filter(c => c.email).forEach(c => selectedCustomerKeys.add(c.key));
 	        renderCustomers();
@@ -5483,7 +5734,6 @@
 	      $("customerEmailHistoryBtn").addEventListener("click", openCustomerEmailHistory);
 	      $("emailHistorySearch").addEventListener("input", renderEmailHistory);
 	      $("emailHistoryStatus").addEventListener("change", renderEmailHistory);
-	      $("refreshEmailHistoryBtn").addEventListener("click", () => loadEmailHistory().catch(err => setMsg("emailHistoryMsg", err.message || "Email history could not load", false)));
 	      $("emailHistoryTable").addEventListener("click", event => {
 	        const button = event.target.closest("[data-view-email]");
 	        if (button) openEmailHistoryBody(emailHistoryRows.find(row => row.id === button.dataset.viewEmail));
@@ -5716,30 +5966,26 @@
 
       function renderProducts(){
 	        if (!products.length) {
-	          $("productsTable").innerHTML = `<tr><td class="p-3 text-zinc-500" colspan="6">No products to display.</td></tr>`;
+	          $("productsTable").innerHTML = `<tr><td class="p-3 text-zinc-500" colspan="5">No products to display.</td></tr>`;
 	          refreshPackingPresetSelects();
 	          return;
 	        }
 	        $("productsTable").innerHTML = products.map(p => `
 	          <tr class="hover:bg-zinc-50" data-product-id="${esc(p.id)}">
-	            <td class="p-3">
+	            <td class="product-image-cell p-3">
 	              ${p.image ? `<img class="thumb" src="${esc(imageSrc(p.image))}" alt="${esc(p.name || p.id)}">` : `<div class="thumb grid place-items-center text-xs text-zinc-400">No image</div>`}
 	            </td>
-	            <td class="p-3">
+	            <td class="product-main-cell p-3">
 	              <div class="flex flex-wrap items-center gap-2">
 	                <button class="font-bold text-left hover:underline" data-edit-product="${esc(p.id)}">${esc(p.name)}</button>
 	                <button class="btn-soft px-2 py-1 text-xs" type="button" data-duplicate-product="${esc(p.id)}">Duplicate</button>
 	              </div>
 	              <div class="text-xs text-zinc-500">${esc(p.id)}</div>
             </td>
-            <td class="p-3">${money(p.amount, p.currency)}</td>
-	            <td class="p-3">${p.stock ?? ""}${p.allowBackorder ? `<div class="text-xs font-semibold text-amber-700">Backorders enabled</div>` : ""}</td>
-            <td class="p-3 text-xs">
-              <div><strong>Test</strong> ${esc(p.stripe?.test?.priceId || p.stripePriceId || "")}</div>
-              <div><strong>Live</strong> ${esc(p.stripe?.live?.priceId || "")}</div>
-            </td>
-            <td class="p-3">
-              ${p.active ? "Active" : "Hidden"}
+            <td class="product-price-cell p-3">${money(p.amount, p.currency)}</td>
+	            <td class="product-stock-cell p-3">${p.stock ?? ""}${p.allowBackorder ? `<div class="text-xs font-semibold text-amber-700">Backorders enabled</div>` : ""}</td>
+            <td class="product-status-cell p-3">
+              <span class="product-status-badge ${p.active ? "is-active" : "is-hidden"}">${p.active ? "Active" : "Hidden"}</span>
               ${!p.active && productActivationMissingFields(p).length
                 ? `<div class="mt-1 max-w-[220px] text-xs text-amber-700">Missing: ${esc(productActivationMissingFields(p).join(", "))}</div>`
                 : ""}
@@ -6196,7 +6442,7 @@
         } catch (_err) {}
       }
 
-      async function loadOrders({ append = false } = {}){
+	      async function loadOrders({ append = false } = {}){
         try {
           const button = $("loadOlderOrdersBtn");
           if (append && !ordersNextCursor) return;
@@ -6256,20 +6502,24 @@
         }
       }
 
-      async function loadCustomers(){
+	      async function loadCustomers(){
         try {
 	          setMsg("customerMsg", "Loading customers...");
-	          const data = await api("/adminCustomers?limit=250&orderLimit=750");
+	          const data = await api("/adminCustomers?limit=250&orderLimit=1000");
 	          customers = data.customers || [];
+	          customerOrderLocations = Array.isArray(data.mapLocations) ? data.mapLocations : [];
+	          customerMapApiKey = String(data.googleMapsApiKey || "");
 	          const loadedKeys = new Set(customers.map(customer => customer.key));
 	          selectedCustomerKeys = new Set([...selectedCustomerKeys].filter(key => loadedKeys.has(key)));
 	          if (currentConsoleSection === "customers") markTabSeen("customers");
 	          renderCustomers();
+	          if (customerMapViewActive) renderCustomerOrderMap();
 	          if (orders.length) renderOrders();
           updateTabBadges();
           setMsg("customerMsg", customers.length ? `${customers.length} customers loaded` : "No customers found");
         } catch (err) {
           customers = [];
+	          customerOrderLocations = [];
           renderCustomers();
           updateTabBadges();
           setMsg("customerMsg", err.message || apiUnavailableMessage("Customers"), false);
@@ -6286,6 +6536,198 @@
 	        $("newsletterSubscribersViewBtn").setAttribute("aria-selected", String(active === "subscribers"));
 	        $("newsletterIdeasViewBtn").setAttribute("aria-selected", String(active === "ideas"));
 	        try { localStorage.setItem("grubz_newsletter_view", active); } catch {}
+	      }
+
+	      function setCustomerView(view = "list"){
+	        const active = view === "map" ? "map" : "list";
+	        customerMapViewActive = active === "map";
+	        $("customerListView").classList.toggle("hidden", customerMapViewActive);
+	        $("customerMapView").classList.toggle("hidden", !customerMapViewActive);
+	        $("customerListViewBtn").className = customerMapViewActive ? "btn-soft" : "btn";
+	        $("customerMapViewBtn").className = customerMapViewActive ? "btn" : "btn-soft";
+	        $("customerListViewBtn").setAttribute("aria-selected", String(!customerMapViewActive));
+	        $("customerMapViewBtn").setAttribute("aria-selected", String(customerMapViewActive));
+	        try { localStorage.setItem("grubz_customer_view", active); } catch {}
+	        if (customerMapViewActive) renderCustomerOrderMap();
+	      }
+
+	      function loadCustomerMapApi(){
+	        if (window.google?.maps) return Promise.resolve(window.google.maps);
+	        if (!customerMapApiKey) return Promise.reject(new Error("Google Maps is not configured."));
+	        return new Promise((resolve, reject) => {
+	          let script = document.getElementById("customer-map-google-api");
+	          const loaded = () => window.google?.maps ? resolve(window.google.maps) : reject(new Error("Google Maps did not load."));
+	          if (script) {
+	            script.addEventListener("load", loaded, { once:true });
+	            script.addEventListener("error", () => reject(new Error("Google Maps could not load.")), { once:true });
+	            return;
+	          }
+	          script = document.createElement("script");
+	          script.id = "customer-map-google-api";
+	          script.async = true;
+	          script.defer = true;
+	          script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(customerMapApiKey)}&v=weekly`;
+	          script.addEventListener("load", loaded, { once:true });
+	          script.addEventListener("error", () => reject(new Error("Google Maps could not load.")), { once:true });
+	          document.head.appendChild(script);
+	        });
+	      }
+
+	      function customerMapGroups(){
+	        const grouped = new Map();
+	        customerOrderLocations.forEach(location => {
+	          const rawLat = location.lat, rawLng = location.lng;
+	          const lat = Number(rawLat), lng = Number(rawLng);
+	          const hasCoordinates = String(rawLat ?? "").trim() !== "" && String(rawLng ?? "").trim() !== "" &&
+	            Number.isFinite(lat) && Number.isFinite(lng) && lat >= 34 && lat <= 42.5 && lng >= 19 && lng <= 30;
+	          const locality = String(location.locality || "").trim();
+	          const key = hasCoordinates
+	            ? `coords:${lat.toFixed(4)},${lng.toFixed(4)}`
+	            : locality ? `locality:${locality.toLowerCase()}` : "";
+	          if (!key) return;
+	          const existing = grouped.get(key) || {
+	            key,
+	            label: String(location.label || locality || "Order destination"),
+	            locality,
+	            lat: hasCoordinates ? lat : null,
+	            lng: hasCoordinates ? lng : null,
+	            count: 0,
+	          };
+	          existing.count += 1;
+	          grouped.set(key, existing);
+	        });
+	        return [...grouped.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+	      }
+
+	      function readCustomerMapGeocodeCache(){
+	        try { return JSON.parse(localStorage.getItem("grubz_customer_map_geocodes_v1") || "{}"); }
+	        catch { return {}; }
+	      }
+
+	      function writeCustomerMapGeocodeCache(cache){
+	        try { localStorage.setItem("grubz_customer_map_geocodes_v1", JSON.stringify(cache)); } catch {}
+	      }
+
+	      async function renderCustomerOrderMap(){
+	        if (!customerMapViewActive) return;
+	        const token = ++customerMapRenderToken;
+	        const root = $("customerOrderMap");
+	        const groups = customerMapGroups();
+	        $("customerMapSummary").textContent = `${customerOrderLocations.length.toLocaleString()} orders · ${groups.length.toLocaleString()} places`;
+	        if (!groups.length) {
+	          root.innerHTML = '<div class="grid h-full min-h-[500px] place-items-center p-6 text-center text-sm text-zinc-500">No order locations are available yet.</div>';
+	          $("customerMapMsg").textContent = "";
+	          return;
+	        }
+	        $("customerMapMsg").textContent = "Loading order destinations…";
+	        try {
+	          await loadCustomerMapApi();
+	          if (token !== customerMapRenderToken || !customerMapViewActive) return;
+	          if (!customerMap) {
+	            root.innerHTML = "";
+	            customerMap = new google.maps.Map(root, {
+	              center:{ lat:38.2, lng:23.7 }, zoom:6, mapTypeControl:false, streetViewControl:false, fullscreenControl:true,
+	            });
+	          } else {
+	            google.maps.event.trigger(customerMap, "resize");
+	          }
+	          customerMapMarkers.forEach(marker => marker.setMap(null));
+	          customerMapMarkers = [];
+	          const bounds = new google.maps.LatLngBounds();
+	          const info = new google.maps.InfoWindow({ maxWidth:280 });
+	          const addMarker = group => {
+	            if (!Number.isFinite(group.lat) || !Number.isFinite(group.lng)) return;
+	            const marker = new google.maps.Marker({
+	              map:customerMap,
+	              position:{ lat:group.lat, lng:group.lng },
+	              title:`${group.label} · ${group.count} order${group.count === 1 ? "" : "s"}`,
+	              label:group.count > 1 ? { text:String(group.count), color:"#ffffff", fontWeight:"800", fontSize:"11px" } : undefined,
+	            });
+	            marker.addListener("click", () => {
+	              info.setContent(`<div style="min-width:190px"><strong>${esc(group.label)}</strong><div style="margin-top:4px;color:#52525b">${esc(group.locality || "Saved pickup point")}</div><div style="margin-top:7px;font-weight:700">${group.count} order${group.count === 1 ? "" : "s"}</div></div>`);
+	              info.open({ map:customerMap, anchor:marker });
+	            });
+	            customerMapMarkers.push(marker);
+	            bounds.extend(marker.getPosition());
+	          };
+
+	          groups.filter(group => Number.isFinite(group.lat) && Number.isFinite(group.lng)).forEach(addMarker);
+	          const unresolved = groups.filter(group => !Number.isFinite(group.lat) || !Number.isFinite(group.lng));
+	          const cache = readCustomerMapGeocodeCache();
+	          const geocoder = new google.maps.Geocoder();
+	          let geocoded = 0;
+	          for (const group of unresolved) {
+	            if (token !== customerMapRenderToken || !customerMapViewActive) return;
+	            const cacheKey = group.locality.toLowerCase();
+	            const cached = cache[cacheKey];
+	            if (cached && Number.isFinite(Number(cached.lat)) && Number.isFinite(Number(cached.lng))) {
+	              group.lat = Number(cached.lat); group.lng = Number(cached.lng); addMarker(group); geocoded += 1; continue;
+	            }
+	            try {
+	              const response = await geocoder.geocode({ address:group.locality, region:"gr" });
+	              const position = response.results?.[0]?.geometry?.location;
+	              if (position) {
+	                group.lat = position.lat(); group.lng = position.lng();
+	                cache[cacheKey] = { lat:group.lat, lng:group.lng };
+	                addMarker(group); geocoded += 1;
+	              }
+	            } catch {}
+	          }
+	          writeCustomerMapGeocodeCache(cache);
+	          if (!bounds.isEmpty()) {
+	            customerMap.fitBounds(bounds, 45);
+	            google.maps.event.addListenerOnce(customerMap, "idle", () => {
+	              if (customerMap.getZoom() > 13) customerMap.setZoom(13);
+	            });
+	          }
+	          const plotted = customerMapMarkers.length;
+	          $("customerMapMsg").textContent = plotted
+	            ? `${plotted.toLocaleString()} destination${plotted === 1 ? "" : "s"} plotted${geocoded ? ` · ${geocoded.toLocaleString()} postcode/city locations resolved` : ""}.`
+	            : "No destinations could be placed on the map.";
+	        } catch (err) {
+	          root.innerHTML = `<div class="grid h-full min-h-[500px] place-items-center p-6 text-center text-sm text-red-700">${esc(err.message || "The order map could not load.")}</div>`;
+	          $("customerMapMsg").textContent = err.message || "The order map could not load.";
+	        }
+	      }
+
+	      async function loadAnalyticsOrders(){
+	        const range = $("analyticsRange")?.value || "30";
+	        const days = range === "all" ? null : Math.max(1, Number(range || 30));
+	        const cutoff = days == null ? null : new Date();
+	        if (cutoff) {
+	          cutoff.setHours(0, 0, 0, 0);
+	          cutoff.setDate(cutoff.getDate() - days + 1);
+	        }
+	        analyticsOrdersLoaded = false;
+	        setMsg("analyticsMsg", "Loading complete order history...");
+	        try {
+	          const loaded = new Map();
+	          let cursor = null;
+	          let hasOlderInRange = true;
+	          while (hasOlderInRange) {
+	            const cursorQuery = cursor
+	              ? `&cursorMs=${encodeURIComponent(cursor.ms)}&cursorId=${encodeURIComponent(cursor.id)}`
+	              : "";
+	            const data = await orderAdminApi(`/adminOrders?view=list&limit=200${cursorQuery}`);
+	            const page = data.orders || [];
+	            page.forEach(order => loaded.set(order.id, order));
+	            cursor = data.nextCursor || null;
+	            if (!cursor || !page.length) break;
+	            if (cutoff) {
+	              const oldest = page[page.length - 1] || {};
+	              const oldestDate = firstDateFromValues(oldest.createdAt, oldest.updatedAt);
+	              hasOlderInRange = !oldestDate || oldestDate >= cutoff;
+	            }
+	          }
+	          analyticsOrderRows = [...loaded.values()];
+	          analyticsOrdersLoaded = true;
+	          renderAnalytics();
+	        } catch (err) {
+	          analyticsOrderRows = [];
+	          analyticsOrdersLoaded = false;
+	          setMsg("analyticsMsg", err.message || "Order analytics could not load", false);
+	          throw err;
+	        }
 	      }
 
 	      async function loadNewsletter(){
@@ -6496,11 +6938,36 @@
 	        }).join("");
 	      }
 
+	      function isMobileChatLayout(){
+	        return window.matchMedia("(max-width: 1023px)").matches;
+	      }
+
+	      function updateChatMobileView(){
+	        const mobile = isMobileChatLayout();
+	        $("chatConversationListPane").classList.toggle("hidden", mobile && chatMobileThreadOpen);
+	        $("chatThreadPane").classList.toggle("hidden", mobile && !chatMobileThreadOpen);
+	      }
+
+	      function showChatList(){
+	        chatMobileThreadOpen = false;
+	        updateChatMobileView();
+	        $("chatConversationList").querySelector(`[data-chat-conversation="${CSS.escape(selectedChatConversation?.id || "")}"]`)?.focus();
+	      }
+
+	      function showChatThread(){
+	        chatMobileThreadOpen = true;
+	        updateChatMobileView();
+	        if (isMobileChatLayout()) $("backToChatListBtn").focus();
+	      }
+
 	      function renderChatAdminMessages(){
 	        if (!selectedChatConversation) {
 	          $("chatAdminTitle").textContent = "Select a conversation";
 	          $("chatAdminMeta").textContent = "";
+	          $("sendChatEmailBtn").classList.add("hidden");
 	          $("toggleChatStatusBtn").classList.add("hidden");
+	          $("deleteChatConversationBtn").classList.add("hidden");
+	          renderChatQuickReplies();
 	          $("chatAdminMessages").innerHTML = `<div class="text-zinc-500">Choose a conversation from the list.</div>`;
 	          return;
 	        }
@@ -6510,8 +6977,14 @@
 	          selectedChatConversation.customer?.uid ? `UID: ${selectedChatConversation.customer.uid}` : "",
 	          selectedChatConversation.customer?.guestId && !selectedChatConversation.customer?.uid ? `Guest: ${selectedChatConversation.customer.guestId}` : "",
 	        ].filter(Boolean).join(" | ");
+	        const customerEmail = String(selectedChatConversation.customer?.email || "").trim();
+	        $("sendChatEmailBtn").classList.remove("hidden");
+	        $("sendChatEmailBtn").disabled = !customerEmail;
+	        $("sendChatEmailBtn").title = customerEmail ? `Notify ${customerEmail} about a new message` : "This chat has no customer email address";
 	        $("toggleChatStatusBtn").classList.remove("hidden");
 	        $("toggleChatStatusBtn").textContent = selectedChatConversation.status === "closed" ? "Reopen conversation" : "Close conversation";
+	        $("deleteChatConversationBtn").classList.remove("hidden");
+	        renderChatQuickReplies();
 	        if (!chatMessages.length) {
 	          $("chatAdminMessages").innerHTML = `<div class="text-zinc-500">No messages in this conversation yet.</div>`;
 	          return;
@@ -6522,6 +6995,7 @@
 	            <div class="flex ${admin ? "justify-end" : "justify-start"}">
 	              <div class="max-w-[78%] rounded-md px-3 py-2 ${admin ? "bg-[var(--grubz)] text-white" : "bg-white border border-zinc-200 text-zinc-800"}">
 	                <div class="mb-1 text-[10px] font-bold ${admin ? "text-white/75" : "text-zinc-500"}">${esc(message.senderName || (admin ? "GRUBZ" : chatLabel(selectedChatConversation)))}</div>
+	                ${message.image?.available ? `<a data-admin-chat-image-link="${esc(message.id)}" target="_blank" rel="noopener noreferrer"><img class="mb-2 max-h-80 w-full rounded-md bg-zinc-100 object-contain" data-admin-chat-image="${esc(message.id)}" alt="Chat image"></a>` : message.image?.url ? `<a href="${esc(message.image.url)}" target="_blank" rel="noopener noreferrer"><img class="mb-2 max-h-80 w-full rounded-md object-contain" src="${esc(message.image.url)}" alt="Chat image" loading="lazy"></a>` : ""}
 	                <div class="whitespace-pre-wrap">${linkifyChatText(message.text || "")}</div>
 	                <div class="mt-1 text-[10px] ${admin ? "text-white/75" : "text-zinc-400"}">${esc(chatTime(message.createdAt))}</div>
 	              </div>
@@ -6529,6 +7003,81 @@
 	          `;
 	        }).join("");
 	        $("chatAdminMessages").scrollTop = $("chatAdminMessages").scrollHeight;
+	        hydrateChatAdminImages();
+	      }
+
+	      const CHAT_QUICK_REPLIES = {
+	        en: [
+	          "Hello! What is your order number, please?",
+	          "Thank you! We’ll check this and get back to you shortly.",
+	          "Is there anything else we can help you with?",
+	        ],
+	        el: [
+	          "Γεια σας! Ποιος είναι ο αριθμός της παραγγελίας σας, παρακαλώ;",
+	          "Ευχαριστούμε! Θα το ελέγξουμε και θα σας απαντήσουμε σύντομα.",
+	          "Υπάρχει κάτι άλλο με το οποίο μπορούμε να σας βοηθήσουμε;",
+	        ],
+	      };
+
+	      function chatCustomerLanguage(){
+	        const latest = [...chatMessages].reverse().find(message => message.sender === "customer" && String(message.text || "").trim());
+	        const text = String(latest?.text || "");
+	        const normalized = text.toLowerCase();
+	        if (/(?:reply|answer|write|speak|use|respond)\s+(?:in\s+)?(?:greek|ελληνικά|ελληνικα|ellinika)|(?:στα|σε)\s+ελληνικά|(?:στα|σε)\s+ελληνικα/.test(normalized)) return "el";
+	        if (/(?:reply|answer|write|speak|use|respond)\s+(?:in\s+)?(?:english|αγγλικά|αγγλικα|agglika)|(?:στα|σε)\s+αγγλικά|(?:στα|σε)\s+αγγλικα/.test(normalized)) return "en";
+	        const greekCount = (text.match(/[\u0370-\u03ff]/gi) || []).length;
+	        const latinCount = (text.match(/[a-z]/gi) || []).length;
+	        if (greekCount >= 2 && greekCount >= latinCount) return "el";
+	        if (latinCount >= 2) return "en";
+	        return "en";
+	      }
+
+	      function renderChatQuickReplies(){
+	        const container = $("chatQuickReplies");
+	        if (!selectedChatConversation) {
+	          container.innerHTML = "";
+	          container.classList.add("hidden");
+	          container.classList.remove("flex");
+	          return;
+	        }
+	        const language = chatCustomerLanguage();
+	        container.innerHTML = `<span class="text-xs font-semibold text-zinc-500">Quick replies · ${language === "el" ? "Greek with English translation" : "English"}</span>${CHAT_QUICK_REPLIES[language].map((reply, index) => `<button class="btn-soft px-2 py-1 text-left text-xs" type="button" data-chat-quick-reply="${index}"><span class="block font-semibold">${esc(reply)}</span>${language === "el" ? `<span class="mt-1 block text-[11px] font-normal text-zinc-500">English: ${esc(CHAT_QUICK_REPLIES.en[index])}</span>` : ""}</button>`).join("")}`;
+	        container.classList.remove("hidden");
+	        container.classList.add("flex");
+	      }
+
+	      function useChatQuickReply(index){
+	        const replies = CHAT_QUICK_REPLIES[chatCustomerLanguage()] || CHAT_QUICK_REPLIES.en;
+	        const reply = replies[Number(index)];
+	        if (!reply) return;
+	        $("chatAdminReply").value = reply;
+	        $("chatAdminReply").focus();
+	        setMsg("chatAdminMsg", "Quick reply added — review it before sending");
+	      }
+
+	      async function hydrateChatAdminImages(){
+	        if (!selectedChatConversation) return;
+	        document.querySelectorAll("#chatAdminMessages [data-admin-chat-image]").forEach(async image => {
+	          const messageId = image.dataset.adminChatImage;
+	          try {
+	            const user = currentAdminUser || auth.currentUser;
+	            if (!user) throw new Error("Please sign in again");
+	            const query = new URLSearchParams({ conversationId:selectedChatConversation.id, imageMessageId:messageId });
+	            const resp = await fetch(`${ADMIN_CHAT_API_BASE}/adminChat?${query.toString()}`, {
+	              headers:{ Authorization:`Bearer ${await token(user)}` },
+	              mode:"cors",
+	            });
+	            if (!resp.ok) throw new Error("Image could not load");
+	            const objectUrl = URL.createObjectURL(await resp.blob());
+	            image.src = objectUrl;
+	            const link = document.querySelector(`#chatAdminMessages [data-admin-chat-image-link="${CSS.escape(messageId)}"]`);
+	            if (link) link.href = objectUrl;
+	          } catch {
+	            const link = image.closest("a");
+	            if (link) link.replaceWith(Object.assign(document.createElement("div"), { className:"mb-2 rounded-md border border-dashed border-zinc-300 bg-zinc-50 px-3 py-4 text-center text-xs text-zinc-500", textContent:"Image unavailable" }));
+	            else image.alt = "Image unavailable";
+	          }
+	        });
 	      }
 
 	      async function loadChatConversations(conversationId = ""){
@@ -6544,7 +7093,7 @@
 	            selectedChatConversation = chatConversations.find(conversation => conversation.id === conversationId) || selectedChatConversation;
 	            if (selectedChatConversation) selectedChatConversation = { ...selectedChatConversation, unreadAdmin: 0 };
 	            chatMessages = data.messages || [];
-	          } else if (currentConsoleSection === "messages" && !selectedChatConversation && chatConversations.length) {
+	          } else if (currentConsoleSection === "messages" && !isMobileChatLayout() && !selectedChatConversation && chatConversations.length) {
 	            selectedChatConversation = chatConversations[0];
 	            await loadChatConversations(selectedChatConversation.id);
 	            return;
@@ -6569,15 +7118,16 @@
 	      async function sendChatReply(){
 	        if (!selectedChatConversation) return setMsg("chatAdminMsg", "Select a conversation first", false);
 	        const message = $("chatAdminReply").value.trim();
-	        if (!message) return setMsg("chatAdminMsg", "Write a reply first", false);
+	        if (!message && !chatAdminImageDataUrl) return setMsg("chatAdminMsg", "Write a reply or add an image first", false);
 	        try {
 	          $("sendChatReplyBtn").disabled = true;
 	          setMsg("chatAdminMsg", "Sending reply...");
 	          const data = await chatAdminApi("/adminChat", {
 	            method: "POST",
-	            body: JSON.stringify({ conversationId: selectedChatConversation.id, message }),
+	            body: JSON.stringify({ conversationId: selectedChatConversation.id, message, imageDataUrl:chatAdminImageDataUrl }),
 	          });
 	          $("chatAdminReply").value = "";
+	          clearChatAdminImage();
 	          selectedChatConversation = data.conversation || selectedChatConversation;
 	          chatMessages = data.messages || chatMessages;
 	          await loadChatConversations(selectedChatConversation.id);
@@ -6587,6 +7137,37 @@
 	        } finally {
 	          $("sendChatReplyBtn").disabled = false;
 	        }
+	      }
+
+	      function clearChatAdminImage(){
+	        chatAdminImageDataUrl = "";
+	        $("chatAdminImageInput").value = "";
+	        $("chatAdminImagePreviewImg").removeAttribute("src");
+	        $("chatAdminImagePreview").classList.add("hidden");
+	        $("chatAdminImagePreview").classList.remove("flex");
+	      }
+
+	      function selectChatAdminImage(file){
+	        if (!file) return clearChatAdminImage();
+	        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+	          clearChatAdminImage();
+	          return setMsg("chatAdminMsg", "Choose a PNG, JPG, or WebP image", false);
+	        }
+	        if (file.size > 5 * 1024 * 1024) {
+	          clearChatAdminImage();
+	          return setMsg("chatAdminMsg", "Image must be 5 MB or smaller", false);
+	        }
+	        const reader = new FileReader();
+	        reader.onload = () => {
+	          chatAdminImageDataUrl = String(reader.result || "");
+	          $("chatAdminImagePreviewImg").src = chatAdminImageDataUrl;
+	          $("chatAdminImageName").textContent = file.name;
+	          $("chatAdminImagePreview").classList.remove("hidden");
+	          $("chatAdminImagePreview").classList.add("flex");
+	          setMsg("chatAdminMsg", "Image ready to send");
+	        };
+	        reader.onerror = () => setMsg("chatAdminMsg", "Image could not be read", false);
+	        reader.readAsDataURL(file);
 	      }
 
 	      async function generateChatbotDraft(){
@@ -6627,15 +7208,135 @@
 	        }
 	      }
 
+	      async function deleteChatConversation(){
+	        if (!selectedChatConversation) return;
+	        const conversationId = selectedChatConversation.id;
+	        const label = chatLabel(selectedChatConversation);
+	        if (!window.confirm(`Delete the message thread with ${label}?\n\nAll messages and attached images in this thread will be permanently deleted.`)) return;
+	        const button = $("deleteChatConversationBtn");
+	        try {
+	          button.disabled = true;
+	          setMsg("chatAdminMsg", "Deleting conversation...");
+	          await chatAdminApi("/adminChat", {
+	            method: "DELETE",
+	            body: JSON.stringify({ conversationId }),
+	          });
+	          chatConversations = chatConversations.filter(conversation => conversation.id !== conversationId);
+	          selectedChatConversation = null;
+	          chatMessages = [];
+	          clearChatAdminImage();
+	          renderChatConversationList();
+	          renderChatAdminMessages();
+	          updateTabBadges();
+	          if (orders.length) renderOrders();
+	          if (chatConversations.length && !isMobileChatLayout()) await loadChatConversations(chatConversations[0].id);
+	          else showChatList();
+	          setMsg("chatAdminMsg", "Conversation deleted");
+	        } catch (err) {
+	          setMsg("chatAdminMsg", err.message || "Conversation could not be deleted", false);
+	        } finally {
+	          button.disabled = false;
+	        }
+	      }
+
+	      async function mergeDuplicateChatConversations(){
+	        const email = normalizedCustomerEmail(selectedChatConversation?.customer?.email);
+	        const scope = email ? ` for ${email}` : " for all customers";
+	        if (!window.confirm(`Merge duplicate message threads${scope}?\n\nAll messages and attachments will remain available in the most recently active thread.`)) return;
+	        const button = $("mergeDuplicateChatsBtn");
+	        try {
+	          button.disabled = true;
+	          setMsg("chatAdminMsg", "Merging duplicate conversations...");
+	          const data = await chatAdminApi("/adminChat", {
+	            method:"POST",
+	            body:JSON.stringify({ action:"mergeDuplicateConversations", email }),
+	          });
+	          selectedChatConversation = null;
+	          chatMessages = [];
+	          chatMobileThreadOpen = false;
+	          await loadChatConversations();
+	          setMsg("chatAdminMsg", data.removedThreads
+	            ? `Merged ${data.removedThreads} duplicate thread${data.removedThreads === 1 ? "" : "s"}`
+	            : "No duplicate threads found");
+	        } catch (err) {
+	          setMsg("chatAdminMsg", err.message || "Duplicate threads could not be merged", false);
+	        } finally {
+	          button.disabled = false;
+	        }
+	      }
+
+	      let chatEmailPreviewTimer = null;
+	      let chatEmailPreviewRequest = 0;
+	      async function loadChatEmailPreview({ resetBody = true, open = true } = {}){
+	        if (!selectedChatConversation) return setMsg("chatAdminMsg", "Select a conversation first", false);
+	        const email = String(selectedChatConversation.customer?.email || "").trim();
+	        if (!email) return setMsg("chatAdminMsg", "This chat has no customer email address", false);
+	        $("chatEmailPreviewRecipient").textContent = `To: ${email}`;
+	        if (resetBody) $("chatEmailPreviewSubject").textContent = "Loading preview...";
+	        $("confirmSendChatEmailBtn").disabled = true;
+	        setMsg("chatEmailPreviewMsg", "Loading preview...");
+	        if (open) openModal("chatEmailPreviewModal");
+	        const requestId = ++chatEmailPreviewRequest;
+	        try {
+	          const data = await chatAdminApi("/adminChat", {
+	            method: "POST",
+	            body: JSON.stringify({ conversationId:selectedChatConversation.id, action:"previewCustomerNotification", language:$("chatEmailLanguage").value, body:resetBody ? undefined : $("chatEmailBody").value }),
+	          });
+	          if (requestId !== chatEmailPreviewRequest) return;
+	          $("chatEmailPreviewSubject").textContent = data.subject || "";
+	          if (resetBody) $("chatEmailBody").value = data.bodyText || "";
+	          $("chatEmailPreviewFrame").srcdoc = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{margin:20px;font-family:Arial,sans-serif;color:#18181b}img{max-width:100%;height:auto}</style></head><body>${data.html || ""}</body></html>`;
+	          $("confirmSendChatEmailBtn").disabled = false;
+	          setMsg("chatEmailPreviewMsg", "Review the email, then send when ready.");
+	        } catch (err) {
+	          setMsg("chatEmailPreviewMsg", err.message || "Email preview failed", false);
+	        }
+	      }
+
+	      async function sendChatEmailNotification(){
+	        if (!selectedChatConversation) return;
+	        const email = String(selectedChatConversation.customer?.email || "").trim();
+	        try {
+	          $("confirmSendChatEmailBtn").disabled = true;
+	          setMsg("chatEmailPreviewMsg", `Sending to ${email}...`);
+	          await chatAdminApi("/adminChat", { method:"POST", body:JSON.stringify({ conversationId:selectedChatConversation.id, action:"notifyCustomer", language:$("chatEmailLanguage").value, body:$("chatEmailBody").value }) });
+	          closeModal("chatEmailPreviewModal");
+	          setMsg("chatAdminMsg", `Email notification sent to ${email}`);
+	        } catch (err) {
+	          setMsg("chatEmailPreviewMsg", err.message || "Email notification failed", false);
+	          $("confirmSendChatEmailBtn").disabled = false;
+	        }
+	      }
+
 	      $("chatConversationList").addEventListener("click", async event => {
 	        const btn = event.target.closest("[data-chat-conversation]");
 	        if (!btn) return;
+	        clearChatAdminImage();
 	        selectedChatConversation = chatConversations.find(conversation => conversation.id === btn.dataset.chatConversation) || null;
+	        showChatThread();
 	        await loadChatConversations(btn.dataset.chatConversation).catch(() => {});
 	      });
+	      $("backToChatListBtn").addEventListener("click", showChatList);
+	      window.addEventListener("resize", updateChatMobileView);
 	      $("sendChatReplyBtn").addEventListener("click", sendChatReply);
+	      $("chatQuickReplies").addEventListener("click", event => {
+	        const button = event.target.closest("[data-chat-quick-reply]");
+	        if (button) useChatQuickReply(button.dataset.chatQuickReply);
+	      });
+	      $("chatAdminImageInput").addEventListener("change", event => selectChatAdminImage(event.target.files?.[0]));
+	      $("chatAdminImageRemove").addEventListener("click", clearChatAdminImage);
 	      $("generateChatbotDraftBtn").addEventListener("click", generateChatbotDraft);
+	      $("sendChatEmailBtn").addEventListener("click", () => loadChatEmailPreview());
+	      $("chatEmailLanguage").addEventListener("change", () => loadChatEmailPreview());
+	      $("chatEmailBody").addEventListener("input", () => {
+	        clearTimeout(chatEmailPreviewTimer);
+	        chatEmailPreviewTimer = setTimeout(() => loadChatEmailPreview({ resetBody:false, open:false }), 300);
+	      });
+	      $("confirmSendChatEmailBtn").addEventListener("click", sendChatEmailNotification);
+	      $("closeChatEmailPreviewModal").addEventListener("click", () => closeModal("chatEmailPreviewModal"));
 	      $("toggleChatStatusBtn").addEventListener("click", toggleChatStatus);
+	      $("deleteChatConversationBtn").addEventListener("click", deleteChatConversation);
+	      $("mergeDuplicateChatsBtn").addEventListener("click", mergeDuplicateChatConversations);
 
 	      function socialLines(value){
 	        return String(value || "").split(/\r?\n|,/).map(line => line.trim()).filter(Boolean);
@@ -7274,7 +7975,6 @@
 	        const remove = event.target.closest("[data-delete-social-group]");
 	        if (remove && confirm("Delete this Facebook group?")) { try { await socialAgentApi("/adminSocialAgent", { method:"POST", body:JSON.stringify({ action:"deleteGroup", id:remove.dataset.deleteSocialGroup }) }); socialGroups = socialGroups.filter(group => group.id !== remove.dataset.deleteSocialGroup); socialPosts = socialPosts.map(post => ({ ...post, destinationGroupIds:(post.destinationGroupIds || []).filter(id => id !== remove.dataset.deleteSocialGroup) })); renderSocialGroups(); renderSocialPosts(); clearSocialGroupForm(); setMsg("socialGroupsMsg", "Group deleted"); } catch (err) { setMsg("socialGroupsMsg", err.message || "Delete failed", false); } }
 	      });
-	      $("refreshAbandonedCartsBtn").addEventListener("click", () => loadAbandonedCarts().catch(() => {}));
 	      $("abandonedCartStatusFilter").addEventListener("change", () => loadAbandonedCarts().catch(() => {}));
 	      $("abandonedCartList").addEventListener("click", event => {
 	        const saveButton = event.target.closest("[data-save-abandoned-cart]");
@@ -7716,7 +8416,6 @@
 	      $("saveCollaborationBtn").addEventListener("click", saveCollaboration);
 	      $("deleteCollaborationBtn").addEventListener("click", deleteCollaboration);
 	      $("generateCollabOutreachBtn").addEventListener("click", generateCollaborationOutreach);
-	      $("refreshCollabMetricsBtn").addEventListener("click", () => loadCollaborations().catch(() => {}));
 	      $("generateCollabReferralBtn").addEventListener("click", generateCollaborationReferralCode);
 	      $("collabReferralCode").addEventListener("input", refreshCollaborationReferralUrl);
 	      $("collabReferralCode").addEventListener("blur", refreshCollaborationReferralUrl);
@@ -7746,16 +8445,14 @@
 	        openModal("collaborationModal");
 	      });
 	      $("analyticsRange").addEventListener("change", () => {
-	        renderAnalytics();
 	        if ($("uxAnalyticsRange")) $("uxAnalyticsRange").value = $("analyticsRange").value;
-	        loadUxAnalytics().catch(() => {});
+	        Promise.all([loadAnalyticsOrders(), loadUxAnalytics()]).catch(() => {});
 	      });
 	      $("uxAnalyticsRange").addEventListener("change", () => loadUxAnalytics().catch(() => {}));
-	      $("refreshUxAnalyticsBtn").addEventListener("click", () => loadUxAnalytics().catch(err => setMsg("uxAnalyticsMsg", err.message || "UX analytics refresh failed", false)));
 	      $("analyticsRecentOrders").addEventListener("click", event => {
 	        const button = event.target.closest("[data-analytics-order-id]");
 	        if (!button) return;
-	        selectedOrder = orders.find(order => order.id === button.dataset.analyticsOrderId) || null;
+	        selectedOrder = analyticsOrderRows.find(order => order.id === button.dataset.analyticsOrderId) || orders.find(order => order.id === button.dataset.analyticsOrderId) || null;
 	        if (selectedOrder) openOrder(selectedOrder);
 	      });
 	      $("openFeedbackDashboardBtn").addEventListener("click", () => showSection("feedback"));
@@ -7815,7 +8512,7 @@
 	          if (review === "reviewed" && !row.reviewed) return false;
 	          if (review === "pending" && row.status === "submitted") return false;
 	          return true;
-	        });
+	        }).sort((a, b) => Number(b.status === "submitted") - Number(a.status === "submitted"));
 	        $("feedbackList").innerHTML = rows.length ? rows.map(row => {
 	          const submitted = row.status === "submitted" && Number(row.rating || 0) > 0;
 	          return `<article class="panel p-4 space-y-3" data-feedback-id="${esc(row.id)}">
@@ -7826,7 +8523,7 @@
 	              </div>
 	              <div class="text-xl text-amber-500" aria-label="${Number(row.rating || 0)} out of 5 stars">${submitted ? `${"★".repeat(Number(row.rating))}${"☆".repeat(5 - Number(row.rating))}` : "Awaiting response"}</div>
 	            </div>
-	            ${submitted ? `<blockquote class="rounded-md bg-zinc-50 p-3 text-sm text-zinc-700">${esc(row.comment || "No written comment.")}</blockquote><div class="flex flex-wrap gap-2 text-xs"><span class="rounded-full px-2 py-1 font-bold ${row.publishConsent ? "bg-emerald-100 text-emerald-700" : "bg-zinc-100 text-zinc-600"}">${row.publishConsent ? "Publication permitted" : "Not permitted for publication"}</span></div><p class="text-xs text-zinc-500">Reward: ${esc(row.couponCode || "not generated")} · Thank-you email: ${esc(row.thankYouEmailStatus || "pending")}</p>` : `<p class="text-sm text-zinc-500">Feedback request sent; no response received yet.</p>`}
+	            ${submitted ? `<blockquote class="rounded-md bg-zinc-50 p-3 text-sm text-zinc-700">${esc(row.comment || "No written comment.")}</blockquote><div class="flex flex-wrap gap-2 text-xs"><span class="rounded-full px-2 py-1 font-bold ${row.publishConsent ? "bg-emerald-100 text-emerald-700" : "bg-zinc-100 text-zinc-600"}">${row.publishConsent ? "Publication permitted" : "Not permitted for publication"}</span>${row.publicationConsentEmailSentAt ? `<span class="rounded-full bg-blue-100 px-2 py-1 font-bold text-blue-700" title="Sent ${esc(ts(row.publicationConsentEmailSentAt))}">Consent email sent</span>` : ""}</div><p class="text-xs text-zinc-500">Reward: ${esc(row.couponCode || "not generated")} · Thank-you email: ${esc(row.thankYouEmailStatus || "pending")}${row.publicationConsentEmailSentAt ? ` · Consent email sent: ${esc(ts(row.publicationConsentEmailSentAt))}` : ""}</p>` : `<p class="text-sm text-zinc-500">Feedback request sent; no response received yet.</p>`}
 	            <div>
 	              <label class="label">Internal note</label>
 	              <textarea class="input" rows="2" data-feedback-note>${esc(row.internalNote || "")}</textarea>
@@ -7835,7 +8532,7 @@
 	              <label class="inline-flex items-center gap-2 text-sm font-semibold"><input type="checkbox" data-feedback-reviewed ${row.reviewed ? "checked" : ""}> Reviewed</label>
 	              <div class="flex flex-wrap gap-2">
 	                ${submitted && ["failed", "skipped"].includes(row.thankYouEmailStatus) ? `<button class="btn-soft" type="button" data-retry-feedback-email>Retry reward email</button>` : ""}
-	                ${submitted && !row.publishConsent ? `<button class="btn-soft" type="button" data-send-consent-email>${row.publicationConsentEmailSentAt ? "Resend consent email" : "Send consent email"}</button>` : ""}
+	                ${submitted && !row.publishConsent && !row.publicationConsentEmailSentAt ? `<button class="btn-soft" type="button" data-send-consent-email>Send consent email</button>` : ""}
 	                ${submitted ? `<button class="btn-soft" type="button" data-send-test-consent-email>Send test consent email</button>` : ""}
 	                <button class="btn-danger" type="button" data-delete-feedback>Delete</button>
 	                <button class="btn-soft" type="button" data-save-feedback>Save review</button>
@@ -7870,11 +8567,10 @@
 	      }
 
 	      ["feedbackSearch", "feedbackRatingFilter", "feedbackReviewFilter"].forEach(id => $(id).addEventListener(id === "feedbackSearch" ? "input" : "change", renderFeedback));
-	      $("refreshFeedbackBtn").addEventListener("click", () => loadFeedback({ force:true }).catch(err => setMsg("feedbackMsg", err.message || "Feedback could not load", false)));
 	      async function previewFeedbackBulk(){
 	        const button = $("previewFeedbackBulkBtn");
 	        button.disabled = true;
-	        $("feedbackBulkPreview").textContent = "Checking delivered orders and existing invitations...";
+	        $("feedbackBulkPreview").textContent = "Checking orders delivered at least 3 days ago and existing invitations...";
 	        try {
 	          const data = await api("/adminFeedback", {
 	            method:"POST", baseUrl:LOCAL_HOSTS.has(location.hostname) ? LOCAL_FUNCTION_API_BASE : API_BASE,
@@ -7882,7 +8578,7 @@
 	          });
 	          const c = data.counts || {};
 	          $("feedbackBulkPreview").innerHTML = `<strong>${Number(c.eligible || 0)} eligible customer(s)</strong> from ${Number(c.deliveredOrders || 0)} delivered order(s). ` +
-	            `${Number(c.alreadySubmitted || 0)} submitted, ${Number(c.alreadyInvited || 0)} already invited, ${Number(c.duplicateCustomers || 0)} duplicate order(s), ${Number(c.missingEmail || 0)} missing email.`;
+	            `${Number(c.deliveredTooRecently || 0)} delivered less than 3 days ago, ${Number(c.missingDeliveredAt || 0)} missing delivery date, ${Number(c.alreadySubmitted || 0)} submitted, ${Number(c.alreadyInvited || 0)} already invited, ${Number(c.duplicateCustomers || 0)} duplicate order(s), ${Number(c.missingEmail || 0)} missing email.`;
 	          $("sendFeedbackBulkBtn").disabled = !Number(c.eligible || 0);
 	          $("sendFeedbackBulkBtn").dataset.eligible = String(Number(c.eligible || 0));
 	        } catch (err) {
@@ -8070,6 +8766,12 @@
 		        $("boxnowDiscountEnabled").checked = shippingSettings.boxnowFeeDiscountEnabled === true;
 		        $("boxnowDiscountAmount").value = ((Number(shippingSettings.boxnowFeeDiscountCents || 0)) / 100).toFixed(2);
 		        $("receiptRecipientEmail").value = orderEmailSettings.notificationRecipientEmail || orderEmailSettings.receiptRecipientEmail || "";
+		        const productionUpdates = orderEmailSettings.productionUpdates || {};
+		        $("productionUpdateMode").value = ["off", "dry_run", "live"].includes(productionUpdates.mode) ? productionUpdates.mode : "off";
+		        $("productionUpdateInitialDays").value = productionUpdates.initialDelayBusinessDays || 3;
+		        $("productionUpdateRepeatDays").value = productionUpdates.repeatEveryDays || 4;
+		        $("productionUpdateUrgentDays").value = productionUpdates.urgentAfterDays || 7;
+		        $("productionUpdateMaxPerRun").value = productionUpdates.maxPerRun || 50;
 		        renderEmailPlaceholderSettings();
 		        renderOrderEmailTemplates();
 		        renderBulkEmailTemplateOptions();
@@ -8080,7 +8782,7 @@
 		        renderChatbotSettings();
 		      }
 
-		      function emailPlaceholderSettingsPayload(){
+	      function emailPlaceholderSettingsPayload(){
 		        return {
 		          greeting:{
 		            en: $("emailGreetingEn").value.trim(),
@@ -8107,6 +8809,7 @@
 		            notificationRecipientEmail: $("receiptRecipientEmail").value.trim(),
 		            placeholders: emailPlaceholderSettingsPayload(),
 		            templates: Array.isArray(orderEmailSettings.templates) ? orderEmailSettings.templates : [],
+		            productionUpdates: productionUpdateSettingsPayload(),
 		          };
 		          setMsg("settingsMsg", "Saving placeholders...");
 		          const data = await api("/adminSettings", { method:"PATCH", body: JSON.stringify({ orderEmails }) });
@@ -8143,6 +8846,16 @@
 	        $("chatbotBehaviorRules").value = Array.isArray(settings.behaviorRules) ? settings.behaviorRules.join("\n") : "";
 	        $("chatbotRejectionHandling").value = settings.rejectionHandling || "";
 	        $("chatbotEscalationRules").value = Array.isArray(settings.escalationRules) ? settings.escalationRules.join("\n") : "";
+	      }
+
+	      function productionUpdateSettingsPayload(){
+	        return {
+	          mode: $("productionUpdateMode").value,
+	          initialDelayBusinessDays: Number($("productionUpdateInitialDays").value || 3),
+	          repeatEveryDays: Number($("productionUpdateRepeatDays").value || 4),
+	          urgentAfterDays: Number($("productionUpdateUrgentDays").value || 7),
+	          maxPerRun: Number($("productionUpdateMaxPerRun").value || 50),
+	        };
 	      }
 
 	      function chatbotSettingsPayload(){
@@ -8677,13 +9390,13 @@
 		      }
 
 		      function containsOrderOnlyPlaceholder(value = ""){
-	        return /\{\s*(orderNumber|status|previousStatus|fulfillmentStatus|previousFulfillmentStatus|trackingNumber|trackingUrl|shippingDate|total|boxNowLocker|orderDetails)\s*\}/i.test(String(value || ""));
+	        return /\{\s*(orderNumber|status|previousStatus|fulfillmentStatus|previousFulfillmentStatus|trackingNumber|trackingUrl|shippingDate|nextUpdateDate|total|boxNowLocker|orderDetails)\s*\}/i.test(String(value || ""));
 		      }
 
 		      function updateTemplatePlaceholderHelp(){
 		        const context = ["order", "newsletter", "feedback"].includes($("templateContext").value) ? $("templateContext").value : "customer";
 		        $("templatePlaceholderHelp").textContent = context === "order" || context === "feedback"
-	          ? "{greeting} {orderNumber} {customerName} {customerEmail} {coupon} {grubz_url} {feedback_url} {status} {previousStatus} {fulfillmentStatus} {previousFulfillmentStatus} {trackingNumber} {trackingUrl} {shippingDate} {total} {boxNowLocker} {orderDetails}"
+	          ? "{greeting} {orderNumber} {customerName} {customerEmail} {coupon} {grubz_url} {feedback_url} {status} {previousStatus} {fulfillmentStatus} {previousFulfillmentStatus} {trackingNumber} {trackingUrl} {shippingDate} {nextUpdateDate} {total} {boxNowLocker} {orderDetails}"
 		          : context === "newsletter"
 		            ? "{greeting} {customerName} {customerEmail} {grubz_url} {unsubscribe_url}"
 		            : "{greeting} {customerName} {customerEmail} {customerPhone} {coupon} {grubz_url}";
@@ -8802,7 +9515,7 @@
 	      }
 
 		      async function saveOrderEmailTemplates(templates){
-		        const orderEmails = { notificationRecipientEmail: $("receiptRecipientEmail").value.trim(), placeholders: emailPlaceholderSettingsPayload(), templates };
+		        const orderEmails = { notificationRecipientEmail: $("receiptRecipientEmail").value.trim(), placeholders: emailPlaceholderSettingsPayload(), templates, productionUpdates: productionUpdateSettingsPayload() };
 		        const data = await api("/adminSettings", {
 		          method:"PATCH",
 		          body: JSON.stringify({ orderEmails }),
@@ -8991,9 +9704,7 @@
 
 	      async function refreshBoxNowWebhookStatus(){
 	        const environment = $("boxNowWebhookEnvironment").value === "production" ? "production" : "stage";
-	        const button = $("refreshBoxNowWebhookStatusBtn");
 	        try {
-	          button.disabled = true;
 	          setMsg("boxNowWebhookMsg", `Checking ${environment} webhook status...`);
 	          const data = await api("/adminBoxNow", {
 	            method: "POST",
@@ -9037,12 +9748,9 @@
 	            : `Add the ${environment} webhook secret supplied by BOX NOW, then save settings.`, data.webhookSecretConfigured);
 	        } catch (err) {
 	          setMsg("boxNowWebhookMsg", err.message || "BOX NOW webhook status failed", false);
-	        } finally {
-	          button.disabled = false;
 	        }
 	      }
 
-	      $("refreshBoxNowWebhookStatusBtn").addEventListener("click", refreshBoxNowWebhookStatus);
 	      $("boxNowWebhookEnvironment").addEventListener("change", () => {
 	        refreshBoxNowWebhookStatus();
 	      });
@@ -9167,6 +9875,51 @@
 	        button.addEventListener("click", () => runBoxNowPlayground(button.dataset.boxnowAction, button));
 	      });
 
+	      $("saveProductionUpdatesBtn").addEventListener("click", async () => {
+	        const button = $("saveProductionUpdatesBtn");
+	        const settings = productionUpdateSettingsPayload();
+	        if (settings.mode === "live" && !window.confirm("Enable live customer production updates? Due customers may receive email at the next daily run.")) return;
+	        button.disabled = true;
+	        setMsg("productionUpdateSettingsMsg", "Saving production update settings…");
+	        try {
+	          const data = await api("/adminSettings", {
+	            method:"POST",
+	            body:JSON.stringify({ action:"saveProductionUpdateSettings", productionUpdates:settings }),
+	          });
+	          orderEmailSettings = { ...orderEmailSettings, productionUpdates:data.productionUpdates || settings };
+	          const savedMode = orderEmailSettings.productionUpdates.mode || "off";
+	          $("productionUpdateMode").value = savedMode;
+	          setMsg("productionUpdateSettingsMsg", `Saved. Rollout mode is ${savedMode === "dry_run" ? "Dry run" : savedMode === "live" ? "Live" : "Off"}.`);
+	        } catch (err) {
+	          setMsg("productionUpdateSettingsMsg", err.message || "Production update settings could not be saved", false);
+	        } finally {
+	          button.disabled = false;
+	        }
+	      });
+
+	      $("previewProductionUpdatesBtn").addEventListener("click", async () => {
+	        const button = $("previewProductionUpdatesBtn");
+	        const output = $("productionUpdatePreview");
+	        button.disabled = true;
+	        output.classList.remove("hidden");
+	        output.textContent = "Scanning orders without sending email…";
+	        try {
+	          const data = await api("/adminSettings", {
+	            method:"POST",
+	            body:JSON.stringify({ action:"previewProductionUpdates", productionUpdates:productionUpdateSettingsPayload() }),
+	          });
+	          const lines = [`Scanned: ${data.scanned || 0}`, `Due now: ${(data.due || []).length}`, ""];
+	          for (const item of data.due || []) {
+	            lines.push(`${item.orderNumber || item.orderId} · ${item.ageDays} days · update #${item.sequence}${item.urgent ? " · URGENT" : ""} · next update ${item.nextUpdateAt}`);
+	          }
+	          output.textContent = lines.join("\n");
+	        } catch (err) {
+	          output.textContent = err.message || "Preview failed";
+	        } finally {
+	          button.disabled = false;
+	        }
+	      });
+
 	      $("saveSettingsBtn").addEventListener("click", async () => {
 	        try {
 	          const euros = Number($("boxnowOverrideAmount").value || 0);
@@ -9197,6 +9950,7 @@
 		            notificationRecipientEmail: $("receiptRecipientEmail").value.trim(),
 		            placeholders: emailPlaceholderSettingsPayload(),
 		            templates: Array.isArray(orderEmailSettings.templates) ? orderEmailSettings.templates : [],
+		            productionUpdates: productionUpdateSettingsPayload(),
 		          };
 	          const chatbot = chatbotSettingsPayload();
 	          const data = await api("/adminSettings", { method:"PATCH", body: JSON.stringify({ shipping, stripe, orderEmails, chatbot }) });
@@ -9548,7 +10302,6 @@
 	        }
 	      }
 
-	      $("refreshNewsletterBtn").addEventListener("click", () => loadNewsletter().catch(() => {}));
 	      $("newsletterSubscribersViewBtn").addEventListener("click", () => setNewsletterView("subscribers"));
 	      $("newsletterIdeasViewBtn").addEventListener("click", () => setNewsletterView("ideas"));
 	      try { setNewsletterView(localStorage.getItem("grubz_newsletter_view") || "subscribers"); } catch { setNewsletterView("subscribers"); }
@@ -9773,6 +10526,12 @@
 	              ? new Intl.DateTimeFormat(language === "el" ? "el-GR" : "en-GB", { day:"numeric", month:"long", year:"numeric" }).format(date)
 	              : "";
 	          })(),
+		          nextUpdateDate: (() => {
+		            const date = dateFromValue(order.productionNextUpdateAt);
+		            return date && !Number.isNaN(date.getTime())
+		              ? new Intl.DateTimeFormat(language === "el" ? "el-GR" : "en-GB", { day:"numeric", month:"long", year:"numeric" }).format(date)
+		              : "";
+		          })(),
 		          total: money(orderPricing(order).total, order.currency),
 		          coupon: order.couponCode || order.coupon || order.metadata?.couponCode || order.metadata?.coupon || "",
 		          grubz_url: "https://grubz.gr",
@@ -10638,7 +11397,8 @@
 
 	      function analyticsOrders(){
 	        const range = $("analyticsRange")?.value || "30";
-	        const withDates = orders
+	        const source = analyticsOrdersLoaded ? analyticsOrderRows : orders;
+	        const withDates = source
 	          .map(order => ({ order, date: firstDateFromValues(order.createdAt, order.updatedAt, order.paidAt, order.completedAt) }))
 	          .filter(item => item.date);
 	        if (range === "all") return withDates;
@@ -11018,7 +11778,7 @@
 	        const campaignRevenue = campaignPaidOrders.reduce((sum, { order }) => sum + orderRevenueCents(order), 0);
 	        const pendingCodAmount = pendingCodOrders.reduce((sum, { order }) => sum + orderRevenueCents(order), 0);
 	        const range = $("analyticsRange")?.value || "30";
-	        $("analyticsRangeLabel").textContent = range === "all" ? "All loaded orders" : `Last ${range} days`;
+	        $("analyticsRangeLabel").textContent = range === "all" ? "All orders" : `Last ${range} days`;
 	        $("analyticsKpis").innerHTML = [
 	          ["Revenue", money(revenue, currency), `${revenueOrderCount} order(s)`],
 	          ["Campaign revenue", money(campaignRevenue, currency), `${campaignPaidOrders.length} paid attributed order(s)`],
@@ -11218,9 +11978,7 @@
 	        const voucherId = acsVoucherNo || boxNowVoucherId;
 	        if (!provider) return "";
 	        const label = `${provider} delivery voucher issued${voucherId ? ` · ${voucherId}` : ""}`;
-	        const style = provider === "ACS"
-	          ? "border-red-300 bg-red-50 text-red-700"
-	          : "border-violet-300 bg-violet-50 text-violet-700";
+	        const style = "border-violet-300 bg-violet-50 text-violet-700";
 	        return `<span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${style}" role="img" aria-label="${esc(label)}" title="${esc(label)}"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 0 0 6v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a3 3 0 0 0 0-6V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"></path><path d="M13 5v2M13 17v2M13 11v2"></path><path d="m6.5 12 2 2 3.5-4"></path></svg></span>`;
 	      }
 
@@ -11546,7 +12304,7 @@
 	            "hover:bg-zinc-50",
 	          ].filter(Boolean).join(" ")}"${orderIsCancelled(o) ? ` title="Cancelled — no attention required"` : statusKey(o.fulfillmentStatus || "") === "delivered" ? ` title="Delivered — no attention required"` : statusKey(o.paymentStatus || o.status || "pending_payment") === "pending_payment" ? ` title="Pending payment — do not prepare"` : String(o.notes || "").trim() ? ` title="Order has notes"` : ""}>
             <td class="order-select-cell p-3"><input type="checkbox" class="h-4 w-4" data-order-select="${esc(o.id)}" ${selectedOrderIds.has(o.id) ? "checked" : ""} aria-label="Select order ${esc(orderNumber(o))}"></td>
-            <td class="whitespace-nowrap p-3" data-label="Order">
+            <td class="order-main-cell whitespace-nowrap p-3" data-label="Order">
 	              <div class="order-heading-line">
 	                ${orderDeliveredIcon(o)}
 	                ${orderDeliveryIcon(o)}
@@ -11567,8 +12325,9 @@
 	              ${orderCouponCode(o) ? `<div class="mt-1 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800">Coupon: ${esc(orderCouponCode(o))}</div>` : ""}
 	              ${orderCampaignName(o) ? `<div class="mt-1 block truncate text-xs font-semibold text-blue-700" title="Ad campaign: ${esc(orderCampaignName(o))}">Campaign: ${esc(orderCampaignName(o))}</div>` : ""}
             </td>
-	            <td class="p-3 text-center text-xs text-zinc-600" data-label="Created">${esc(ts(o.createdAt) || "-")}</td>
+	            <td class="order-created-cell p-3 text-center text-xs text-zinc-600" data-label="Created">${esc(ts(o.createdAt) || "-")}</td>
 	            <td class="order-status-cell p-3" data-label="Status">
+	              ${orderProductsHtml(o)}
 	              ${(() => {
 	                const totals = orderProductKgTotals(o);
 	                const capsules = [
@@ -11579,7 +12338,7 @@
 	              })()}
 	              <div class="order-status-list">${orderStatusBadge(o.status)}${paymentStatusBadge(o.paymentStatus || o.status || "pending_payment")}${fulfillmentStatusBadge(o.fulfillmentStatus || "new")}${orderHandlingBadge(o)}${orderCreatorKitBadge(o)}${orderBoxNowShipmentBadge(o)}${orderBoxNowReviewBadge(o)}${orderBoxNowExceptionBadge(o)}</div>
 	            </td>
-	            <td class="p-3 text-center" data-label="Invoice">
+	            <td class="order-invoice-cell p-3 text-center" data-label="Invoice">
 	              <label class="inline-flex items-center gap-2 text-xs font-semibold">
 	                <input type="checkbox" class="h-4 w-4" data-order-invoice-issued="${esc(o.id)}" ${o.invoiceReceiptIssued === true ? "checked" : ""} aria-label="Invoice or receipt issued for ${esc(orderNumber(o))}">
 	                <span>${o.invoiceReceiptIssued === true ? "Issued" : "Not issued"}</span>
@@ -11704,20 +12463,22 @@
       function orderEditorSubtotalCents(){
         return orderEditorItemRows().reduce((sum, item) => {
           const product = products.find(p => p.id === item.id);
-          return sum + (Math.max(0, Number(product?.amount || 0)) * item.qty);
+          const editorItem = orderEditorItems.find(row => row.id === item.id);
+          const fallbackUnitAmount = Number(editorItem?.unitAmount || 0) ||
+            (Number(editorItem?.totalAmount || 0) / Math.max(1, Number(editorItem?.qty || 1)));
+          return sum + (Math.max(0, Number(product?.amount ?? fallbackUnitAmount ?? 0)) * item.qty);
         }, 0);
       }
 
       function renderOrderItemsEditor(){
         const editable = orderProductsCanEdit();
         const available = allOrderProducts();
-        const options = available.map(p => `<option value="${esc(p.id)}">${esc(p.name || p.id)}${p.active === false ? " (inactive)" : ""} - ${money(p.amount, p.currency || "eur")}</option>`).join("");
         $("addOrderItemBtn").disabled = !editable || !available.length;
-        $("orderItemsEditNote").textContent = editable
-          ? "Editable while fulfillment is New. Inactive shop products are available here; totals recalculate from catalog price."
-          : selectedOrder?.boxNowShipment?.deliveryRequestId
-            ? "Products are locked because a BOX NOW voucher has been created. Shipping date, notes, and other non-voucher fields can still be saved."
-            : "Products can only be edited while fulfillment is New.";
+	        $("orderItemsEditNote").textContent = editable
+	          ? "Editable while fulfillment is New. Inactive shop products are available here; totals recalculate from catalog price."
+	          : selectedOrder?.boxNowShipment?.deliveryRequestId
+	            ? "Products are locked because a BOX NOW voucher has been created. Fulfillment status, shipping date, notes, and other non-voucher fields can still be saved."
+	            : "Products can only be edited while fulfillment is New.";
         if (!orderEditorItems.length && available.length && editable) {
           orderEditorItems = [{ id: available[0].id, qty: 1 }];
         }
@@ -11725,15 +12486,16 @@
           <div class="grid sm:grid-cols-[minmax(0,1fr)_90px_auto] gap-2 items-end" data-order-item-row="${index}">
             <div>
               <label class="label" for="orderItemProduct${index}">Product</label>
-              <select id="orderItemProduct${index}" class="input" data-order-item-product="${index}" ${editable ? "" : "disabled"}>
-                ${options}
-              </select>
+              ${item.id ? `<select id="orderItemProduct${index}" class="input" data-order-item-product="${index}" ${editable ? "" : "disabled"}>
+                ${available.some(product => product.id === item.id) ? "" : `<option value="${esc(item.id)}">${esc(item.name || item.id)}${item.unitAmount != null ? ` - ${money(item.unitAmount, item.currency || selectedOrder?.currency || "eur")}` : ""}</option>`}
+                ${available.map(p => `<option value="${esc(p.id)}">${esc(p.name || p.id)}${p.active === false ? " (inactive)" : ""} - ${money(p.amount, p.currency || "eur")}</option>`).join("")}
+              </select>` : `<div id="orderItemProduct${index}" class="input bg-zinc-50 text-zinc-700">${esc(item.name || "Product")}</div>`}
             </div>
             <div>
               <label class="label" for="orderItemQty${index}">Qty</label>
               <input id="orderItemQty${index}" class="input" type="number" min="1" step="1" value="${esc(item.qty || 1)}" data-order-item-qty="${index}" ${editable ? "" : "disabled"}>
             </div>
-            <button class="btn-danger" type="button" data-remove-order-item="${index}" ${editable ? "" : "disabled"}>Remove</button>
+            <button class="btn-danger" type="button" data-remove-order-item="${index}" ${editable && item.id ? "" : "disabled"}>Remove</button>
           </div>
         `).join("") : `<div class="text-sm text-zinc-500">No products on this order.</div>`;
         orderEditorItems.forEach((item, index) => {
@@ -11975,9 +12737,11 @@
 	        if (chatBtn) {
 	          selectedChatConversation = chatConversations.find(conversation => conversation.id === chatBtn.dataset.orderChatId) || null;
 	          if (!selectedChatConversation) return;
+	          chatMobileThreadOpen = true;
 	          renderChatConversationList();
 	          renderChatAdminMessages();
-	          showSection("messages");
+	          showSection("messages", { openChatThread:true });
+	          updateChatMobileView();
 	          $("messagesSection").scrollIntoView({ behavior:"smooth", block:"start" });
 	          return;
 	        }
@@ -12272,9 +13036,13 @@
 	        orderEditorItems = (Array.isArray(o.items) ? o.items : [])
 	          .map(item => ({
 	            id: String(item.id || item.productId || productForOrderItem(item)?.id || "").trim(),
+	            name: orderItemDisplayName(item),
 	            qty: Math.max(1, Math.round(Number(item.quantity || item.qty || 1))),
+	            unitAmount: Math.max(0, Number(item.unitAmount || 0)),
+	            totalAmount: Math.max(0, Number(item.totalAmount ?? item.amountTotal ?? 0)),
+	            currency: String(item.currency || o.currency || "eur"),
 	          }))
-	          .filter(item => item.id);
+	          .filter(item => item.id || item.name);
 	        const pricing = orderDisplayPricing(o);
 	        const discountLabel = isNoPaymentRequiredOrder(o) ? "Discount (100%)" : "Discount";
 	        const shippingAddress = [
@@ -12351,7 +13119,7 @@
 	              <div><strong>Attribution:</strong><br>Source: ${esc(o.attribution?.source || o.metadata?.attributionSource || "Direct / unknown")}<br>Medium: ${esc(o.attribution?.medium || o.metadata?.attributionMedium || "-")}<br>Campaign: ${esc(o.attribution?.campaign || o.metadata?.attributionCampaign || "-")}<br>Landing page: ${esc(o.attribution?.landingPage || o.metadata?.attributionLandingPage || "-")}<br>Referrer: ${esc(o.attribution?.referrer || o.metadata?.attributionReferrer || "-")}<br>Coupon: ${esc(orderCouponCode(o) || "-")}<br>Referral: ${esc(o.referralCode || o.metadata?.referralCode || "-")}</div>
 	              <div data-boxnow-only><strong>BOX NOW:</strong><br>${boxNowDetailsHtml(o)}</div>
 	              <div><strong>Customer feedback:</strong><br>${o.customerFeedback?.rating ? `${"★".repeat(Number(o.customerFeedback.rating))}${"☆".repeat(5 - Number(o.customerFeedback.rating))} (${Number(o.customerFeedback.rating)}/5)` : "Not received"}${o.customerFeedback?.comment ? `<br>${esc(o.customerFeedback.comment)}` : ""}</div>
-	              <div class="sm:col-span-2"><strong>Items:</strong><ul class="ml-5 list-disc">${(o.items || []).map(i => `<li>${esc(i.quantity)} x ${esc(i.name)} - ${money(i.totalAmount, i.currency)}${i.backorder ? ` <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">Backorder: ${esc(i.backorderQuantity || i.quantity)}</span>` : ""}</li>`).join("")}</ul><div class="mt-2 text-xs font-semibold text-zinc-600">Bulk inventory: ${esc(o.inventoryState || "Not reserved")}${o.inventoryRequirementsGrams ? ` · ${Object.entries(o.inventoryRequirementsGrams).map(([pool, grams]) => `${pool}: ${kgValue(grams)}`).join(" · ")}` : ""}</div></div>
+	              <div class="sm:col-span-2"><strong>Items:</strong><ul class="ml-5 list-disc">${(o.items || []).map(i => `<li>${esc(Math.max(1, Number(i.quantity || i.qty || 1)))} x ${esc(orderItemDisplayName(i))} - ${money(i.totalAmount ?? i.amountTotal ?? 0, i.currency || o.currency)}${i.backorder ? ` <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">Backorder: ${esc(i.backorderQuantity || i.quantity || i.qty || 1)}</span>` : ""}</li>`).join("")}</ul><div class="mt-2 text-xs font-semibold text-zinc-600">Bulk inventory: ${esc(o.inventoryState || "Not reserved")}${o.inventoryRequirementsGrams ? ` · ${Object.entries(o.inventoryRequirementsGrams).map(([pool, grams]) => `${pool}: ${kgValue(grams)}`).join(" · ")}` : ""}</div></div>
 	              <div class="sm:col-span-2 break-all"><strong>Stripe:</strong><br>Session: ${esc(o.stripeSessionId || "-")}<br>Payment intent: ${esc(o.stripePaymentIntentId || "-")}</div>
 	            </div>
 	          </details>
@@ -12946,6 +13714,8 @@
 	          if (listed) {
 	            listed.acsShipment = result.acsShipment;
 	            listed.shipping = { ...selectedOrder.shipping };
+	            writeOrdersListCache();
+	            renderOrders();
 	          }
 	          fillOrder(selectedOrder);
 	          setMsg('orderModalMsg', `ACS ${result.environment || result.acsShipment.environment || ''} voucher ${result.acsShipment.voucherNo} created. Download it before issuing the pickup list.`);
@@ -13048,6 +13818,10 @@
 		          const payload = orderPayloadFromEditor(false);
 		          const fulfillmentChanged = statusKey(payload.fulfillmentStatus) !== statusKey(selectedOrder.fulfillmentStatus || "new");
 		          if (fulfillmentChanged) {
+		            if (!(Array.isArray(orderEmailSettings.templates) && orderEmailSettings.templates.length)) {
+		              setMsg("orderModalMsg", "Loading fulfillment email templates...");
+		              await loadSettings();
+		            }
 		            const content = fulfillmentTemplateContentForStatus(payload.fulfillmentStatus, selectedOrder.language || selectedOrder.locale || "en");
 		            const orderCouponCode = normalizeCouponCode(selectedOrder.couponCode || selectedOrder.coupon || selectedOrder.metadata?.couponCode || selectedOrder.metadata?.coupon || "");
 		            if (content && containsCouponPlaceholder(content.body || "") && !orderCouponCode) {

@@ -41,6 +41,10 @@ const { encryptNomaCredential, decryptNomaCredential } = require("./nomaCredenti
 const { dateKey, nextOccurrence, sanitizeMarketingEvent, dueReminder } = require("./marketingCalendar");
 const { expenseView, isoDate: expenseIsoDate, parseInvoiceDataUrl, sanitizeExpense } = require("./grubzExpenses");
 const { publishMetaPost } = require("./metaPublishing");
+const { FEEDBACK_DELIVERY_MINIMUM_AGE_DAYS, feedbackDeliveryAgeEligibility } = require("./feedbackEligibility");
+const { parseChatImageUpload } = require("./chatImages");
+const { productionUpdateDecision, sanitizeProductionUpdateSettings } = require("./productionOrderUpdates");
+const { publicFeedbackRows } = require("./publicFeedback");
 
 // ----- Secrets -----
 const STRIPE_SECRET_KEY = defineSecret("STRIPE_SECRET_KEY");
@@ -318,6 +322,19 @@ const ORDER_FULFILLMENT_EMAIL_TEMPLATES = [
       el: {
         subject: "Ενημέρωση για την παραγγελία GRUBZ {orderNumber}",
         body: "{greeting}\n\nΘα θέλαμε να σε ενημερώσουμε ότι η προετοιμασία της παραγγελίας σου GRUBZ {orderNumber} θα διαρκέσει λίγο περισσότερο από το αναμενόμενο λόγω αυξημένης ζήτησης.\n\nΕργαζόμαστε εντατικά για να την ετοιμάσουμε το συντομότερο δυνατό και θα σε ενημερώσουμε μόλις αποσταλεί. Ζητούμε συγγνώμη για την καθυστέρηση και σε ευχαριστούμε θερμά για την υπομονή και την κατανόησή σου.",
+      },
+    },
+  },
+  {
+    enabled: true,
+    templateContext: "order",
+    fulfillmentStatus: "production_waiting",
+    subject: "An update on your GRUBZ order {orderNumber}",
+    body: "{greeting}\n\nYour order is still active and waiting for production. Because our production follows a biological cycle, completion times can sometimes vary and we cannot confirm a shipping date yet.\n\nWe’re sorry for the wait. We will update you again by {nextUpdateDate}, even if there is no change. As soon as your order ships, we will send the tracking details immediately.\n\nIf you prefer not to wait, reply to this email and we will help you with cancellation options.",
+    translations: {
+      el: {
+        subject: "Ενημέρωση για την παραγγελία σου GRUBZ {orderNumber}",
+        body: "{greeting}\n\nΗ παραγγελία σου παραμένει ενεργή και βρίσκεται σε αναμονή παραγωγής. Επειδή η παραγωγή μας βασίζεται σε βιολογικό κύκλο, ο χρόνος ολοκλήρωσης μπορεί μερικές φορές να διαφέρει και δεν μπορούμε ακόμη να επιβεβαιώσουμε την ημερομηνία αποστολής.\n\nΛυπούμαστε για την αναμονή. Θα σε ενημερώσουμε ξανά έως τις {nextUpdateDate}, ακόμη κι αν δεν υπάρχει κάποια αλλαγή. Μόλις η παραγγελία αποσταλεί, θα λάβεις αμέσως τα στοιχεία παρακολούθησης.\n\nΑν δεν επιθυμείς να περιμένεις, απάντησε σε αυτό το email και θα σε εξυπηρετήσουμε σχετικά με τις επιλογές ακύρωσης.",
       },
     },
   },
@@ -929,6 +946,37 @@ async function saveProductImageToStorage({ id, contentType, buffer, ext, bucketN
   }
 
   throw lastError || new Error("Storage upload failed");
+}
+
+async function saveChatImageToStorage({ conversationId, dataUrl, uploadedBy = "" }) {
+  const { buffer, contentType, extension } = parseChatImageUpload(dataUrl);
+  const token = randomUUID();
+  const filePath = `chat-images/${conversationId}/${Date.now()}-${randomUUID()}.${extension}`;
+  let lastError = null;
+  for (const bucketName of [FIREBASE_STORAGE_BUCKET, "grubz-99b84.appspot.com"]) {
+    try {
+      const bucket = getStorage().bucket(bucketName);
+      await bucket.file(filePath).save(buffer, {
+        resumable: false,
+        metadata: {
+          contentType,
+          cacheControl: "private, max-age=86400",
+          metadata: { firebaseStorageDownloadTokens: token, conversationId, uploadedBy },
+        },
+      });
+      return {
+        bucket: bucket.name,
+        path: filePath,
+        url: productImageDownloadUrl({ bucketName: bucket.name, filePath, token }),
+        contentType,
+        size: buffer.length,
+      };
+    } catch (err) {
+      lastError = err;
+      if (Number(err.code || 0) !== 404) break;
+    }
+  }
+  throw lastError || new Error("Chat image upload failed");
 }
 
 async function saveInvoiceReceiptPdfToStorage({ orderId, filename, buffer, uploadedBy = "" }) {
@@ -2234,13 +2282,35 @@ function publicChatConversation(id, data = {}) {
   };
 }
 
+function chatImageStorageRef(image = {}) {
+  if (image.bucket && image.path) return { bucket:image.bucket, path:image.path };
+  try {
+    const url = new URL(String(image.url || ""));
+    const match = url.pathname.match(/^\/v0\/b\/([^/]+)\/o\/(.+)$/);
+    if (!match) return null;
+    const bucket = decodeURIComponent(match[1]);
+    const path = decodeURIComponent(match[2]);
+    if (![FIREBASE_STORAGE_BUCKET, "grubz-99b84.appspot.com"].includes(bucket) || !path.startsWith("chat-images/")) return null;
+    return { bucket, path };
+  } catch {
+    return null;
+  }
+}
+
 function publicChatMessage(id, data = {}) {
+	const imageRef = chatImageStorageRef(data.image || {});
   return {
     id,
     conversationId: data.conversationId || "",
     sender: data.sender || "customer",
     senderName: data.senderName || "",
     text: data.text || "",
+    image: data.image && typeof data.image === "object" ? {
+      url: data.image.url || "",
+      contentType: data.image.contentType || "",
+      size: Number(data.image.size || 0),
+      available: Boolean(imageRef),
+    } : null,
     createdAt: data.createdAt || null,
     createdBy: data.createdBy || "",
   };
@@ -2363,10 +2433,45 @@ function mergeChatCustomer(existing = {}, incoming = {}) {
   };
 }
 
+function normalizedChatEmail(value = "") {
+  const email = normalizedEmail(value);
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : "";
+}
+
 function canAccessChatConversation(conversation = {}, customer = {}) {
   if (customer.uid && (conversation.customer?.uid || conversation.uid) === customer.uid) return true;
   if (customer.guestId && (conversation.customer?.guestId || conversation.guestId) === customer.guestId) return true;
+  const customerEmail = normalizedChatEmail(customer.email);
+  const conversationEmail = normalizedChatEmail(conversation.customerEmailNormalized || conversation.customer?.email || conversation.email);
+  if (customerEmail && conversationEmail && customerEmail === conversationEmail) return true;
   return false;
+}
+
+async function existingChatConversationForCustomer(customer = {}) {
+  const collection = db.collection(CHAT_CONVERSATIONS_COLLECTION);
+  if (customer.uid) {
+    const uidSnap = await collection.where("customer.uid", "==", customer.uid).limit(20).get();
+    if (!uidSnap.empty) return uidSnap.docs.sort((a, b) => millisFromTimestamp(b.data()?.lastMessageAt) - millisFromTimestamp(a.data()?.lastMessageAt))[0];
+  }
+  const email = normalizedChatEmail(customer.email);
+  if (!email) return null;
+  const normalizedSnap = await collection.where("customerEmailNormalized", "==", email).limit(20).get();
+  if (!normalizedSnap.empty) return normalizedSnap.docs.sort((a, b) => millisFromTimestamp(b.data()?.lastMessageAt) - millisFromTimestamp(a.data()?.lastMessageAt))[0];
+
+  // Older conversations predate customerEmailNormalized. This fallback lets the
+  // next message adopt the most recent legacy thread instead of creating another.
+  const legacySnap = await collection.limit(500).get();
+  const matches = legacySnap.docs.filter(doc => normalizedChatEmail(doc.data()?.customer?.email || doc.data()?.email) === email);
+  return matches.sort((a, b) => millisFromTimestamp(b.data()?.lastMessageAt) - millisFromTimestamp(a.data()?.lastMessageAt))[0] || null;
+}
+
+function newChatConversationRef(customer = {}) {
+  const identity = customer.uid
+    ? `uid:${customer.uid}`
+    : normalizedChatEmail(customer.email) ? `email:${normalizedChatEmail(customer.email)}` : "";
+  if (!identity) return db.collection(CHAT_CONVERSATIONS_COLLECTION).doc();
+  const id = `customer-${createHash("sha256").update(identity).digest("hex").slice(0, 32)}`;
+  return db.collection(CHAT_CONVERSATIONS_COLLECTION).doc(id);
 }
 
 async function chatMessagesForConversation(conversationId, limit = 100, options = {}) {
@@ -2387,6 +2492,32 @@ async function chatMessagesForConversation(conversationId, limit = 100, options 
     .limit(max)
     .get();
   return snap.docs.map(doc => publicChatMessage(doc.id, doc.data()));
+}
+
+async function sendChatImage(res, conversationId, messageId) {
+  const messageSnap = await db.collection(CHAT_CONVERSATIONS_COLLECTION).doc(conversationId)
+    .collection("messages").doc(messageId).get();
+  if (!messageSnap.exists) return jsonError(res, 404, "Image not found");
+  const image = messageSnap.data()?.image || {};
+  const imageRef = chatImageStorageRef(image);
+  if (!imageRef) return jsonError(res, 404, "Image not found");
+  const bucketNames = [imageRef.bucket, FIREBASE_STORAGE_BUCKET, "grubz-99b84.appspot.com"]
+    .filter((bucketName, index, values) => bucketName && values.indexOf(bucketName) === index);
+  let lastError = null;
+  for (const bucketName of bucketNames) {
+    try {
+      const [buffer] = await getStorage().bucket(bucketName).file(imageRef.path).download();
+      res.set("Content-Type", image.contentType || "application/octet-stream");
+      res.set("Cache-Control", "private, max-age=3600");
+      res.set("X-Content-Type-Options", "nosniff");
+      return res.status(200).send(buffer);
+    } catch (err) {
+      lastError = err;
+      if (Number(err.code || 0) !== 404) throw err;
+    }
+  }
+  logger.warn("Chat image object is missing", { conversationId, messageId, path:imageRef.path, buckets:bucketNames, error:lastError?.message || "Not found" });
+  return jsonError(res, 404, "Image is no longer available");
 }
 
 async function scanSocialAgent(settings = {}, adminUser = {}) {
@@ -3907,6 +4038,36 @@ function publicOrderSummary(order = {}) {
   };
 }
 
+function publicOrderMapLocation(order = {}) {
+  const shipping = order.shipping && typeof order.shipping === "object" ? order.shipping : {};
+  const method = String(shipping.deliveryMethod || "").trim().toLowerCase();
+  const pickup = method === "boxnow"
+    ? (shipping.boxNow && typeof shipping.boxNow === "object" ? shipping.boxNow : {})
+    : method === "acs_point"
+      ? (shipping.acsPoint && typeof shipping.acsPoint === "object" ? shipping.acsPoint : {})
+      : {};
+  const rawLat = pickup.lat ?? shipping.lat;
+  const rawLng = pickup.lng ?? pickup.lon ?? shipping.lng ?? shipping.lon;
+  const lat = Number(rawLat);
+  const lng = Number(rawLng);
+  const hasCoordinates = String(rawLat ?? "").trim() !== "" && String(rawLng ?? "").trim() !== "" &&
+    Number.isFinite(lat) && Number.isFinite(lng) && lat >= 34 && lat <= 42.5 && lng >= 19 && lng <= 30;
+  const postalCode = String(pickup.postalCode || shipping.postalCode || shipping.postal || shipping.zip || "").trim().slice(0, 20);
+  const city = String(pickup.city || pickup.area || shipping.city || shipping.region || "").trim().slice(0, 120);
+  const country = String(pickup.country || shipping.country || "Greece").trim().slice(0, 80) || "Greece";
+  const pickupName = String(pickup.name || "").trim().slice(0, 180);
+  const locality = postalCode || city ? [postalCode, city, country].filter(Boolean).join(", ") : "";
+  if (!hasCoordinates && !locality) return null;
+  return {
+    deliveryMethod: method || "courier",
+    label: pickupName || [postalCode, city].filter(Boolean).join(" ") || country,
+    locality,
+    lat: hasCoordinates ? lat : null,
+    lng: hasCoordinates ? lng : null,
+    createdAt: order.createdAt || null,
+  };
+}
+
 function mergeCustomerOrder(customer, order = {}) {
   const customerInfo = order.customer || {};
   const shipping = order.shipping || {};
@@ -4859,6 +5020,7 @@ function sanitizeOrderEmailSettingsInternal(input = {}, { includeDefaults = true
     receiptRecipientEmail: notificationRecipientEmail,
     placeholders,
     templates: merged.slice(0, 50),
+    productionUpdates: sanitizeProductionUpdateSettings(input.productionUpdates || {}),
     updatedAt: now(),
   };
 }
@@ -4898,6 +5060,7 @@ function orderStatusTemplateVars(order = {}, previousStatus = "", previousFulfil
     trackingNumber: trackingNumbers.join(", "),
     trackingUrl: trackingUrls.join("\n"),
     shippingDate: formatOrderShippingDate(order.shippingDate || order.estimatedShippingDate || shipping.shippingDate, language),
+    nextUpdateDate: formatOrderShippingDate(order.productionNextUpdateAt, language),
     total: formatMoney(order.amountTotal, order.currency),
     coupon: order.couponCode || order.metadata?.couponCode || "",
     grubz_url: GRUBZ_URL,
@@ -4963,6 +5126,7 @@ function sampleOrderForStatusTemplate(fulfillmentStatus, language = "en") {
     amountSubtotal: 3750,
     amountShipping: 500,
     currency: "eur",
+    productionNextUpdateAt: "2026-11-07T10:00:00Z",
     customer: {
       name: "GRUBZ Test Customer",
       email: DEFAULT_NOTIFICATION_EMAIL,
@@ -6122,6 +6286,157 @@ async function scheduleOrderEmail(order, type, sendAtInput, adminUser = {}, prev
   return { id: ref.id, scheduledAt: Timestamp.fromDate(sendAt), type };
 }
 
+async function sendProductionWaitingUpdateOnce(order, decision, settings) {
+  const customerEmail = await resolveOrderCustomerEmail(order);
+  if (!customerEmail) return { skipped: true, reason: "missing_customer_email" };
+  const template = settings.templates.find(item =>
+    item.enabled !== false && item.templateContext === "order" && item.fulfillmentKey === "production_waiting"
+  );
+  if (!template) return { skipped: true, reason: "missing_template" };
+
+  const orderId = order.id || publicOrderId(order);
+  const notificationRef = db.collection("orderNotifications").doc(
+    `order_production_waiting_${orderStatusDocKey(orderId)}_${decision.sequence}`
+  );
+  const claimed = await db.runTransaction(async transaction => {
+    const existing = await transaction.get(notificationRef);
+    const existingStatus = String(existing.data()?.status || "");
+    if (existing.exists && ["sending", "sent"].includes(existingStatus)) return false;
+    transaction.set(notificationRef, {
+      type: "order_production_waiting",
+      orderId,
+      orderNumber: publicOrderId(order),
+      sequence: decision.sequence,
+      recipientEmail: customerEmail,
+      status: "sending",
+      createdAt: existing.exists ? existing.data()?.createdAt || now() : now(),
+      lastAttemptAt: now(),
+      updatedAt: now(),
+    }, { merge: true });
+    return true;
+  });
+  if (!claimed) return { skipped: true, reason: "already_processed" };
+
+  try {
+    const messageOrder = {
+      ...order,
+      fulfillmentStatus: "production_waiting",
+      productionNextUpdateAt: Timestamp.fromDate(decision.nextUpdateAt),
+    };
+    const message = buildOrderStatusEmail(template, messageOrder, order.status || "", order.fulfillmentStatus || "", settings);
+    const result = await sendEmail({
+      to: customerEmail,
+      from: secretValue(ORDER_NOTIFICATION_FROM, defaultNotificationFrom()),
+      bcc: GRUBZ_INFO_EMAIL,
+      ...message,
+    });
+    const sent = !result.skipped;
+    await notificationRef.set({
+      status: sent ? "sent" : "skipped",
+      subject: message.subject || "",
+      result,
+      sentAt: sent ? now() : null,
+      updatedAt: now(),
+    }, { merge: true });
+    if (sent) {
+      await db.collection("orders").doc(orderId).set({
+        productionUpdateLastSentAt: now(),
+        productionUpdateNextAt: Timestamp.fromDate(decision.nextUpdateAt),
+        productionUpdateSendCount: FieldValue.increment(1),
+        updatedAt: now(),
+      }, { merge: true });
+    }
+    return result;
+  } catch (err) {
+    await notificationRef.set({ status: "failed", error: err.message || "Email failed", updatedAt: now() }, { merge: true });
+    throw err;
+  }
+}
+
+async function productionUpdatePreview(policyInput = {}, referenceDate = new Date()) {
+  const policy = sanitizeProductionUpdateSettings(policyInput);
+  const orderSnap = await db.collection("orders").orderBy("createdAt", "desc").limit(500).get();
+  const due = orderSnap.docs
+    .map(doc => {
+      const order = { id: doc.id, ...doc.data() };
+      return { order, decision: productionUpdateDecision(order, { ...policy, mode: "dry_run" }, referenceDate) };
+    })
+    .filter(item => item.decision.eligible)
+    .slice(0, policy.maxPerRun);
+  return {
+    policy,
+    scanned: orderSnap.size,
+    due: due.map(item => ({
+      orderId: item.order.id,
+      orderNumber: publicOrderId(item.order),
+      customerEmail: normalizedEmail(item.order.customer?.email || item.order.customerEmail || ""),
+      sequence: item.decision.sequence,
+      ageDays: item.decision.ageDays,
+      urgent: item.decision.urgent,
+      nextUpdateAt: item.decision.nextUpdateAt.toISOString(),
+    })),
+    items: due,
+  };
+}
+
+exports.processProductionOrderUpdates = onSchedule(
+  {
+    region: "europe-west1",
+    schedule: "every day 10:00",
+    timeZone: "Europe/Athens",
+    secrets: [SMTP_USER, SMTP_PASS, ORDER_NOTIFICATION_FROM],
+  },
+  async () => {
+    const emailSettings = await getOrderEmailSettings();
+    const policy = sanitizeProductionUpdateSettings(emailSettings.productionUpdates || {});
+    if (policy.mode === "off") {
+      logger.info("Production order updates are off");
+      return;
+    }
+
+    const preview = await productionUpdatePreview(policy, new Date());
+    const due = preview.items;
+
+    logger.info("Production order update scan", {
+      mode: policy.mode,
+      scanned: preview.scanned,
+      due: due.length,
+      orders: due.map(item => ({
+        orderId: item.order.id,
+        orderNumber: publicOrderId(item.order),
+        sequence: item.decision.sequence,
+        ageDays: item.decision.ageDays,
+        urgent: item.decision.urgent,
+        nextUpdateAt: item.decision.nextUpdateAt.toISOString(),
+      })),
+    });
+    if (policy.mode === "dry_run") return;
+
+    for (const item of due) {
+      try {
+        await sendProductionWaitingUpdateOnce(item.order, item.decision, emailSettings);
+        if (item.decision.urgent) {
+          const alertRef = db.collection("adminAlerts").doc(`production_wait_${orderStatusDocKey(item.order.id)}`);
+          const alertSnap = await alertRef.get();
+          await alertRef.set({
+            type: "production_wait",
+            status: "open",
+            severity: "high",
+            orderId: item.order.id,
+            orderNumber: publicOrderId(item.order),
+            ageDays: item.decision.ageDays,
+            message: "Paid order is still waiting for production.",
+            createdAt: alertSnap.exists ? alertSnap.data()?.createdAt || now() : now(),
+            updatedAt: now(),
+          }, { merge: true });
+        }
+      } catch (err) {
+        logger.error("Production waiting update failed", { orderId: item.order.id, error: err.message || "Email failed" });
+      }
+    }
+  }
+);
+
 exports.sendScheduledOrderEmails = onSchedule(
   {
     region: "europe-west1",
@@ -6300,6 +6615,30 @@ exports.orderFeedback = onRequest(
   }
 );
 
+exports.publicFeedback = onRequest(
+  {
+    region: "europe-west1",
+    invoker: "public",
+    cors: ALLOWED_ORIGIN_LIST,
+  },
+  async (req, res) => {
+    try {
+      if (req.method === "OPTIONS") return res.status(204).end();
+      if (req.method !== "GET") return jsonError(res, 405, "Use GET.");
+      const snap = await db.collection(ORDER_FEEDBACK_COLLECTION)
+        .where("publishConsent", "==", true)
+        .limit(100)
+        .get();
+      const feedback = publicFeedbackRows(snap.docs.map(doc => doc.data() || {}));
+      res.set("Cache-Control", "public, max-age=300, s-maxage=300");
+      return res.json({ ok:true, feedback });
+    } catch (err) {
+      logger.error("Public feedback failed", { error:err.message || "Feedback could not load" });
+      return jsonError(res, 500, "Feedback could not load.");
+    }
+  }
+);
+
 async function feedbackBulkEligibility() {
   const [ordersSnap, claimsSnap, feedbackSnap] = await Promise.all([
     db.collection("orders").orderBy("createdAt", "desc").limit(1000).get(),
@@ -6317,11 +6656,17 @@ async function feedbackBulkEligibility() {
     if (!existing || row.status === "submitted") claimed.set(key, { status: row.status || "pending", feedbackId: doc.id });
   }
   const customers = new Map();
-  const counts = { deliveredOrders: 0, eligible: 0, alreadyInvited: 0, alreadySubmitted: 0, missingEmail: 0, duplicateCustomers: 0 };
+  const counts = { deliveredOrders: 0, eligible: 0, deliveredTooRecently: 0, missingDeliveredAt: 0, alreadyInvited: 0, alreadySubmitted: 0, missingEmail: 0, duplicateCustomers: 0 };
   for (const doc of ordersSnap.docs) {
     const order = { id: doc.id, ...doc.data() };
     if (normalizeOrderStatus(order.fulfillmentStatus) !== "delivered" || String(order.status || "").toLowerCase() === "cancelled") continue;
     counts.deliveredOrders += 1;
+    const deliveryAge = feedbackDeliveryAgeEligibility(order);
+    if (!deliveryAge.eligible) {
+      if (deliveryAge.reason === "missing_delivered_at") counts.missingDeliveredAt += 1;
+      else counts.deliveredTooRecently += 1;
+      continue;
+    }
     const email = await resolveOrderCustomerEmail(order);
     if (!email || !validEmailAddress(email)) { counts.missingEmail += 1; continue; }
     const key = feedbackCustomerKey(email);
@@ -6348,7 +6693,7 @@ async function sendBulkFeedbackRequests(adminUser, { testOnly = false, feedbackB
       if (email && validEmailAddress(email)) { selectedOrders = [order]; break; }
     }
   }
-  if (!selectedOrders.length) throw Object.assign(new Error("No eligible delivered customers were found."), { status: 400 });
+  if (!selectedOrders.length) throw Object.assign(new Error(`No customers with orders delivered at least ${FEEDBACK_DELIVERY_MINIMUM_AGE_DAYS} days ago were eligible.`), { status: 400 });
   const results = [];
   let monitoringBccSent = false;
   for (const order of selectedOrders) {
@@ -6470,6 +6815,9 @@ exports.adminFeedback = onRequest(
           const row = feedbackSnap.data() || {};
           if (row.status !== "submitted") return jsonError(res, 400, "Feedback has not been submitted yet.");
           if (!testOnly && row.publishConsent === true) return jsonError(res, 400, "Publication consent has already been granted.");
+          if (!testOnly && (row.publicationConsentEmailSentAt || row.publicationConsentEmailStatus === "sent")) {
+            return jsonError(res, 409, "A publication-consent email has already been sent for this feedback.");
+          }
           const recipientEmail = testOnly ? GRUBZ_INFO_EMAIL : normalizedEmail(row.customerEmail || "");
           if (!recipientEmail) return jsonError(res, 400, "This feedback has no customer email address.");
           const consentToken = randomUUID();
@@ -8764,6 +9112,7 @@ exports.adminOrders = onRequest(
             "feedbackEmailSentAt", "feedbackEmailSentBy", "feedbackEmailSendCount", "deliveredAt",
             "boxnowFee", "boxNowNotificationReview", "boxNowExceptionAction",
             "boxNowShipment.deliveryRequestId", "boxNowShipment.parcelIds", "boxNowShipment.lastEvent", "boxNowShipment.status",
+            "acsShipment.voucherNo",
             "invoiceReceiptIssued", "invoiceReceiptIssuedAt", "aadeInvoiceReceiptId", "invoiceReceiptPdf"
           );
         }
@@ -9906,6 +10255,7 @@ exports.adminCustomers = onRequest(
       SMTP_USER,
       SMTP_PASS,
       ORDER_NOTIFICATION_FROM,
+      GOOGLE_MAPS_API_KEY,
     ],
   },
   async (req, res) => {
@@ -9929,6 +10279,7 @@ exports.adminCustomers = onRequest(
         const orderLimit = Math.min(1000, Math.max(limit, Number(req.query.orderLimit || 500)));
         const customersByKey = new Map();
         const customersByEmail = new Map();
+        const mapLocations = [];
 
         const usersSnap = await db.collection("users").limit(limit).get();
         for (const doc of usersSnap.docs) {
@@ -9947,6 +10298,8 @@ exports.adminCustomers = onRequest(
         const ordersSnap = await db.collection("orders").orderBy("createdAt", "desc").limit(orderLimit).get();
         for (const doc of ordersSnap.docs) {
           const order = { id: doc.id, ...doc.data() };
+          const mapLocation = publicOrderMapLocation(order);
+          if (mapLocation) mapLocations.push(mapLocation);
           const orderKey = customerKeyForOrder(order);
           if (!orderKey) continue;
           const email = String(order.customer?.email || "").trim().toLowerCase();
@@ -9995,7 +10348,7 @@ exports.adminCustomers = onRequest(
             return String(a.email || a.name || a.uid).localeCompare(String(b.email || b.name || b.uid));
           });
 
-        return res.json({ customers });
+        return res.json({ customers, mapLocations, googleMapsApiKey: GOOGLE_MAPS_API_KEY.value() });
       }
 
       if (req.method === "PATCH" || req.method === "POST") {
@@ -10116,11 +10469,18 @@ exports.chat = onRequest(
         const conversationId = String(req.query.conversationId || "").trim();
         const guestId = String(req.query.guestId || "").trim();
         if (!conversationId) return jsonError(res, 400, "Missing conversation ID");
-        const ref = db.collection(CHAT_CONVERSATIONS_COLLECTION).doc(conversationId);
-        const snap = await ref.get();
-        if (!snap.exists) return jsonError(res, 404, "Conversation not found");
-        const customer = chatCustomerFromRequest({ guestId }, authUser);
+        const customer = chatCustomerFromRequest({ guestId, email:req.query.email }, authUser);
+        let ref = db.collection(CHAT_CONVERSATIONS_COLLECTION).doc(conversationId);
+        let snap = await ref.get();
+        if (!snap.exists) {
+          const replacement = await existingChatConversationForCustomer(customer);
+          if (!replacement) return jsonError(res, 404, "Conversation not found");
+          ref = replacement.ref;
+          snap = replacement;
+        }
         if (!canAccessChatConversation(snap.data() || {}, customer)) return jsonError(res, 403, "Forbidden");
+        const imageMessageId = String(req.query.imageMessageId || "").trim();
+        if (imageMessageId) return await sendChatImage(res, ref.id, imageMessageId);
         await ref.set({ unreadCustomer: 0, customerLastReadAt: now(), updatedAt: now() }, { merge: true });
         const updatedSnap = await ref.get();
         const messages = await chatMessagesForConversation(conversationId);
@@ -10130,23 +10490,31 @@ exports.chat = onRequest(
       if (req.method === "POST") {
         const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
         const text = sanitizeChatText(body.message || body.text || "");
-        if (!text) return jsonError(res, 400, "Message is required");
+        const imageDataUrl = String(body.imageDataUrl || "");
+        if (!text && !imageDataUrl) return jsonError(res, 400, "Message or image is required");
         const customer = chatCustomerFromRequest(body, authUser);
         if (!customer.uid && !customer.guestId) return jsonError(res, 400, "Missing guest ID");
         const requestedId = String(body.conversationId || "").trim();
-        const ref = requestedId
-          ? db.collection(CHAT_CONVERSATIONS_COLLECTION).doc(requestedId)
-          : db.collection(CHAT_CONVERSATIONS_COLLECTION).doc();
-        const snap = await ref.get();
-        if (snap.exists && !canAccessChatConversation(snap.data() || {}, customer)) {
+        const requestedRef = requestedId ? db.collection(CHAT_CONVERSATIONS_COLLECTION).doc(requestedId) : null;
+        const requestedSnap = requestedRef ? await requestedRef.get() : null;
+        if (requestedSnap?.exists && !canAccessChatConversation(requestedSnap.data() || {}, customer)) {
           return jsonError(res, 403, "Forbidden");
         }
+        const existingSnap = await existingChatConversationForCustomer(customer);
+        const ref = existingSnap?.ref || (requestedSnap?.exists ? requestedRef : newChatConversationRef(customer));
+        const snap = existingSnap || (requestedSnap?.exists ? requestedSnap : await ref.get());
+        const image = imageDataUrl ? await saveChatImageToStorage({
+          conversationId: ref.id,
+          dataUrl: imageDataUrl,
+          uploadedBy: customer.uid || customer.guestId,
+        }) : null;
         const messageRef = ref.collection("messages").doc();
         const mergedCustomer = mergeChatCustomer(snap.exists ? snap.data()?.customer || {} : {}, customer);
         const conversation = {
           status: snap.exists ? snap.data()?.status || "open" : "open",
           customer: mergedCustomer,
-          lastMessageText: text,
+          customerEmailNormalized: normalizedChatEmail(mergedCustomer.email),
+          lastMessageText: text || "📷 Image",
           lastMessageAt: now(),
           unreadAdmin: FieldValue.increment(1),
           unreadCustomer: snap.exists ? snap.data()?.unreadCustomer || 0 : 0,
@@ -10159,10 +10527,11 @@ exports.chat = onRequest(
           sender: "customer",
           senderName: mergedCustomer.name || mergedCustomer.email || "Customer",
           text,
+          image,
           createdAt: now(),
           createdBy: customer.uid || customer.guestId,
         });
-        await sendCustomerChatNotificationOnce(ref.id, messageRef.id, mergedCustomer, text).catch(err => {
+        await sendCustomerChatNotificationOnce(ref.id, messageRef.id, mergedCustomer, text || "Image attached").catch(err => {
           logger.error("Customer chat email notification failed", { conversationId: ref.id, messageId: messageRef.id, error: err.message || "Email failed" });
         });
         const updatedSnap = await ref.get();
@@ -10183,6 +10552,7 @@ exports.adminChat = onRequest(
     region: "europe-west1",
     invoker: "public",
     cors: ALLOWED_ORIGIN_LIST,
+    secrets: [SMTP_USER, SMTP_PASS, ORDER_NOTIFICATION_FROM],
   },
   async (req, res) => {
     try {
@@ -10190,6 +10560,14 @@ exports.adminChat = onRequest(
       const adminUser = await requireAdmin(req);
 
       if (req.method === "GET") {
+	        const imageMessageId = String(req.query.imageMessageId || "").trim();
+	        const imageConversationId = String(req.query.conversationId || "").trim();
+	        if (imageMessageId) {
+	          if (!imageConversationId) return jsonError(res, 400, "Missing conversation ID");
+	          const imageConversation = await db.collection(CHAT_CONVERSATIONS_COLLECTION).doc(imageConversationId).get();
+	          if (!imageConversation.exists) return jsonError(res, 404, "Conversation not found");
+	          return await sendChatImage(res, imageConversationId, imageMessageId);
+	        }
         const limit = Math.min(500, Math.max(1, Number(req.query.limit || 50)));
         let snap;
         try {
@@ -10241,14 +10619,134 @@ exports.adminChat = onRequest(
           return res.json({ ok: true, updated: snap.size });
         }
 
+        if (String(body.action || "").trim() === "mergeDuplicateConversations") {
+          const requestedEmail = normalizedChatEmail(body.email);
+          const allSnap = await db.collection(CHAT_CONVERSATIONS_COLLECTION).limit(500).get();
+          const groups = new Map();
+          allSnap.docs.forEach(doc => {
+            const data = doc.data() || {};
+            const email = normalizedChatEmail(data.customerEmailNormalized || data.customer?.email || data.email);
+            const uid = String(data.customer?.uid || data.uid || "").trim();
+            const key = uid ? `uid:${uid}` : email ? `email:${email}` : "";
+            if (!key || (requestedEmail && email !== requestedEmail)) return;
+            if (!groups.has(key)) groups.set(key, []);
+            groups.get(key).push(doc);
+          });
+
+          let mergedGroups = 0;
+          let removedThreads = 0;
+          let copiedMessages = 0;
+          for (const docs of groups.values()) {
+            if (docs.length < 2) continue;
+            docs.sort((a, b) => millisFromTimestamp(b.data()?.lastMessageAt) - millisFromTimestamp(a.data()?.lastMessageAt));
+            const primary = docs[0];
+            const duplicates = docs.slice(1);
+            let oldestCreatedAt = primary.data()?.createdAt || primary.data()?.lastMessageAt || now();
+            let unreadAdmin = Math.max(0, Number(primary.data()?.unreadAdmin || 0));
+            let unreadCustomer = Math.max(0, Number(primary.data()?.unreadCustomer || 0));
+            let mergedCustomer = primary.data()?.customer || {};
+
+            for (const duplicate of duplicates) {
+              const duplicateData = duplicate.data() || {};
+              if (millisFromTimestamp(duplicateData.createdAt) < millisFromTimestamp(oldestCreatedAt)) oldestCreatedAt = duplicateData.createdAt;
+              unreadAdmin += Math.max(0, Number(duplicateData.unreadAdmin || 0));
+              unreadCustomer += Math.max(0, Number(duplicateData.unreadCustomer || 0));
+              mergedCustomer = mergeChatCustomer(mergedCustomer, duplicateData.customer || {});
+              const messagesSnap = await duplicate.ref.collection("messages").get();
+              for (let offset = 0; offset < messagesSnap.docs.length; offset += 200) {
+                const batch = db.batch();
+                messagesSnap.docs.slice(offset, offset + 200).forEach(message => {
+                  const mergedMessageId = `merged-${createHash("sha256").update(`${duplicate.id}:${message.id}`).digest("hex").slice(0, 32)}`;
+                  batch.set(primary.ref.collection("messages").doc(mergedMessageId), {
+                    ...message.data(),
+                    conversationId: primary.id,
+                    mergedFromConversationId: duplicate.id,
+                  }, { merge:true });
+                  batch.delete(message.ref);
+                });
+                await batch.commit();
+              }
+              copiedMessages += messagesSnap.size;
+              await duplicate.ref.delete();
+              removedThreads += 1;
+            }
+            await primary.ref.set({
+              customer: mergedCustomer,
+              customerEmailNormalized: normalizedChatEmail(mergedCustomer.email),
+              createdAt: oldestCreatedAt,
+              unreadAdmin,
+              unreadCustomer,
+              updatedAt: now(),
+              updatedBy: adminUser.uid,
+            }, { merge:true });
+            mergedGroups += 1;
+          }
+          logger.info("Admin merged duplicate chat conversations", { requestedEmail, mergedGroups, removedThreads, copiedMessages, adminUid:adminUser.uid || "" });
+          return res.json({ ok:true, mergedGroups, removedThreads, copiedMessages });
+        }
+
         const conversationId = String(body.conversationId || body.id || "").trim();
         if (!conversationId) return jsonError(res, 400, "Missing conversation ID");
         const ref = db.collection(CHAT_CONVERSATIONS_COLLECTION).doc(conversationId);
         const snap = await ref.get();
         if (!snap.exists) return jsonError(res, 404, "Conversation not found");
 
+	      if (["notifyCustomer", "previewCustomerNotification"].includes(String(body.action || "").trim())) {
+	        const conversation = publicChatConversation(conversationId, snap.data());
+	        const recipient = String(conversation.customer?.email || "").trim().toLowerCase();
+	        if (!recipient || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
+	          return jsonError(res, 400, "This chat has no valid customer email address");
+	        }
+	        const language = body.language === "el" ? "el" : "en";
+	        const subject = language === "el" ? "Έχεις ένα νέο μήνυμα από τη GRUBZ" : "You have a new message from GRUBZ";
+	        const chatUrl = `${GRUBZ_URL}/${language}/#chat`;
+	        const customerName = String(conversation.customer?.name || "").trim();
+	        const greeting = language === "el" ? (customerName ? `Γεια σου ${customerName},` : "Γεια σου,") : (customerName ? `Hi ${customerName},` : "Hi,");
+	        const messageText = language === "el" ? "Έχεις ένα νέο μήνυμα από την ομάδα της GRUBZ. Επισκέψου την ιστοσελίδα μας και άνοιξε τη συνομιλία για να το διαβάσεις και να απαντήσεις." : "You have a new message from the GRUBZ team. Visit our website and open the chat to read it and reply.";
+	        const buttonText = language === "el" ? "Άνοιγμα συνομιλίας" : "Open chat";
+	        const defaultBody = `${greeting}\n\n${messageText}`;
+	        const bodyText = body.body == null ? defaultBody : String(body.body || "").trim().slice(0, 5000);
+	        if (!bodyText) return jsonError(res, 400, "Email body is required");
+	        const text = `${bodyText}\n\n${chatUrl}`;
+	        const html = `<div style="white-space:pre-wrap;">${escapeHtml(bodyText)}</div><p><a href="${escapeHtml(chatUrl)}" style="display:inline-block;padding:12px 18px;border-radius:6px;background:#aa2315;color:#fff;text-decoration:none;font-weight:700;">${escapeHtml(buttonText)}</a></p>`;
+	        if (String(body.action || "").trim() === "previewCustomerNotification") {
+	          const from = secretValue(ORDER_NOTIFICATION_FROM, defaultNotificationFrom());
+	          const formattedHtml = emailMarkdownToHtml(html);
+	          const previewHtml = isInfoGrubzSender(from) || isInfoGrubzSender(secretValue(SMTP_USER)) ? appendGrubzSignatureToHtml(formattedHtml, language) : formattedHtml;
+	          return res.json({ ok:true, recipient, subject:emailMarkdownToPlainText(subject), bodyText, html:previewHtml, text:appendGrubzSignatureToText(emailMarkdownToPlainText(text), language), language });
+	        }
+	        const notificationRef = db.collection("chatNotifications").doc();
+	        await notificationRef.set({
+	          type: "admin_chat_customer_notification",
+	          conversationId,
+	          recipient,
+	          subject,
+	          language,
+	          status: "sending",
+	          createdAt: now(),
+	          createdBy: adminUser.uid,
+	        });
+	        try {
+	          const result = await sendEmail({
+	            to: recipient,
+	            from: secretValue(ORDER_NOTIFICATION_FROM, defaultNotificationFrom()),
+	            subject,
+	            text,
+	            html,
+	            language,
+	          });
+	          await notificationRef.set({ status:result.skipped ? "skipped" : "sent", result, sentAt:result.skipped ? null : now(), updatedAt:now() }, { merge:true });
+	          if (result.skipped) return jsonError(res, 503, "Email service is not configured");
+	          return res.json({ ok:true, recipient });
+	        } catch (err) {
+	          await notificationRef.set({ status:"failed", error:String(err.message || "Email failed").slice(0, 1000), updatedAt:now() }, { merge:true });
+	          throw err;
+	        }
+	      }
+
         const status = body.status == null ? "" : String(body.status || "").trim();
         const text = sanitizeChatText(body.message || body.text || "");
+        const imageDataUrl = String(body.imageDataUrl || "");
         const update = {
           unreadAdmin: 0,
           adminLastReadAt: now(),
@@ -10256,17 +10754,23 @@ exports.adminChat = onRequest(
           updatedBy: adminUser.uid,
         };
         if (status) update.status = ["open", "closed"].includes(status) ? status : "open";
-        if (text) {
+        if (text || imageDataUrl) {
+          const image = imageDataUrl ? await saveChatImageToStorage({
+            conversationId,
+            dataUrl: imageDataUrl,
+            uploadedBy: adminUser.uid,
+          }) : null;
           const messageRef = ref.collection("messages").doc();
           await messageRef.set({
             conversationId,
             sender: "admin",
             senderName: "GRUBZ",
             text,
+            image,
             createdAt: now(),
             createdBy: adminUser.uid,
           });
-          update.lastMessageText = text;
+          update.lastMessageText = text || "📷 Image";
           update.lastMessageAt = now();
           update.unreadCustomer = FieldValue.increment(1);
         }
@@ -10276,7 +10780,48 @@ exports.adminChat = onRequest(
         return res.json({ ok: true, conversation: publicChatConversation(conversationId, updatedSnap.data()), messages });
       }
 
-      return jsonError(res, 405, "Use GET or POST");
+      if (req.method === "DELETE") {
+        const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+        const conversationId = String(req.query.conversationId || body.conversationId || body.id || "").trim();
+        if (!conversationId || conversationId.includes("/")) return jsonError(res, 400, "Missing conversation ID");
+        const ref = db.collection(CHAT_CONVERSATIONS_COLLECTION).doc(conversationId);
+        const snap = await ref.get();
+        if (!snap.exists) return jsonError(res, 404, "Conversation not found");
+
+        let deletedMessages = 0;
+        while (true) {
+          const messagesSnap = await ref.collection("messages").limit(400).get();
+          if (messagesSnap.empty) break;
+          const batch = db.batch();
+          messagesSnap.docs.forEach(message => batch.delete(message.ref));
+          await batch.commit();
+          deletedMessages += messagesSnap.size;
+        }
+        await ref.delete();
+        const imageDeletionResults = await Promise.allSettled(FIREBASE_STORAGE_BUCKET_FALLBACKS.map(bucketName =>
+          getStorage().bucket(bucketName).deleteFiles({
+            prefix: `chat-images/${conversationId}/`,
+            force: true,
+          })
+        ));
+        imageDeletionResults.forEach((result, index) => {
+          if (result.status === "rejected") {
+            logger.warn("Chat images could not be deleted", {
+              conversationId,
+              bucket: FIREBASE_STORAGE_BUCKET_FALLBACKS[index],
+              error: result.reason?.message || "Storage delete failed",
+            });
+          }
+        });
+        logger.info("Admin deleted chat conversation", {
+          conversationId,
+          deletedMessages,
+          adminUid: adminUser.uid || "",
+        });
+        return res.json({ ok: true, conversationId, deletedMessages });
+      }
+
+      return jsonError(res, 405, "Use GET, POST, PATCH, or DELETE");
     } catch (err) {
       return adminError(res, err);
     }
@@ -10900,6 +11445,24 @@ exports.adminSettings = onRequest(
         if (body.action === "sendOrderStatusTestEmail") {
           const result = await sendOrderStatusTestEmail(body.template || {}, adminUser, body.language || "", body.placeholders || body.orderEmails?.placeholders || null);
           return res.json({ ok: true, result });
+        }
+        if (body.action === "previewProductionUpdates") {
+          const preview = await productionUpdatePreview(body.productionUpdates || {}, new Date());
+          return res.json({
+            ok: true,
+            policy: preview.policy,
+            scanned: preview.scanned,
+            due: preview.due,
+          });
+        }
+        if (body.action === "saveProductionUpdateSettings") {
+          const productionUpdates = sanitizeProductionUpdateSettings(body.productionUpdates || {});
+          await db.doc(ORDER_EMAIL_SETTINGS_DOC).set({
+            productionUpdates,
+            updatedAt: now(),
+            updatedBy: adminUser.uid,
+          }, { merge: true });
+          return res.json({ ok: true, productionUpdates });
         }
         if (body.action === "sendTelegramOrderTest") {
           const result = await sendTelegramMessage([

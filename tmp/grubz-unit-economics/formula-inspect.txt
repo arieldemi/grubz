@@ -1,0 +1,15 @@
+{"kind":"formula","sheet":"Dashboard","address":"B6","formula":"='Unit Economics'!B7"}
+{"kind":"formula","sheet":"Dashboard","address":"G6","formula":"=IF('Unit Economics'!B36>0,\"PASS\",\"REVIEW\")"}
+{"kind":"formula","sheet":"Dashboard","address":"B7","formula":"='Unit Economics'!B17"}
+{"kind":"formula","sheet":"Dashboard","address":"G7","formula":"=IF('Unit Economics'!B42<=1,\"PASS\",\"REVIEW\")"}
+{"kind":"formula","sheet":"Dashboard","address":"B8","formula":"='Unit Economics'!B24"}
+{"kind":"formula","sheet":"Dashboard","address":"G8","formula":"=IF('Unit Economics'!B29>0,\"PASS\",\"REVIEW\")"}
+{"kind":"formula","sheet":"Dashboard","address":"B9","formula":"='Unit Economics'!B25"}
+{"kind":"formula","sheet":"Dashboard","address":"G9","formula":"=IF('Unit Economics'!B41>0,\"PASS\",\"REVIEW\")"}
+{"kind":"formula","sheet":"Dashboard","address":"B10","formula":"='Unit Economics'!B29"}
+{"kind":"formula","sheet":"Dashboard","address":"G10","formula":"=\"PLACEHOLDER INPUTS\""}
+{"kind":"formula","sheet":"Dashboard","address":"B11","formula":"='Unit Economics'!B35"}
+{"kind":"formula","sheet":"Dashboard","address":"B12","formula":"='Unit Economics'!B37"}
+{"kind":"formula","sheet":"Dashboard","address":"B13","formula":"='Unit Economics'!B42"}
+{"kind":"formula","sheet":"Dashboard","address":"B14","formula":"='Unit Economics'!B43"}
+{"kind":"formula","sheet":"Dashboard","address":"B15","formula":"='Unit Economics'!B44"}

@@ -587,7 +587,6 @@
       if (enabled) loadNomaConnections().then(() => Promise.all([loadNoma(), loadExpenses()])).catch(err => { $("nomaProductionStatus").textContent = err.message || "NOMA connections could not be loaded."; });
       else { nomaConnections = []; nomaSummary = null; nomaExpenses = []; }
     });
-    $("nomaExpensesRefreshBtn").addEventListener("click", () => Promise.all([loadExpenses(), loadGrubzExpenses()]));
     $("nomaExpensesConnection").addEventListener("change", () => { localStorage.setItem(nomaConnectionKey, $("nomaExpensesConnection").value); loadExpenses(); });
     $("nomaExpensesTable").addEventListener("click", async event => {
       const invoiceButton = event.target.closest("[data-expense-invoice]");
@@ -717,7 +716,6 @@
         status.textContent = err.message || "The Google Sheet could not be created.";
       } finally { button.disabled = !selectedReportPeriod() || !googleSheetsClientId; }
     });
-    $("profitDataRefreshBtn").addEventListener("click", () => loadPeriod($("profitPeriodSelect").value));
     $("profitPeriodForm").addEventListener("submit", async event => {
       event.preventDefault();
       try {

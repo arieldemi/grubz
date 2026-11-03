@@ -375,6 +375,18 @@
         </div>
       </section>
 
+	      <section id="customer-feedback" class="hidden bg-white scroll-mt-28" aria-labelledby="customerFeedbackTitle">
+	        <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+	          <div class="card overflow-hidden border-orange-100 bg-[#fff7f2] p-6 sm:p-8">
+	            <div class="mb-6 max-w-2xl">
+	              <p class="text-sm font-bold uppercase tracking-wider text-orange-700" data-i18n="customerFeedbackEyebrow">Verified customer feedback</p>
+	              <h2 id="customerFeedbackTitle" class="mt-1 text-3xl font-extrabold" style="color:var(--grubz-4)" data-i18n="customerFeedbackTitle">What our customers say</h2>
+	            </div>
+	            <div id="customerFeedbackGrid" class="grid gap-4 md:grid-cols-2 lg:grid-cols-3" aria-live="polite"></div>
+	          </div>
+	        </div>
+	      </section>
+
       <section id="usage-calculators" class="bg-[#f7fbf4] scroll-mt-28">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
           <div class="max-w-3xl">
@@ -1050,7 +1062,14 @@
             <input id="chatEmail" class="input chat-guest-input text-sm" autocomplete="email" placeholder="Email">
           </div>
           <textarea id="chatInput" class="input text-sm" rows="3" placeholder="Write your message..."></textarea>
+	          <div id="chatImagePreview" class="hidden items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 p-2">
+	            <img id="chatImagePreviewImg" class="h-12 w-12 rounded-md object-cover" alt="Selected chat image preview">
+	            <span id="chatImageName" class="min-w-0 flex-1 truncate text-xs text-zinc-600"></span>
+	            <button id="chatImageRemove" class="btn-soft px-2 py-1 text-xs" type="button">Remove</button>
+	          </div>
           <div class="flex items-center gap-2">
+	            <label class="btn-soft cursor-pointer text-sm" for="chatImageInput">Add image</label>
+	            <input id="chatImageInput" class="hidden" type="file" accept="image/jpeg,image/png,image/webp">
             <p id="chatStatus" class="text-xs text-zinc-500 flex-1" role="status" aria-live="polite"></p>
             <button id="chatSend" class="btn" type="button">Send</button>
           </div>
@@ -1550,6 +1569,7 @@ async function chatFetch(path, options = {}) {
           b2Title:"Naturally High Calcium", b2Text:"BSF larvae have excellent calcium levels—great for bones and eggshells.",
           b3Title:"Made in Greece", b3Text:"Fresh, local production you can trust.",
           b4Title:"Sustainable", b4Text:"Lower footprint vs. traditional protein sources.",
+	          customerFeedbackEyebrow:"Verified customer feedback", customerFeedbackTitle:"What our customers say", customerFeedbackAnonymous:"Verified customer",
           productsTitle:"BSF products made in Greece",
           productsIntro:"Choose Happy Chicken dried Black Soldier Fly larvae as a natural protein-rich treat, or TerraGrub insect frass as a circular soil amendment.",
           calculatorTitle:"Recommended usage calculators",
@@ -1698,6 +1718,7 @@ async function chatFetch(path, options = {}) {
 	          acsAddressRequired:"For ACS, enter the street and number in Address line 1 (for example, Solonos 12), a five-digit postal code, and the region.",
           reviewConfirmQuote:"Confirm & Pay",
           acsFeeLabel:"ACS Courier delivery",
+	          acsPointFeeLabel:"ACS Point delivery",
           acsFeeLoading:"Calculating ACS delivery...",
           acsFeeUnavailable:"ACS could not price this address. Check the postal code and try again.",
           inclVATRate: "incl. VAT 24%",
@@ -1748,6 +1769,7 @@ async function chatFetch(path, options = {}) {
           b2Title:"Φυσικά Υψηλό Ασβέστιο", b2Text:"Οι προνύμφες BSF έχουν εξαιρετικά επίπεδα ασβεστίου—ιδανικό για οστά και τσόφλια.",
           b3Title:"Ελληνικής Παραγωγής", b3Text:"Φρέσκια, τοπική παραγωγή που εμπιστεύεστε.",
           b4Title:"Βιώσιμο", b4Text:"Μικρότερο αποτύπωμα σε σχέση με παραδοσιακές πηγές πρωτεΐνης.",
+	          customerFeedbackEyebrow:"Επαληθευμένες αξιολογήσεις πελατών", customerFeedbackTitle:"Τι λένε οι πελάτες μας", customerFeedbackAnonymous:"Επαληθευμένος πελάτης",
           productsTitle:"Προϊόντα BSF ελληνικής παραγωγής",
           productsIntro:"Επιλέξτε αποξηραμένες προνύμφες Black Soldier Fly Happy Chicken ως φυσική λιχουδιά πλούσια σε πρωτεΐνη ή TerraGrub insect frass ως κυκλικό εδαφοβελτιωτικό.",
           calculatorTitle:"Υπολογιστές προτεινόμενης χρήσης",
@@ -1896,6 +1918,7 @@ async function chatFetch(path, options = {}) {
 	          acsAddressRequired:"Για την ACS, συμπληρώστε οδό και αριθμό στη γραμμή διεύθυνσης (π.χ. Σόλωνος 12), πενταψήφιο Τ.Κ. και περιοχή.",
           reviewConfirmQuote:"Επιβεβαίωση & Πληρωμή",
           acsFeeLabel:"Αποστολή ACS Courier",
+	          acsPointFeeLabel:"Αποστολή σε ACS Point",
           acsFeeLoading:"Υπολογισμός κόστους ACS...",
           acsFeeUnavailable:"Η ACS δεν μπόρεσε να υπολογίσει το κόστος. Ελέγξτε τον Τ.Κ. και δοκιμάστε ξανά.",
           inclVATRate: "με ΦΠΑ 24%",
@@ -2057,6 +2080,7 @@ async function chatFetch(path, options = {}) {
         if (typeof wireProductCards === "function") wireProductCards();
         if (typeof renderProducts === "function") renderProducts();
         if (typeof renderUsageCalculators === "function") renderUsageCalculators();
+        if (typeof renderPublicFeedback === "function") renderPublicFeedback();
         document.documentElement.lang = (l==='el'?'el':'en');
         if (window.__cartReady && typeof renderCart === 'function') renderCart();
         if (typeof renderBoxNowSelection === "function") renderBoxNowSelection();
@@ -2175,6 +2199,43 @@ async function chatFetch(path, options = {}) {
       const CATALOG = {};
       let __productsLoaded = false;
       let __productsLoadError = "";
+      let __publicFeedback = [];
+
+      function renderPublicFeedback(){
+        const section = document.getElementById("customer-feedback");
+        const grid = document.getElementById("customerFeedbackGrid");
+        if (!section || !grid) return;
+        if (!__publicFeedback.length) {
+          section.classList.add("hidden");
+          grid.innerHTML = "";
+          return;
+        }
+        const dict = i18n[lang()] || i18n.en;
+        grid.innerHTML = __publicFeedback.map(item => {
+          const rating = Math.max(1, Math.min(5, Number(item.rating || 0)));
+          const name = item.firstName || dict.customerFeedbackAnonymous || "Verified customer";
+          return `<article class="rounded-xl border border-orange-100 bg-white p-5 shadow-sm">
+            <div class="text-lg tracking-wider text-amber-500" role="img" aria-label="${rating} out of 5 stars">${"★".repeat(rating)}<span class="text-zinc-200">${"★".repeat(5 - rating)}</span></div>
+            ${item.comment ? `<blockquote class="mt-3 text-sm leading-6 text-zinc-700">“${escapeHtml(item.comment)}”</blockquote>` : ""}
+            <p class="mt-4 text-sm font-extrabold text-zinc-900">${escapeHtml(name)}</p>
+          </article>`;
+        }).join("");
+        section.classList.remove("hidden");
+      }
+
+      async function loadPublicFeedback(){
+        try {
+	      const feedbackApiBase = LOCAL_HOSTS.has(location.hostname) ? LOCAL_FUNCTION_API_BASE : API_BASE;
+          const resp = await fetch(`${feedbackApiBase}/publicFeedback`, { method:"GET", mode:"cors", cache:"no-store" });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) throw new Error(data.error || "Feedback could not load");
+          __publicFeedback = Array.isArray(data.feedback) ? data.feedback : [];
+          renderPublicFeedback();
+        } catch {
+          __publicFeedback = [];
+          renderPublicFeedback();
+        }
+      }
       const PRODUCT_CACHE_KEY = "grubz_public_products_v2";
       const ENGLISH_PRODUCT_IMAGES = {
         "happy-chicken-1kg": "/images/happy-chicken-1kg.png",
@@ -2253,6 +2314,7 @@ async function chatFetch(path, options = {}) {
       const CHAT_EMAIL_KEY = "grubz_chat_email";
       let __chatConversationId = localStorage.getItem(CHAT_CONVERSATION_KEY) || "";
       let __chatPollTimer = null;
+	      let __chatImageDataUrl = "";
 
       function chatGuestId(){
         let id = localStorage.getItem(CHAT_GUEST_KEY);
@@ -2307,6 +2369,7 @@ async function chatFetch(path, options = {}) {
             <div class="flex ${mine ? "justify-end" : "justify-start"}">
               <div class="max-w-[82%] rounded-2xl px-3 py-2 ${mine ? "bg-[var(--grubz-1)] text-white" : "bg-white border border-zinc-200 text-zinc-800"}">
                 <div class="mb-1 text-[10px] font-bold ${mine ? "text-white/80" : "text-zinc-500"}">${escapeHtml(message.senderName || (mine ? "You" : "GRUBZ"))}</div>
+	                ${message.image?.available ? `<a data-chat-image-link="${escapeHtml(message.id)}" target="_blank" rel="noopener noreferrer"><img class="mb-2 max-h-64 w-full rounded-lg bg-zinc-100 object-contain" data-chat-image="${escapeHtml(message.id)}" alt="Chat image"></a>` : message.image?.url ? `<a href="${escapeHtml(message.image.url)}" target="_blank" rel="noopener noreferrer"><img class="mb-2 max-h-64 w-full rounded-lg object-contain" src="${escapeHtml(message.image.url)}" alt="Chat image" loading="lazy"></a>` : ""}
                 <div class="whitespace-pre-wrap">${linkifyChatText(message.text || "")}</div>
                 <div class="mt-1 text-[10px] ${mine ? "text-white/75" : "text-zinc-400"}">${escapeHtml(chatTime(message.createdAt))}</div>
               </div>
@@ -2314,6 +2377,30 @@ async function chatFetch(path, options = {}) {
           `;
         }).join("");
         box.scrollTop = box.scrollHeight;
+        hydrateChatImages();
+      }
+
+      async function hydrateChatImages(){
+        if (!__chatConversationId) return;
+        document.querySelectorAll("#chatMessages [data-chat-image]").forEach(async image => {
+          const messageId = image.dataset.chatImage;
+          try {
+            const params = new URLSearchParams({
+              conversationId:__chatConversationId,
+              guestId:chatGuestId(),
+              email:__user?.email || localStorage.getItem(CHAT_EMAIL_KEY) || "",
+              imageMessageId:messageId,
+            });
+            const resp = await chatFetch(`/chat?${params.toString()}`, { method:"GET" });
+            if (!resp.ok) throw new Error("Image could not load");
+            const objectUrl = URL.createObjectURL(await resp.blob());
+            image.src = objectUrl;
+            const link = document.querySelector(`#chatMessages [data-chat-image-link="${CSS.escape(messageId)}"]`);
+            if (link) link.href = objectUrl;
+          } catch {
+            image.alt = "Image unavailable";
+          }
+        });
       }
 
       async function refreshChat(){
@@ -2321,7 +2408,11 @@ async function chatFetch(path, options = {}) {
           renderChatMessages([]);
           return;
         }
-        const params = new URLSearchParams({ conversationId: __chatConversationId, guestId: chatGuestId() });
+        const params = new URLSearchParams({
+          conversationId: __chatConversationId,
+          guestId: chatGuestId(),
+          email: __user?.email || localStorage.getItem(CHAT_EMAIL_KEY) || "",
+        });
         const resp = await chatFetch(`/chat?${params.toString()}`, { method:"GET" });
         const data = await resp.json().catch(() => ({}));
         if (!resp.ok) throw new Error(data.error || "Could not load chat");
@@ -2346,7 +2437,7 @@ async function chatFetch(path, options = {}) {
       async function sendChatMessage(){
         const input = document.getElementById("chatInput");
         const text = input.value.trim();
-        if (!text) return;
+	        if (!text && !__chatImageDataUrl) return;
         const name = __user ? (__user.displayName || __user.email || "Customer") : document.getElementById("chatName").value.trim();
         const email = __user ? (__user.email || "") : document.getElementById("chatEmail").value.trim();
         if (!name) {
@@ -2363,6 +2454,7 @@ async function chatFetch(path, options = {}) {
             conversationId: __chatConversationId,
             guestId: chatGuestId(),
             message: text,
+	          imageDataUrl: __chatImageDataUrl,
             customer: {
               name,
               email,
@@ -2374,6 +2466,7 @@ async function chatFetch(path, options = {}) {
           __chatConversationId = data.conversation?.id || __chatConversationId;
           if (__chatConversationId) localStorage.setItem(CHAT_CONVERSATION_KEY, __chatConversationId);
           input.value = "";
+	          clearChatImage();
 	          renderChatMessages(data.messages || []);
 	          setChatStatus("Message sent");
 	          trackEvent("chat_message_sent", { hasEmail: Boolean(email), conversationId: __chatConversationId || "" });
@@ -2383,6 +2476,37 @@ async function chatFetch(path, options = {}) {
           document.getElementById("chatSend").disabled = false;
         }
       }
+
+	      function clearChatImage(){
+	        __chatImageDataUrl = "";
+	        document.getElementById("chatImageInput").value = "";
+	        document.getElementById("chatImagePreviewImg").removeAttribute("src");
+	        document.getElementById("chatImagePreview").classList.add("hidden");
+	        document.getElementById("chatImagePreview").classList.remove("flex");
+	      }
+
+	      function selectChatImage(file){
+	        if (!file) return clearChatImage();
+	        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+	          clearChatImage();
+	          return setChatStatus("Choose a PNG, JPG, or WebP image.", false);
+	        }
+	        if (file.size > 5 * 1024 * 1024) {
+	          clearChatImage();
+	          return setChatStatus("Image must be 5 MB or smaller.", false);
+	        }
+	        const reader = new FileReader();
+	        reader.onload = () => {
+	          __chatImageDataUrl = String(reader.result || "");
+	          document.getElementById("chatImagePreviewImg").src = __chatImageDataUrl;
+	          document.getElementById("chatImageName").textContent = file.name;
+	          document.getElementById("chatImagePreview").classList.remove("hidden");
+	          document.getElementById("chatImagePreview").classList.add("flex");
+	          setChatStatus("Image ready to send");
+	        };
+	        reader.onerror = () => setChatStatus("Image could not be read.", false);
+	        reader.readAsDataURL(file);
+	      }
 
 	      function openChat(){
 	        trackEvent("chat_open", { signedIn: Boolean(__user) });
@@ -2420,6 +2544,8 @@ async function chatFetch(path, options = {}) {
       });
       document.getElementById("chatClose").addEventListener("click", closeChat);
       document.getElementById("chatSend").addEventListener("click", sendChatMessage);
+	      document.getElementById("chatImageInput").addEventListener("change", event => selectChatImage(event.target.files?.[0]));
+	      document.getElementById("chatImageRemove").addEventListener("click", clearChatImage);
       document.getElementById("chatInput").addEventListener("keydown", event => {
         if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) sendChatMessage();
       });
@@ -2783,8 +2909,9 @@ async function chatFetch(path, options = {}) {
 	      renderUsageCalculators();
 	      renderProducts();
 	    }
-	  } catch {}
+      } catch {}
       loadProducts();
+	  loadPublicFeedback();
       const _initialLang = lang();
       applyLang(_initialLang);
       setLangButtons(_initialLang);
@@ -3697,7 +3824,7 @@ async function chatFetch(path, options = {}) {
         });
         document.getElementById("a_line1").required = Boolean(_show);
         document.getElementById("a_city").required = Boolean(_show);
-	        document.getElementById("a_region").required = Boolean(_show && ["acs", "acs_point"].includes(__deliveryMethod));
+	        document.getElementById("a_region").required = Boolean(_show && __deliveryMethod === "acs");
       }
 
       function openAddr(force=false, courier=false){
@@ -3724,7 +3851,7 @@ async function chatFetch(path, options = {}) {
       document.getElementById("addrSave").addEventListener("click", async ()=>{
         if (!__user && auth().currentUser) __user = auth().currentUser;
         const a = readAddrForm();
-	        if (["acs", "acs_point"].includes(__deliveryMethod) && !validAcsAddr(a)) {
+	        if (__deliveryMethod === "acs" && !validAcsAddr(a)) {
 	          const d = i18n[lang()] || i18n.en;
 	          const msg = d.acsAddressRequired || "For ACS, enter the street and number in Address line 1, a five-digit postal code, and the region.";
 	          document.getElementById("addrErr").textContent = msg;
@@ -4448,7 +4575,9 @@ async function chatFetch(path, options = {}) {
           resetMessageStyle();
           row.classList.remove("hidden");
           document.getElementById("reviewDeliveryLogo").src = "/images/acs-courier-logo.png";
-          document.getElementById("reviewDeliveryLabel").textContent = dict.acsFeeLabel || "ACS Courier delivery";
+	          document.getElementById("reviewDeliveryLabel").textContent = __deliveryMethod === "acs_point"
+	            ? (dict.acsPointFeeLabel || "ACS Point delivery")
+	            : (dict.acsFeeLabel || "ACS Courier delivery");
           if (__acsQuote) {
             value.textContent = nf((__acsQuote.amount || 0) / 100);
             msg.textContent = __acsQuote.destination?.area
@@ -4791,13 +4920,15 @@ async function chatFetch(path, options = {}) {
         renderBoxNowSelection();
         renderBoxNowFee();
         updateReviewConfirmState();
-	    if ((isAcs && validAcsAddr(__currentReviewAddress)) || (isAcsPoint && validAcsAddr(__currentReviewAddress) && hasAcsPoint())) {
+	    if ((isAcs && validAcsAddr(__currentReviewAddress)) || (isAcsPoint && validCourierAddr(__currentReviewAddress) && hasAcsPoint())) {
           refreshAcsQuote(__currentReviewAddress);
 	    } else if (isAcs || isAcsPoint) {
           invalidateAcsQuote();
-          __acsQuoteError = isAcsPoint && validAcsAddr(__currentReviewAddress)
+	      __acsQuoteError = isAcsPoint && validCourierAddr(__currentReviewAddress)
             ? "Choose an ACS Point to calculate delivery."
-            : dict.acsAddressRequired || "For ACS, enter the street and number, a five-digit postal code, and the region.";
+	        : isAcsPoint
+	          ? (dict.courierAddressRequired || "Please enter your street address and city for courier delivery.")
+	          : (dict.acsAddressRequired || "For ACS, enter the street and number, a five-digit postal code, and the region.");
           renderBoxNowFee();
         }
         else refreshBoxNowFee(__currentReviewAddress);
@@ -4856,7 +4987,7 @@ async function chatFetch(path, options = {}) {
 	      if (["acs", "acs_point"].includes(__deliveryMethod)) {
 	        if (__deliveryMethod === "acs_point" && !hasAcsPoint()) { openAcsPointPicker(); return; }
 	        const addressOkay = __deliveryMethod === "acs_point"
-	          ? validAcsAddr(__currentReviewAddress)
+	          ? validCourierAddr(__currentReviewAddress)
 	          : validAcsAddr(__currentReviewAddress);
 	        if (!addressOkay) {
 	              const msg = (i18n[lang()] || i18n.en).acsAddressRequired || "For ACS, enter the street and number in Address line 1, a five-digit postal code, and the region.";
@@ -5430,6 +5561,10 @@ async function chatFetch(path, options = {}) {
 	      function scrollToPageHash(hash = location.hash){
 	        const id = decodeURIComponent(String(hash || "").replace(/^#/, ""));
 	        if (!id) return false;
+	        if (id === "chat") {
+	          openChat();
+	          return true;
+	        }
 	        const target = document.getElementById(id);
 	        if (!target) return false;
 	        target.scrollIntoView({ block:"start", behavior:"auto" });
