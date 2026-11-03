@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const {
   BOXNOW_MEDIUM_CAPACITY_KG,
   boxNowBaseFeeCents,
+  boxNowLockerIsIsland,
   boxNowParcelWeightsGrams,
 } = require("./boxNowPacking");
 
@@ -25,4 +26,20 @@ test("BOX NOW parcel payloads use the full 10 kg Medium capacity", () => {
 
 test("mixed carts also respect the 10 kg parcel maximum", () => {
   assert.deepEqual(boxNowParcelWeightsGrams(12_000, 2), [10000, 2000]);
+});
+
+test("BOX NOW island detection prefers a positive locker flag", () => {
+  assert.equal(boxNowLockerIsIsland({ boxNow: { postalCode: "10447", isIsland: true } }), true);
+});
+
+test("BOX NOW island detection falls back to the locker postcode", () => {
+  assert.equal(boxNowLockerIsIsland({ boxNow: { postalCode: "85100" } }), true);
+  assert.equal(boxNowLockerIsIsland({ boxNow: { postalCode: "57006" } }), false);
+});
+
+test("BOX NOW island postcode prefixes can be configured", () => {
+  assert.equal(boxNowLockerIsIsland(
+    { boxNow: { postalCode: "99999" } },
+    { boxnowIslandPostalPrefixes: ["999"] },
+  ), true);
 });

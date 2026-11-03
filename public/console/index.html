@@ -324,7 +324,7 @@
                 <span class="nav-label"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Email history</span></span>
               </button>
               <button id="tabIntegrations" class="btn-soft text-left shrink-0 inline-flex items-center gap-2" type="button" data-section-tab="integrations">
-                <span class="nav-label"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 12h8"/><path d="M12 8v8"/><path d="M7 3h10v4H7z"/><path d="M7 17h10v4H7z"/><path d="M3 7h4v10H3z"/><path d="M17 7h4v10h-4z"/></svg><span>Integrations</span></span>
+                <span class="nav-label"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 12h8"/><path d="M12 8v8"/><path d="M7 3h10v4H7z"/><path d="M7 17h10v4H7z"/><path d="M3 7h4v10H3z"/><path d="M17 7h4v10h-4z"/></svg><span>Settings</span></span>
               </button>
               <button id="tabProduction" class="btn-soft text-left shrink-0 inline-flex items-center gap-2" type="button" data-section-tab="profitCalculator">
                 <span class="nav-label"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5"/><path d="M9 17v-3"/><path d="M12 17v-6"/><path d="M15 17V9"/></svg><span>Reports</span></span>
@@ -2307,6 +2307,22 @@
                     </div>
                   </div>
                 </div>
+                <div class="rounded-md border border-zinc-200 p-3 space-y-3">
+                  <label class="inline-flex items-center gap-2 font-semibold">
+                    <input id="boxnowIslandSurchargeEnabled" type="checkbox" class="h-4 w-4">
+                    Apply island surcharge automatically
+                  </label>
+                  <p class="text-xs text-zinc-500">Detected from the selected locker. Amounts are added per parcel.</p>
+                  <div class="grid gap-3 sm:grid-cols-3">
+                    <div><label class="label" for="boxnowIslandSmall">Small</label><div class="flex items-center gap-2"><input id="boxnowIslandSmall" class="input" type="number" min="0" step="0.01"><span class="font-bold text-zinc-600">EUR</span></div></div>
+                    <div><label class="label" for="boxnowIslandMedium">Medium</label><div class="flex items-center gap-2"><input id="boxnowIslandMedium" class="input" type="number" min="0" step="0.01"><span class="font-bold text-zinc-600">EUR</span></div></div>
+                    <div><label class="label" for="boxnowIslandLarge">Large</label><div class="flex items-center gap-2"><input id="boxnowIslandLarge" class="input" type="number" min="0" step="0.01"><span class="font-bold text-zinc-600">EUR</span></div></div>
+                  </div>
+                </div>
+                <div class="rounded-md border border-zinc-200 p-3 space-y-3">
+                  <label class="inline-flex items-center gap-2 font-semibold"><input id="boxnowCodSurchargeEnabled" type="checkbox" class="h-4 w-4">Apply cash-on-delivery surcharge</label>
+                  <div><label class="label" for="boxnowCodSurcharge">COD surcharge per order</label><div class="flex items-center gap-2"><input id="boxnowCodSurcharge" class="input" type="number" min="0" step="0.01"><span class="font-bold text-zinc-600">EUR</span></div></div>
+                </div>
                 <label class="inline-flex items-center gap-2 font-semibold">
                   <input id="boxnowDiscountEnabled" type="checkbox" class="h-4 w-4">
                   Apply BOX NOW shipping discount
@@ -2317,6 +2333,10 @@
                     <input id="boxnowDiscountAmount" class="input" type="number" min="0" step="0.01" inputmode="decimal">
                     <span class="font-bold text-zinc-600">EUR</span>
                   </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-end gap-3 border-t border-zinc-200 pt-4">
+                  <p id="boxNowShippingSettingsMsg" class="mr-auto text-sm" role="status" aria-live="polite"></p>
+                  <button id="saveBoxNowShippingBtn" class="btn" type="button">Save BOX NOW shipping</button>
                 </div>
               </div>
 
@@ -2467,7 +2487,7 @@
           </section>
 
           <section id="integrationsSection" class="hidden lg:col-span-2 space-y-4">
-            <div class="flex items-center justify-between gap-3"><div><h2 class="text-xl font-extrabold">Configuration</h2><p class="text-sm text-zinc-500">Manage integrations and customer communication settings.</p></div></div>
+            <div class="flex items-center justify-between gap-3"><div><h2 class="text-xl font-extrabold">Settings</h2><p class="text-sm text-zinc-500">Manage integrations and customer communication settings.</p></div></div>
             <div class="flex flex-wrap gap-2" role="tablist" aria-label="Configuration sections">
               <button class="btn-soft" type="button" data-unified-settings-tab="integrations">Integrations</button>
               <button class="btn-soft" type="button" data-unified-settings-tab="emails">Emails</button>
@@ -4126,7 +4146,11 @@
 	        boxnowFeeOverrideCents:0,
 	        boxnowFeeDiscountEnabled:false,
 	        boxnowFeeDiscountCents:0,
-	        boxnowParcelPrices:{ "1":300, "2":500, "3":1000 },
+	        boxnowParcelPrices:{ "1":230, "2":230, "3":400 },
+	        boxnowIslandSurchargeEnabled:true,
+	        boxnowIslandSurchargePrices:{ "1":124, "2":124, "3":198 },
+	        boxnowCodSurchargeEnabled:true,
+	        boxnowCodSurchargeCents:124,
 	      };
 	      let stripeSettings = { mode:"test" };
 	      const defaultEmailPlaceholders = {
@@ -5138,7 +5162,7 @@
 	        const addSubnav = (sectionId, group, items) => {
 	          const section = $(sectionId);
 	          if (!section || section.querySelector(`[data-console-group-nav="${group}"]`)) return;
-	          const labels = { collaborations:"Collaborations", newsletter:"Newsletter", coupons:"Coupons", feedback:"Feedback", emailHistory:"Email history", settings:"Settings", integrations:"Integrations" };
+	          const labels = { collaborations:"Collaborations", newsletter:"Newsletter", coupons:"Coupons", feedback:"Feedback", emailHistory:"Email history", settings:"Settings", integrations:"Settings" };
 	          let bar = document.createElement("div");
 	          bar.dataset.consoleGroupNav = group;
 	          if (group === "marketing") {
@@ -8761,9 +8785,16 @@
 		        $("boxnowOverrideEnabled").checked = shippingSettings.boxnowFeeOverrideEnabled === true;
 		        $("boxnowOverrideAmount").value = ((Number(shippingSettings.boxnowFeeOverrideCents || 0)) / 100).toFixed(2);
 		        const parcelPrices = shippingSettings.boxnowParcelPrices || {};
-		        $("boxnowPriceSmall").value = ((Number(parcelPrices["1"] ?? 300)) / 100).toFixed(2);
-		        $("boxnowPriceMedium").value = ((Number(parcelPrices["2"] ?? 500)) / 100).toFixed(2);
-		        $("boxnowPriceLarge").value = ((Number(parcelPrices["3"] ?? 1000)) / 100).toFixed(2);
+		        $("boxnowPriceSmall").value = ((Number(parcelPrices["1"] ?? 230)) / 100).toFixed(2);
+		        $("boxnowPriceMedium").value = ((Number(parcelPrices["2"] ?? 230)) / 100).toFixed(2);
+		        $("boxnowPriceLarge").value = ((Number(parcelPrices["3"] ?? 400)) / 100).toFixed(2);
+		        const islandPrices = shippingSettings.boxnowIslandSurchargePrices || {};
+		        $("boxnowIslandSurchargeEnabled").checked = shippingSettings.boxnowIslandSurchargeEnabled === true;
+		        $("boxnowIslandSmall").value = ((Number(islandPrices["1"] ?? 124)) / 100).toFixed(2);
+		        $("boxnowIslandMedium").value = ((Number(islandPrices["2"] ?? 124)) / 100).toFixed(2);
+		        $("boxnowIslandLarge").value = ((Number(islandPrices["3"] ?? 198)) / 100).toFixed(2);
+		        $("boxnowCodSurchargeEnabled").checked = shippingSettings.boxnowCodSurchargeEnabled === true;
+		        $("boxnowCodSurcharge").value = ((Number(shippingSettings.boxnowCodSurchargeCents ?? 124)) / 100).toFixed(2);
 		        $("boxnowDiscountEnabled").checked = shippingSettings.boxnowFeeDiscountEnabled === true;
 		        $("boxnowDiscountAmount").value = ((Number(shippingSettings.boxnowFeeDiscountCents || 0)) / 100).toFixed(2);
 		        $("receiptRecipientEmail").value = orderEmailSettings.notificationRecipientEmail || orderEmailSettings.receiptRecipientEmail || "";
@@ -9930,9 +9961,14 @@
 	          const smallEuros = Number($("boxnowPriceSmall").value || 0);
 	          const mediumEuros = Number($("boxnowPriceMedium").value || 0);
 	          const largeEuros = Number($("boxnowPriceLarge").value || 0);
+	          const islandSmallEuros = Number($("boxnowIslandSmall").value || 0);
+	          const islandMediumEuros = Number($("boxnowIslandMedium").value || 0);
+	          const islandLargeEuros = Number($("boxnowIslandLarge").value || 0);
+	          const codSurchargeEuros = Number($("boxnowCodSurcharge").value || 0);
 	          if (![smallEuros, mediumEuros, largeEuros].every(value => Number.isFinite(value) && value >= 0)) {
 	            throw new Error("Enter valid BOX NOW compartment prices.");
 	          }
+	          if (![islandSmallEuros, islandMediumEuros, islandLargeEuros, codSurchargeEuros].every(value => Number.isFinite(value) && value >= 0)) throw new Error("Enter valid BOX NOW surcharge amounts.");
 	          const shipping = {
 	            boxnowFeeOverrideEnabled: $("boxnowOverrideEnabled").checked,
 	            boxnowFeeOverrideCents: Math.round(euros * 100),
@@ -9943,6 +9979,10 @@
 	              "2": Math.round(mediumEuros * 100),
 	              "3": Math.round(largeEuros * 100),
 	            },
+	            boxnowIslandSurchargeEnabled: $("boxnowIslandSurchargeEnabled").checked,
+	            boxnowIslandSurchargePrices: { "1": Math.round(islandSmallEuros * 100), "2": Math.round(islandMediumEuros * 100), "3": Math.round(islandLargeEuros * 100) },
+	            boxnowCodSurchargeEnabled: $("boxnowCodSurchargeEnabled").checked,
+	            boxnowCodSurchargeCents: Math.round(codSurchargeEuros * 100),
 	          };
 	          const stripe = {
 	            mode: $("stripeModeLive").checked ? "live" : "test",
@@ -9963,6 +10003,45 @@
 	          setMsg("settingsMsg", "Settings saved");
 	        } catch (err) {
 	          setMsg("settingsMsg", err.message || "Settings save failed", false);
+	        }
+	      });
+
+	      $("saveBoxNowShippingBtn").addEventListener("click", async () => {
+	        const button = $("saveBoxNowShippingBtn");
+	        button.disabled = true;
+	        setMsg("boxNowShippingSettingsMsg", "Saving BOX NOW shipping settings…");
+	        try {
+	          const euros = Number($("boxnowOverrideAmount").value || 0);
+	          const discountEuros = Number($("boxnowDiscountAmount").value || 0);
+	          const smallEuros = Number($("boxnowPriceSmall").value || 0);
+	          const mediumEuros = Number($("boxnowPriceMedium").value || 0);
+	          const largeEuros = Number($("boxnowPriceLarge").value || 0);
+	          const islandSmallEuros = Number($("boxnowIslandSmall").value || 0);
+	          const islandMediumEuros = Number($("boxnowIslandMedium").value || 0);
+	          const islandLargeEuros = Number($("boxnowIslandLarge").value || 0);
+	          const codSurchargeEuros = Number($("boxnowCodSurcharge").value || 0);
+	          if (![euros, discountEuros, smallEuros, mediumEuros, largeEuros, islandSmallEuros, islandMediumEuros, islandLargeEuros, codSurchargeEuros].every(value => Number.isFinite(value) && value >= 0)) {
+	            throw new Error("Enter valid BOX NOW prices and surcharge amounts.");
+	          }
+	          const shipping = {
+	            boxnowFeeOverrideEnabled: $("boxnowOverrideEnabled").checked,
+	            boxnowFeeOverrideCents: Math.round(euros * 100),
+	            boxnowFeeDiscountEnabled: $("boxnowDiscountEnabled").checked,
+	            boxnowFeeDiscountCents: Math.round(discountEuros * 100),
+	            boxnowParcelPrices: { "1": Math.round(smallEuros * 100), "2": Math.round(mediumEuros * 100), "3": Math.round(largeEuros * 100) },
+	            boxnowIslandSurchargeEnabled: $("boxnowIslandSurchargeEnabled").checked,
+	            boxnowIslandSurchargePrices: { "1": Math.round(islandSmallEuros * 100), "2": Math.round(islandMediumEuros * 100), "3": Math.round(islandLargeEuros * 100) },
+	            boxnowCodSurchargeEnabled: $("boxnowCodSurchargeEnabled").checked,
+	            boxnowCodSurchargeCents: Math.round(codSurchargeEuros * 100),
+	          };
+	          const data = await api("/adminSettings", { method:"PATCH", body:JSON.stringify({ shipping }) });
+	          shippingSettings = data.shipping || shipping;
+	          renderSettings();
+	          setMsg("boxNowShippingSettingsMsg", "BOX NOW shipping settings saved.");
+	        } catch (err) {
+	          setMsg("boxNowShippingSettingsMsg", err.message || "BOX NOW shipping settings could not be saved", false);
+	        } finally {
+	          button.disabled = false;
 	        }
 	      });
 

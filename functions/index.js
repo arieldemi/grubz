@@ -111,16 +111,18 @@ const BOXNOW_STAGE_TEST_DESTINATION_LOCATION_ID = "9";
 const BOXNOW_CONFIGURED_FEE_ENDPOINT = "";
 const BOXNOW_FALLBACK_FEE_CENTS = 0;
 const BOXNOW_PARCEL_SIZES = [
-  { code: "1", label: "Small", amount: 300, heightCm: 8, widthCm: 45, lengthCm: 60, capacityKg: 0 },
-  { code: "2", label: "Medium", amount: 500, heightCm: 17, widthCm: 45, lengthCm: 60, capacityKg: 10 },
-  { code: "3", label: "Large", amount: 1000, heightCm: 36, widthCm: 45, lengthCm: 60, capacityKg: 20 },
+  { code: "1", label: "Small", amount: 230, heightCm: 8, widthCm: 45, lengthCm: 60, capacityKg: 0 },
+  { code: "2", label: "Medium", amount: 230, heightCm: 17, widthCm: 45, lengthCm: 60, capacityKg: 10 },
+  { code: "3", label: "Large", amount: 400, heightCm: 36, widthCm: 45, lengthCm: 60, capacityKg: 20 },
 ];
 const ONE_KG_FLEXIBLE_BAG_PARCEL = { heightCm: 16 / 3, widthCm: 30, lengthCm: 28 };
 const BOXNOW_FLATTENED_BAGS_PER_COMPARTMENT = 10;
 const BOXNOW_MIN_FLATTENED_BAG_COMPARTMENT_HEIGHT_CM = 17;
 const {
   BOXNOW_MEDIUM_CAPACITY_KG,
+  DEFAULT_BOXNOW_ISLAND_POSTAL_PREFIXES,
   boxNowBaseFeeCents,
+  boxNowLockerIsIsland,
   boxNowParcelWeightsGrams,
 } = require("./boxNowPacking");
 const HAPPY_CHICKEN_PACKED_PARCELS = {
@@ -8192,11 +8194,22 @@ async function calculateBoxNowFee(items, shipping, productsMap = PRODUCTS_MAP, b
   const discountCents = shippingSettings.boxnowFeeDiscountEnabled
     ? Math.min(baseAmount, shippingSettings.boxnowFeeDiscountCents)
     : 0;
+  const island = boxNowLockerIsIsland(shipping, shippingSettings);
+  const billedParcels = Array.isArray(parcel.parcels) && parcel.parcels.length ? parcel.parcels : [parcel];
+  const islandSurchargeCents = island && shippingSettings.boxnowIslandSurchargeEnabled
+    ? billedParcels.reduce((sum, billedParcel) => sum + Math.max(0, Math.round(Number(shippingSettings.boxnowIslandSurchargePrices?.[billedParcel.code] || 0))), 0)
+    : 0;
+  const codSurchargeCents = shipping?.cashOnDelivery === true && shippingSettings.boxnowCodSurchargeEnabled
+    ? Math.max(0, Math.round(Number(shippingSettings.boxnowCodSurchargeCents || 0)))
+    : 0;
 
   return {
-    amount: Math.max(0, baseAmount - discountCents),
+    amount: Math.max(0, baseAmount - discountCents + islandSurchargeCents + codSurchargeCents),
     baseAmount,
     discountCents,
+    island,
+    islandSurchargeCents,
+    codSurchargeCents,
     currency: "eur",
     source: shippingSettings.boxnowFeeOverrideEnabled ? "admin-override" : "admin-parcel-prices",
     discountSource: discountCents > 0 ? "admin-discount" : "",
@@ -8224,12 +8237,28 @@ function sanitizeShippingSettings(input = {}) {
     if (!Number.isFinite(cents)) throw new Error(`Invalid BOX NOW ${parcel.label} price`);
     boxnowParcelPrices[parcel.code] = cents;
   }
+  const inputIslandPrices = input.boxnowIslandSurchargePrices && typeof input.boxnowIslandSurchargePrices === "object" ? input.boxnowIslandSurchargePrices : {};
+  const boxnowIslandSurchargePrices = {};
+  for (const parcel of BOXNOW_PARCEL_SIZES) {
+    const cents = Math.max(0, Math.round(Number(inputIslandPrices[parcel.code] ?? (parcel.code === "3" ? 198 : 124))));
+    if (!Number.isFinite(cents)) throw new Error(`Invalid BOX NOW ${parcel.label} island surcharge`);
+    boxnowIslandSurchargePrices[parcel.code] = cents;
+  }
+  const codSurchargeCents = Math.max(0, Math.round(Number(input.boxnowCodSurchargeCents ?? 124)));
+  if (!Number.isFinite(codSurchargeCents)) throw new Error("Invalid BOX NOW COD surcharge");
   return {
     boxnowFeeOverrideEnabled: overrideEnabled,
     boxnowFeeOverrideCents: amount,
     boxnowFeeDiscountEnabled: discountEnabled,
     boxnowFeeDiscountCents: discountAmount,
     boxnowParcelPrices,
+    boxnowIslandSurchargeEnabled: input.boxnowIslandSurchargeEnabled !== false,
+    boxnowIslandSurchargePrices,
+    boxnowIslandPostalPrefixes: Array.isArray(input.boxnowIslandPostalPrefixes)
+      ? input.boxnowIslandPostalPrefixes.map(value => String(value).replace(/\D/g, "")).filter(Boolean)
+      : DEFAULT_BOXNOW_ISLAND_POSTAL_PREFIXES,
+    boxnowCodSurchargeEnabled: input.boxnowCodSurchargeEnabled !== false,
+    boxnowCodSurchargeCents: codSurchargeCents,
     updatedAt: now(),
   };
 }
@@ -8243,6 +8272,11 @@ async function getShippingSettings() {
       boxnowFeeDiscountEnabled: false,
       boxnowFeeDiscountCents: 0,
       boxnowParcelPrices: Object.fromEntries(BOXNOW_PARCEL_SIZES.map(parcel => [parcel.code, parcel.amount])),
+      boxnowIslandSurchargeEnabled: true,
+      boxnowIslandSurchargePrices: { "1": 124, "2": 124, "3": 198 },
+      boxnowIslandPostalPrefixes: DEFAULT_BOXNOW_ISLAND_POSTAL_PREFIXES,
+      boxnowCodSurchargeEnabled: true,
+      boxnowCodSurchargeCents: 124,
     };
   }
   const data = snap.data() || {};
@@ -8256,6 +8290,11 @@ async function getShippingSettings() {
       const amount = Math.max(0, Math.round(Number(savedPrices[parcel.code] ?? savedPrices[String(parcel.label || "").toLowerCase()] ?? parcel.amount)));
       return [parcel.code, Number.isFinite(amount) ? amount : parcel.amount];
     })),
+    boxnowIslandSurchargeEnabled: data.boxnowIslandSurchargeEnabled !== false,
+    boxnowIslandSurchargePrices: Object.fromEntries(BOXNOW_PARCEL_SIZES.map(parcel => [parcel.code, Math.max(0, Math.round(Number(data.boxnowIslandSurchargePrices?.[parcel.code] ?? (parcel.code === "3" ? 198 : 124))))])),
+    boxnowIslandPostalPrefixes: Array.isArray(data.boxnowIslandPostalPrefixes) ? data.boxnowIslandPostalPrefixes : DEFAULT_BOXNOW_ISLAND_POSTAL_PREFIXES,
+    boxnowCodSurchargeEnabled: data.boxnowCodSurchargeEnabled !== false,
+    boxnowCodSurchargeCents: Math.max(0, Math.round(Number(data.boxnowCodSurchargeCents ?? 124))),
   };
 }
 
@@ -11489,7 +11528,11 @@ exports.adminSettings = onRequest(
           body.boxnowFeeOverrideCents != null ||
           body.boxnowFeeDiscountEnabled != null ||
           body.boxnowFeeDiscountCents != null ||
-          body.boxnowParcelPrices != null
+          body.boxnowParcelPrices != null ||
+          body.boxnowIslandSurchargeEnabled != null ||
+          body.boxnowIslandSurchargePrices != null ||
+          body.boxnowCodSurchargeEnabled != null ||
+          body.boxnowCodSurchargeCents != null
         ) {
           shipping = sanitizeShippingSettings(body.shipping || body);
           await db.doc(SHIPPING_SETTINGS_DOC).set(

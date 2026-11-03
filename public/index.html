@@ -1133,14 +1133,21 @@ function initReferralCode(){
 initReferralCode();
 const BOXNOW_PARTNER_ID = "";
 const BOXNOW_PARCEL_SIZES = [
-  { code: "1", label: "Small", amount: 300, heightCm: 8, widthCm: 45, lengthCm: 60, capacityKg: 0 },
-  { code: "2", label: "Medium", amount: 500, heightCm: 17, widthCm: 45, lengthCm: 60, capacityKg: 10 },
-  { code: "3", label: "Large", amount: 1000, heightCm: 36, widthCm: 45, lengthCm: 60, capacityKg: 20 },
+  { code: "1", label: "Small", amount: 230, heightCm: 8, widthCm: 45, lengthCm: 60, capacityKg: 0 },
+  { code: "2", label: "Medium", amount: 230, heightCm: 17, widthCm: 45, lengthCm: 60, capacityKg: 10 },
+  { code: "3", label: "Large", amount: 400, heightCm: 36, widthCm: 45, lengthCm: 60, capacityKg: 20 },
 ];
 const ONE_KG_FLEXIBLE_BAG_PARCEL = { heightCm: 16 / 3, widthCm: 30, lengthCm: 28 };
 const BOXNOW_FLATTENED_BAGS_PER_COMPARTMENT = 10;
 const BOXNOW_MIN_FLATTENED_BAG_COMPARTMENT_HEIGHT_CM = 17;
 const BOXNOW_MEDIUM_CAPACITY_KG = 10;
+const BOXNOW_ISLAND_POSTAL_PREFIXES = [
+  "180", "189", "23053", "280", "281", "282", "283", "290", "291", "310", "311",
+  "34007", "37002", "37003", "490", "491", "63075", "64004", "68002", "700", "701", "702", "703", "704",
+  "710", "711", "712", "713", "714", "715", "716", "720", "721", "722", "723", "724", "73001",
+  "800", "801", "802", "811", "812", "813", "814", "815", "821", "822", "823", "831", "832", "833", "834",
+  "841", "842", "843", "844", "845", "846", "847", "848", "851", "852", "853", "854", "855", "856", "857", "859",
+];
 const HAPPY_CHICKEN_PACKED_PARCELS = {
   "happy-chicken-1kg": ONE_KG_FLEXIBLE_BAG_PARCEL,
   "happy-chicken-2kg": { heightCm: 14, widthCm: 24, lengthCm: 41 },
@@ -1341,7 +1348,11 @@ async function chatFetch(path, options = {}) {
         boxnowFeeOverrideCents: 0,
         boxnowFeeDiscountEnabled: false,
         boxnowFeeDiscountCents: 0,
-        boxnowParcelPrices: { "1": 300, "2": 500, "3": 1000 },
+        boxnowParcelPrices: { "1": 230, "2": 230, "3": 400 },
+        boxnowIslandSurchargeEnabled: true,
+        boxnowIslandSurchargePrices: { "1": 124, "2": 124, "3": 198 },
+        boxnowCodSurchargeEnabled: true,
+        boxnowCodSurchargeCents: 124,
       };
       let __publicMarketingSettings = {
         firstOrderOffer: {
@@ -4211,11 +4222,8 @@ async function chatFetch(path, options = {}) {
 
       async function loadPublicShippingSettings(){
         try {
-          let resp = await fetch(`${API_BASE}/getShippingSettings`, { method: "GET", mode: "cors" });
-          const contentType = resp.headers.get("content-type") || "";
-          if ((!resp.ok || contentType.includes("text/html")) && LOCAL_HOSTS.has(location.hostname)) {
-            resp = await fetch(`${LOCAL_FUNCTION_API_BASE}/getShippingSettings`, { method: "GET", mode: "cors" });
-          }
+          const shippingSettingsBase = LOCAL_HOSTS.has(location.hostname) ? LOCAL_FUNCTION_API_BASE : API_BASE;
+          const resp = await fetch(`${shippingSettingsBase}/getShippingSettings`, { method: "GET", mode: "cors", cache: "no-store" });
           if (!resp.ok) throw new Error(`Shipping settings fetch failed (${resp.status})`);
           if ((resp.headers.get("content-type") || "").includes("text/html")) throw new Error("Shipping settings endpoint returned HTML");
           const data = await resp.json();
@@ -4277,8 +4285,32 @@ async function chatFetch(path, options = {}) {
           items: Array.from(cart.entries()).map(([id, qty]) => ({ id, qty })),
           parcelSize: currentBoxNowParcel().code,
           locker: hasBoxNowLocker() ? __boxNowLocker.id : "",
-          postal: __boxNowLocker?.postalCode || addr?.postal || ""
+          postal: __boxNowLocker?.postalCode || addr?.postal || "",
+          cod: document.getElementById("boxnowCod")?.checked === true
         });
+      }
+
+      function selectedBoxNowLockerIsIsland(){
+        if (__boxNowLocker?.isIsland === true || __boxNowLocker?.island === true) return true;
+        const postal = String(__boxNowLocker?.postalCode || "").replace(/\D/g, "");
+        const prefixes = Array.isArray(__publicShippingSettings.boxnowIslandPostalPrefixes)
+          ? __publicShippingSettings.boxnowIslandPostalPrefixes
+          : BOXNOW_ISLAND_POSTAL_PREFIXES;
+        return prefixes.some(prefix => postal.startsWith(String(prefix || "").replace(/\D/g, "")));
+      }
+
+      function localBoxNowSurchargePreview(parcel = {}){
+        const island = selectedBoxNowLockerIsIsland();
+        const billedParcels = Array.isArray(parcel.parcels) && parcel.parcels.length
+          ? parcel.parcels
+          : Array.from({ length: Math.max(1, Number(parcel.count || 1)) }, () => parcel);
+        const islandSurchargeCents = island && __publicShippingSettings.boxnowIslandSurchargeEnabled !== false
+          ? billedParcels.reduce((sum, item) => sum + Math.max(0, Math.round(Number(__publicShippingSettings.boxnowIslandSurchargePrices?.[item.code || parcel.code] || 0))), 0)
+          : 0;
+        const codSurchargeCents = document.getElementById("boxnowCod")?.checked === true && __publicShippingSettings.boxnowCodSurchargeEnabled !== false
+          ? Math.max(0, Math.round(Number(__publicShippingSettings.boxnowCodSurchargeCents || 0)))
+          : 0;
+        return { island, islandSurchargeCents, codSurchargeCents };
       }
 
       function cartWeightGrams(){
@@ -4610,7 +4642,10 @@ async function chatFetch(path, options = {}) {
           value.textContent = nf((__boxNowFee.amount || 0) / 100);
           msg.textContent = __boxNowFee.source === "fallback"
             ? (dict.boxnowFeeUnavailable || "Delivery fee will be confirmed at checkout.")
-            : "";
+            : [
+                __boxNowFee.islandSurchargeCents ? (lang() === "el" ? `Νησιωτική προσαύξηση ${nf(__boxNowFee.islandSurchargeCents / 100)}` : `Island surcharge ${nf(__boxNowFee.islandSurchargeCents / 100)}`) : "",
+                __boxNowFee.codSurchargeCents ? (lang() === "el" ? `Αντικαταβολή ${nf(__boxNowFee.codSurchargeCents / 100)}` : `Cash on delivery ${nf(__boxNowFee.codSurchargeCents / 100)}`) : "",
+              ].filter(Boolean).join(" · ");
         } else if (__boxNowFeePromise) {
           value.textContent = "…";
           msg.textContent = dict.boxnowFeeLoading || "Calculating delivery fee...";
@@ -4689,21 +4724,31 @@ async function chatFetch(path, options = {}) {
         __boxNowFee = null;
         updateReviewConfirmState();
         const items = Array.from(cart.entries()).map(([id, qty]) => ({ id, qty }));
+        const boxNowFeeBase = LOCAL_HOSTS.has(location.hostname) ? LOCAL_FUNCTION_API_BASE : API_BASE;
         __boxNowFeePromise = authedFetch("/getBoxNowFee", {
           method: "POST",
+          baseUrl: boxNowFeeBase,
           body: JSON.stringify({
             items,
-            shipping: { ...(addr || __currentReviewAddress || {}), deliveryMethod: "boxnow", boxNow: __boxNowLocker }
+            shipping: { ...(addr || __currentReviewAddress || {}), deliveryMethod: "boxnow", boxNow: __boxNowLocker, cashOnDelivery: document.getElementById("boxnowCod")?.checked === true }
           })
         })
           .then(async resp => {
             const data = await resp.json().catch(()=> ({}));
             if (!resp.ok) throw new Error(data.error || "BOX NOW fee unavailable");
+            const localPreview = localBoxNowSurchargePreview(data.parcel || currentBoxNowParcel());
+            const responseHasSurcharges = Object.prototype.hasOwnProperty.call(data, "islandSurchargeCents") || Object.prototype.hasOwnProperty.call(data, "codSurchargeCents");
+            const previewAdjustment = LOCAL_HOSTS.has(location.hostname) && !responseHasSurcharges
+              ? localPreview.islandSurchargeCents + localPreview.codSurchargeCents
+              : 0;
             __boxNowFee = {
-              amount: Number(data.amount || 0),
+              amount: Number(data.amount || 0) + previewAdjustment,
               currency: data.currency || "eur",
               source: data.source || "boxnow",
-              parcel: data.parcel || null
+              parcel: data.parcel || null,
+              island: responseHasSurcharges ? data.island === true : localPreview.island,
+              islandSurchargeCents: responseHasSurcharges ? Number(data.islandSurchargeCents || 0) : localPreview.islandSurchargeCents,
+              codSurchargeCents: responseHasSurcharges ? Number(data.codSurchargeCents || 0) : localPreview.codSurchargeCents
             };
             const err = document.getElementById("boxnowErr");
             if (err) err.textContent = "";
@@ -4711,6 +4756,18 @@ async function chatFetch(path, options = {}) {
           })
           .catch(err => {
             console.warn("BOX NOW fee unavailable", err);
+            if (LOCAL_HOSTS.has(location.hostname)) {
+              const parcel = currentBoxNowParcel();
+              const preview = localBoxNowSurchargePreview(parcel);
+              __boxNowFee = {
+                amount: Number(parcel.amount || 0) + preview.islandSurchargeCents + preview.codSurchargeCents,
+                currency: "eur",
+                source: "local-preview",
+                parcel,
+                ...preview,
+              };
+              return __boxNowFee;
+            }
             __boxNowFee = null;
             return null;
           })
@@ -4784,7 +4841,8 @@ async function chatFetch(path, options = {}) {
           addressLine1: boxNowMessageValue(data, ["boxnowLockerAddressLine1", "addressLine1", "address"]),
           addressLine2: boxNowMessageValue(data, ["boxnowLockerAddressLine2", "addressLine2"]),
           lat: boxNowMessageValue(data, ["boxnowLockerLat", "lat", "latitude"]),
-          lng: boxNowMessageValue(data, ["boxnowLockerLng", "lng", "lon", "longitude"])
+          lng: boxNowMessageValue(data, ["boxnowLockerLng", "lng", "lon", "longitude"]),
+          isIsland: /^(true|yes|1)$/i.test(boxNowMessageValue(data, ["boxnowLockerIsIsland", "isIsland", "island"]))
         };
 	        Cookie.set("grubz_boxnow_locker", JSON.stringify(__boxNowLocker));
 	        const profileAddress = normalizeAddress(__currentReviewAddress || readAddrForm());
@@ -4969,7 +5027,11 @@ async function chatFetch(path, options = {}) {
 	      if (!button) return;
 	      selectAcsPoint(__acsPoints.find(point => point.id === button.dataset.acsPointId) || null);
 	    });
-        document.getElementById("boxnowCod").addEventListener("change", refreshReviewConfirmLabel);
+        document.getElementById("boxnowCod").addEventListener("change", () => {
+          refreshReviewConfirmLabel();
+          invalidateBoxNowFee();
+          refreshBoxNowFee(__currentReviewAddress);
+        });
         document.getElementById("boxnowBackdrop").addEventListener("click", closeBoxNowWidget);
         document.getElementById("boxnowClose").addEventListener("click", closeBoxNowWidget);
 	        document.getElementById("reviewConfirm").addEventListener("click", async () => {
