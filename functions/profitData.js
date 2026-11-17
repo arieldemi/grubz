@@ -122,7 +122,9 @@ function aggregateEntries(entries = []) {
       utilitiesPerKg: perOutput(totals.utilities),
       logisticsPerKg: perOutput(totals.logistics),
       otherVariablePerKg: perOutput(totals.otherVariable),
-      salesFeePercent: totals.productRevenue > 0 ? totals.salesFees / totals.productRevenue * 100 : 0,
+      salesFeePercent: totals.productRevenue + totals.frassRevenue > 0
+        ? totals.salesFees / (totals.productRevenue + totals.frassRevenue) * 100
+        : 0,
       fixedCosts: totals.fixed,
       depreciation: totals.depreciation,
       interest: totals.interest,

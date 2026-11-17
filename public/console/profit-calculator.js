@@ -20,7 +20,9 @@
     utilitiesPerKg: 0.35,
     logisticsPerKg: 0.3,
     otherVariablePerKg: 0.1,
-    salesFeePercent: 3,
+    salesFeePercent: 2.5,
+    salesFeeFixedPerOrder: 0.25,
+    salesOrderCount: 1,
     fixedCosts: 700,
     depreciation: 150,
     interest: 0,
@@ -57,7 +59,8 @@
       .reduce((sum, value) => sum + nonNegative(value), 0);
     const conversionCosts = sellableKg * perKgConversionCost;
     const frassHandlingCosts = frassKg * nonNegative(a.frassHandlingPerKg);
-    const salesFees = (productRevenue + frassRevenue) * percent(a.salesFeePercent);
+    const salesFees = Math.round(((productRevenue + frassRevenue) * percent(a.salesFeePercent)
+      + nonNegative(a.salesFeeFixedPerOrder) * nonNegative(a.salesOrderCount)) * 100) / 100;
     const variableCosts = feedstockCost + conversionCosts + frassHandlingCosts + salesFees;
     const contribution = revenue - variableCosts;
     const fixedCosts = nonNegative(a.fixedCosts);
@@ -86,16 +89,23 @@
     const grossProfit = revenue - costOfGoodsSold;
 
     const variableCostPerKg = safeDivide(variableCosts, sellableKg);
-    const contributionPerKg = salePricePerKg * (1 - percent(a.salesFeePercent)) - perKgConversionCost - safeDivide(feedstockCost, sellableKg);
-    const recurringFixedCosts = fixedCosts + depreciation + interest;
+    // Break-even must use all volume-driven revenue and cost. Frass scales with
+    // production, while other by-product revenue and per-order fees are period
+    // amounts and therefore belong on the fixed side of the equation.
+    const percentageSalesFees = (productRevenue + frassRevenue) * percent(a.salesFeePercent);
+    const fixedSalesFees = nonNegative(a.salesFeeFixedPerOrder) * nonNegative(a.salesOrderCount);
+    const volumeContribution = productRevenue + frassRevenue
+      - feedstockCost - conversionCosts - frassHandlingCosts - percentageSalesFees;
+    const contributionPerKg = safeDivide(volumeContribution, sellableKg);
+    const recurringFixedCosts = fixedCosts + depreciation + interest + fixedSalesFees;
     const breakEvenKg = contributionPerKg != null && contributionPerKg > 0
-      ? Math.max(0, recurringFixedCosts - byproductRevenue) / contributionPerKg
+      ? Math.max(0, recurringFixedCosts - otherByproductRevenue) / contributionPerKg
       : null;
     const breakEvenRevenue = breakEvenKg == null ? null : breakEvenKg * salePricePerKg;
     const fullCapacityKg = feedstockAmountKg * yieldRate;
     const marginOfSafetyKg = breakEvenKg == null ? null : sellableKg - breakEvenKg;
     const cashBreakEvenKg = contributionPerKg != null && contributionPerKg > 0
-      ? Math.max(0, fixedCosts + interest - byproductRevenue) / contributionPerKg
+      ? Math.max(0, fixedCosts + interest + fixedSalesFees - otherByproductRevenue) / contributionPerKg
       : null;
 
     return {
@@ -114,6 +124,8 @@
       conversionCosts,
       frassHandlingCosts,
       salesFees,
+      percentageSalesFees,
+      fixedSalesFees,
       variableCosts,
       contribution,
       fixedCosts,

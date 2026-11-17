@@ -15,6 +15,7 @@ const { sanitizePilot, pilotMetrics, productSalesBeforeDiscountCents } = require
 const OpenAI = require("openai");
 const cors = require("cors");
 const nodemailer = require("nodemailer");
+const { GoogleAuth } = require("google-auth-library");
 const archiver = require("archiver");
 const { brandBoxNowLabelPdf, composeA4BoxNowLabels, prepareA4BoxNowLabelPdf } = require("./boxNowLabelPdf");
 const { verifyBoxNowWebhookPayload } = require("./boxNowWebhookSignature");
@@ -140,15 +141,44 @@ const CHATBOT_SETTINGS_DOC = "settings/chatbot";
 const MARKETING_SETTINGS_DOC = "settings/marketing";
 const NOMA_FLOW_SETTINGS_DOC = "settings/nomaFlow";
 const SCALE_PLANNING_SETTINGS_DOC = "settings/scalePlanning";
+const SCALE_PLANNING_SPREADSHEET_ID = "1wZF7YFrHcoVM87OrA5PeH9Rn47jZC2tm8wkSmgf65zU";
+const SCALE_PLANNING_SPREADSHEET_URL = `https://docs.google.com/spreadsheets/d/${SCALE_PLANNING_SPREADSHEET_ID}/edit`;
 const SCALE_PLANNING_FIELDS = [
   "investment", "eggsPerBatchG", "batchesPerMonth", "dryFeedPerGramEggsKg", "waterLitersPer25Kg",
   "theoreticalWetLarvaePerGramEggsKg", "hatchSuccess", "survivalToHarvest", "driedRecovery",
   "salesUtilization", "driedLarvaePricePerKg", "frassYieldPreparedFeed", "frassSalesUtilization",
   "frassSalePricePerKg", "frassHandlingCostPerKg", "feedstockCostPerKg", "containerCapex",
   "containerOpexMonthly", "dryerCapex", "dryerInstallation", "dryerWetThroughputKgHour",
-  "dryerHoursMonth", "sifterCapex", "preparedFeedPerStaffHourKg", "productiveHoursPerFte",
-  "minimumProductionFte", "monthlyCostPerAddedFte", "fixedOverheadMonthly", "operatingRunwayMonths", "workingCapitalMonths",
-  "contingency",
+  "dryerHoursMonth", "sifterCapex", "sifterThroughputKgHour", "sifterHoursMonth", "sifterTargetUtilization",
+  "feedingRoomPreparedFeedCapacityKgMonth",
+  "preparedFeedPerTrayCycleKg", "trayCyclesPerMonth", "traysPerRack", "feedBinsPerFeedingRoom",
+  "harvestBinsPerFeedingRoom", "trayCostEach", "rackCostEach",
+  "feedBinCostEach", "harvestBinCostEach",
+  "platformScalesQty", "platformScaleCostEach", "washStationsQty", "washStationCostEach",
+  "worktablesQty", "worktableCostEach", "palletJacksQty", "palletJackCostEach",
+  "startupToolsPpeAllowance", "criticalSparesPctCoreEquipment",
+  "preparedFeedPerStaffHourKg", "productiveHoursPerFte",
+  "minimumProductionFte", "monthlyCostPerAddedFte", "fixedOverheadMonthly", "marketingMonthlyBudget", "marketingRevenuePercent", "operatingRunwayMonths", "workingCapitalMonths",
+  "contingency", "depreciationYears", "debtFundingPercent", "annualInterestRate", "incomeTaxRate", "article5cIncomeExemption",
+  "facilityAreaPerUnitM2", "breederRoomAreaM2", "incubationNurseryAreaM2", "feedPreparationAreaM2",
+  "feedingRoomClimateCapexPerUnit", "feedPreparationEquipmentCapex", "feedingRoomOpexPerUnitMonthly",
+  "sharedProcessingAreaM2", "storageAreaM2", "rentPerM2Monthly",
+  "fitOutCapexPerM2", "powerKwhPerDryKg", "electricityCostPerKwh", "processWaterLitersPerKgFeed",
+  "waterCostPerM3", "maintenancePctEquipmentAnnual", "insuranceMonthly", "labTestingMonthly",
+  "wasteDisposalMonthly", "complianceCapex", "permitsLeadWeeks", "equipmentLeadWeeks", "fitOutWeeks",
+  "commissioningWeeks", "rampUpMonths", "rampUpOutputPercent", "safetyStockDays", "supplierLeadDays", "receivableDays",
+  "equipmentDepositPercent", "equipmentPreDeliveryPercent", "preOpeningOperatingCostPercent", "minimumCashBuffer",
+  "retailPackSizeG", "retailPricePerProduct", "retailPackagingCostPerProduct", "retailChannelFeePercent",
+  "retailPackagingCostPerKg", "retailReturnRatePercent", "retailStartingMonthlyOrders",
+  "driedLarvaeStartingMonthlyDemandKg", "frassStartingMonthlyDemandKg", "retailMonthlyGrowthPercent",
+  "operationalRampMonths",
+  "equityOwnershipPercent", "equityDistributionPercent", "equityExitYear", "equityExitEbitdaMultiple",
+  "investmentLoanTermYears", "investmentLoanInterestRate", "revenueSharePercent", "revenueShareCapMultiple",
+];
+const SCALE_PLANNING_SCENARIO_FIELDS = [
+  "eggsPerBatchG","batchesPerMonth","driedRecovery","frassSalePricePerKg","frassSalesUtilization",
+  "driedLarvaePricePerKg","salesUtilization","operationalRampMonths","feedstockCostPerKg",
+  "minimumProductionFte","monthlyCostPerAddedFte",
 ];
 function sanitizeScalePlanningSettings(input = {}) {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Invalid scale-planning settings");
@@ -156,14 +186,131 @@ function sanitizeScalePlanningSettings(input = {}) {
   for (const key of SCALE_PLANNING_FIELDS) {
     if (input[key] == null) continue;
     const value = Number(input[key]);
-    if (!Number.isFinite(value) || value < 0) throw new Error(`Invalid scale-planning value: ${key}`);
+    const minimum = key === "retailMonthlyGrowthPercent" ? -99 : 0;
+    if (!Number.isFinite(value) || value < minimum) throw new Error(`Invalid scale-planning value: ${key}`);
     settings[key] = value;
+  }
+  const investmentType = String(input.investmentType || "").trim();
+  if (["equity","loan","revenueShare"].includes(investmentType)) settings.investmentType = investmentType;
+  if (input.scenarioCases && typeof input.scenarioCases === "object" && !Array.isArray(input.scenarioCases)) {
+    settings.scenarioCases = {};
+    for (const caseName of ["conservative","upside"]) {
+      const source = input.scenarioCases[caseName];
+      if (!source || typeof source !== "object" || Array.isArray(source)) continue;
+      settings.scenarioCases[caseName] = {};
+      for (const key of SCALE_PLANNING_SCENARIO_FIELDS) {
+        if (source[key] == null) continue;
+        const value = Number(source[key]);
+        if (!Number.isFinite(value) || value < 0) throw new Error(`Invalid scale-planning scenario value: ${caseName}.${key}`);
+        settings.scenarioCases[caseName][key] = value;
+      }
+    }
   }
   return settings;
 }
 async function getScalePlanningSettings() {
   const snap = await db.doc(SCALE_PLANNING_SETTINGS_DOC).get();
   return snap.exists ? sanitizeScalePlanningSettings(snap.data() || {}) : null;
+}
+
+const SCALE_PLANNING_SHEET_TABS = ["Overview","Assumptions","Investment","Sales","Capacity","Workforce & Costs","Site & Utilities","Roadmap & Readiness","Scale Ladder","Scenarios"];
+const { buildScalePlanningChartRequests } = require("./scalePlanningSheetCharts");
+const { buildScalePlanningFormatRequests } = require("./scalePlanningSheetFormatting");
+const { buildConsoleSyncRows, buildScalePlanningSheetWriteData } = require("./scalePlanningSheetSync");
+
+function sanitizeScalePlanningSheetSnapshot(snapshot) {
+  if (!snapshot || typeof snapshot !== "object" || !snapshot.sheets || typeof snapshot.sheets !== "object") return null;
+  const sheets = {};
+  for (const title of SCALE_PLANNING_SHEET_TABS) {
+    const source = snapshot.sheets[title];
+    if (!Array.isArray(source)) continue;
+    sheets[title] = source.slice(0,500).map(row => (Array.isArray(row) ? row : [row]).slice(0,26).map(value => {
+      if (value == null || typeof value === "boolean" || typeof value === "number") return value ?? "";
+      return String(value).slice(0,5000);
+    }));
+  }
+  return Object.keys(sheets).length === SCALE_PLANNING_SHEET_TABS.length ? sheets : null;
+}
+
+async function syncScalePlanningToGoogleSheet(input = {}, actor = "", snapshot = null) {
+  const values = sanitizeScalePlanningSettings(input);
+  const snapshotSheets = sanitizeScalePlanningSheetSnapshot(snapshot);
+  const consoleRows = buildConsoleSyncRows(SCALE_PLANNING_FIELDS, values);
+  const auth = new GoogleAuth({ scopes:["https://www.googleapis.com/auth/spreadsheets"] });
+  const client = await auth.getClient();
+  const tokenResult = await client.getAccessToken();
+  const accessToken = typeof tokenResult === "string" ? tokenResult : tokenResult?.token;
+  if (!accessToken) throw new Error("Google Sheets access token could not be created");
+  const syncedAt = new Date().toISOString();
+  if (snapshotSheets) {
+    const structureResponse = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SCALE_PLANNING_SPREADSHEET_ID}?fields=sheets.properties(sheetId,title)`, {
+      headers:{ Authorization:`Bearer ${accessToken}` },
+    });
+    const structure = await structureResponse.json().catch(() => ({}));
+    if (!structureResponse.ok) throw Object.assign(new Error(structure?.error?.message || `Google Sheets structure read failed (${structureResponse.status})`), { status:502, details:structure?.error || null });
+    const existingTitles = new Set((structure.sheets || []).map(sheet => sheet.properties?.title));
+    const missingTitles = SCALE_PLANNING_SHEET_TABS.filter(title => !existingTitles.has(title));
+    if (missingTitles.length) {
+      const addResponse = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SCALE_PLANNING_SPREADSHEET_ID}:batchUpdate`, {
+        method:"POST", headers:{ Authorization:`Bearer ${accessToken}`, "Content-Type":"application/json" },
+        body:JSON.stringify({ requests:missingTitles.map(title => ({ addSheet:{ properties:{ title, gridProperties:{ rowCount:500, columnCount:26, hideGridlines:true } } } })) }),
+      });
+      const addResult = await addResponse.json().catch(() => ({}));
+      if (!addResponse.ok) throw Object.assign(new Error(addResult?.error?.message || `Google Sheets tab creation failed (${addResponse.status})`), { status:502, details:addResult?.error || null });
+    }
+    const clearResponse = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SCALE_PLANNING_SPREADSHEET_ID}/values:batchClear`, {
+      method:"POST", headers:{ Authorization:`Bearer ${accessToken}`, "Content-Type":"application/json" },
+      body:JSON.stringify({ ranges:[
+        ...SCALE_PLANNING_SHEET_TABS.map(title => `'${title.replaceAll("'","''")}'!A1:Z500`),
+        "'Console Sync'!A4:B500",
+      ] }),
+    });
+    const clearResult = await clearResponse.json().catch(() => ({}));
+    if (!clearResponse.ok) throw Object.assign(new Error(clearResult?.error?.message || `Google Sheets clear failed (${clearResponse.status})`), { status:502, details:clearResult?.error || null });
+  }
+  const data = buildScalePlanningSheetWriteData({
+    tabTitles: SCALE_PLANNING_SHEET_TABS,
+    snapshotSheets,
+    consoleRows,
+    syncedAt,
+    actor,
+  });
+  const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SCALE_PLANNING_SPREADSHEET_ID}/values:batchUpdate`, {
+    method:"POST",
+    headers:{ Authorization:`Bearer ${accessToken}`, "Content-Type":"application/json" },
+    body:JSON.stringify({
+      valueInputOption:"USER_ENTERED",
+      data,
+    }),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = result?.error?.message || `Google Sheets sync failed (${response.status})`;
+    throw Object.assign(new Error(message), { status:502, details:result?.error || null });
+  }
+  let updatedCharts = 0;
+  if (snapshotSheets) {
+    const metadataResponse = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SCALE_PLANNING_SPREADSHEET_ID}?fields=sheets(properties(sheetId,title),charts(chartId,spec(title)))`, {
+      headers:{ Authorization:`Bearer ${accessToken}` },
+    });
+    const metadata = await metadataResponse.json().catch(() => ({}));
+    if (!metadataResponse.ok) throw Object.assign(new Error(metadata?.error?.message || `Google Sheets metadata failed (${metadataResponse.status})`), { status:502, details:metadata?.error || null });
+    const requests = [
+      ...buildScalePlanningFormatRequests(metadata.sheets || [], snapshotSheets),
+      ...buildScalePlanningChartRequests(metadata.sheets || [], snapshotSheets),
+    ];
+    if (requests.length) {
+      const chartResponse = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SCALE_PLANNING_SPREADSHEET_ID}:batchUpdate`, {
+        method:"POST",
+        headers:{ Authorization:`Bearer ${accessToken}`, "Content-Type":"application/json" },
+        body:JSON.stringify({ requests }),
+      });
+      const chartResult = await chartResponse.json().catch(() => ({}));
+      if (!chartResponse.ok) throw Object.assign(new Error(chartResult?.error?.message || `Google Sheets chart sync failed (${chartResponse.status})`), { status:502, details:chartResult?.error || null });
+      updatedCharts = requests.filter(request => request.addChart || request.updateChartSpec).length;
+    }
+  }
+  return { ok:true, spreadsheetUrl:SCALE_PLANNING_SPREADSHEET_URL, syncedAt, updatedCells:Number(result.totalUpdatedCells || 0), updatedCharts };
 }
 async function isNomaFlowEnabled() {
   const snapshot = await db.doc(NOMA_FLOW_SETTINGS_DOC).get();
@@ -266,6 +413,19 @@ function grubzEmailSignatureText(language = "en") {
   return `${teamName}\n${GRUBZ_URL}\nInstagram: ${GRUBZ_SOCIAL_LINKS.instagram}\nFacebook: ${GRUBZ_SOCIAL_LINKS.facebook}\nTikTok: ${GRUBZ_SOCIAL_LINKS.tiktok}`;
 }
 const ORDER_FULFILLMENT_EMAIL_TEMPLATES = [
+  {
+    enabled: true,
+    templateContext: "customer",
+    fulfillmentStatus: "google_review_request",
+    subject: "Would you share your GRUBZ experience?",
+    body: "{greeting}\n\nThank you for choosing GRUBZ. If you have a moment, we’d really appreciate an honest review of your experience on Google. Your feedback helps us improve and helps other customers know what to expect.\n\nLeave a Google review: https://g.page/r/CbeTe9ArrzrDEAE/review\n\nThank you for your time and support.",
+    translations: {
+      el: {
+        subject: "Θα μοιραστείς την εμπειρία σου με τη GRUBZ;",
+        body: "{greeting}\n\nΣε ευχαριστούμε που επέλεξες τη GRUBZ. Αν έχεις λίγο χρόνο, θα εκτιμούσαμε πολύ μια ειλικρινή αξιολόγηση της εμπειρίας σου στο Google. Η γνώμη σου μάς βοηθά να βελτιωνόμαστε και βοηθά άλλους πελάτες να γνωρίζουν τι να περιμένουν.\n\nΆφησε μια αξιολόγηση στο Google: https://g.page/r/CbeTe9ArrzrDEAE/review\n\nΣε ευχαριστούμε για τον χρόνο και την υποστήριξή σου.",
+      },
+    },
+  },
   {
     enabled: true,
     templateContext: "customer",
@@ -673,6 +833,10 @@ function sanitizeProductPayload(input = {}) {
     amount,
     currency: String(input.currency || "eur").trim().toLowerCase(),
     weightGrams: Math.max(0, Math.round(Number(input.weightGrams || 0))),
+    components: {
+      driedLarvaeGrams: Math.max(0, Math.round(Number(input.components?.driedLarvaeGrams ?? input.driedLarvaeGrams ?? 0))),
+      frassGrams: Math.max(0, Math.round(Number(input.components?.frassGrams ?? input.frassGrams ?? 0))),
+    },
     parcel: {
       heightCm: Math.max(0, Number(input.parcel?.heightCm || input.parcelHeightCm || 0)),
       widthCm: Math.max(0, Number(input.parcel?.widthCm || input.parcelWidthCm || 0)),
@@ -4311,7 +4475,7 @@ function containsOrderOnlyPlaceholder(value = "") {
   return /\{\s*(orderNumber|status|previousStatus|fulfillmentStatus|previousFulfillmentStatus|trackingNumber|trackingUrl|shippingDate|total|boxNowLocker|orderDetails)\s*\}/i.test(String(value || ""));
 }
 
-async function sendBulkCustomerEmail({ adminUser, recipients, subject, body, coupon, language }) {
+async function sendBulkCustomerEmail({ adminUser, recipients, subject, body, coupon, language, testOnly = false }) {
   const cleanSubject = String(subject || "").trim().slice(0, 180);
   const cleanBody = String(body || "").trim().slice(0, 12000);
   const couponCode = normalizeCouponCode(coupon || "").slice(0, 80);
@@ -4353,12 +4517,15 @@ async function sendBulkCustomerEmail({ adminUser, recipients, subject, body, cou
   const batchRef = db.collection("bulkCustomerEmails").doc();
   const from = secretValue(ORDER_NOTIFICATION_FROM, defaultNotificationFrom());
   const emailSettings = await getOrderEmailSettings();
+  const deliveryTestMode = testOnly === true || BULK_CUSTOMER_EMAIL_TEST_MODE;
+  const deliveryRecipients = deliveryTestMode ? uniqueRecipients.slice(0, 1) : uniqueRecipients;
   await batchRef.set({
     subject: cleanSubject,
     coupon: couponCode,
     language: emailLanguage,
-    recipientCount: uniqueRecipients.length,
-    recipients: uniqueRecipients.map(({ email, name, key, uid }) => ({ email, name, key, uid })),
+    recipientCount: deliveryRecipients.length,
+    recipients: deliveryRecipients.map(({ email, name, key, uid }) => ({ email, name, key, uid })),
+    testOnly: deliveryTestMode,
     status: "sending",
     createdAt: now(),
     createdBy: adminUser.uid || "",
@@ -4367,17 +4534,17 @@ async function sendBulkCustomerEmail({ adminUser, recipients, subject, body, cou
 
   const results = [];
   let monitoringBccSent = false;
-  for (const recipient of uniqueRecipients) {
+  for (const recipient of deliveryRecipients) {
     try {
       const context = { coupon: couponCode, language: emailLanguage, placeholders: emailSettings.placeholders };
       const personalizedSubject = customerEmailTemplateValue(cleanSubject, recipient, context);
       const personalizedText = customerEmailTemplateValue(cleanBody, recipient, context);
       const personalizedHtml = customerEmailTemplateHtml(cleanBody, recipient, context);
-      const testModeSubject = BULK_CUSTOMER_EMAIL_TEST_MODE
-        ? `[TEST to ${recipient.email}] ${personalizedSubject}`
+      const testModeSubject = deliveryTestMode
+        ? `[TEST for ${recipient.email}] ${personalizedSubject}`
         : personalizedSubject;
-      const to = BULK_CUSTOMER_EMAIL_TEST_MODE ? GRUBZ_INFO_EMAIL : recipient.email;
-      const bcc = !BULK_CUSTOMER_EMAIL_TEST_MODE && !monitoringBccSent ? GRUBZ_INFO_EMAIL : undefined;
+      const to = deliveryTestMode ? GRUBZ_INFO_EMAIL : recipient.email;
+      const bcc = !deliveryTestMode && !monitoringBccSent ? GRUBZ_INFO_EMAIL : undefined;
       const result = await sendEmail({
         to,
         from,
@@ -4393,7 +4560,7 @@ async function sendBulkCustomerEmail({ adminUser, recipients, subject, body, cou
         email: recipient.email,
         deliveredTo: to,
         monitoringBcc: Boolean(bcc),
-        testMode: BULK_CUSTOMER_EMAIL_TEST_MODE,
+        testMode: deliveryTestMode,
         ok: !result.skipped,
         skipped: Boolean(result.skipped),
         reason: result.reason || "",
@@ -5764,6 +5931,111 @@ function feedbackThankYouMessage(feedback = {}, couponCode = "") {
   return { subject, text, html, language: greek ? "el" : "en" };
 }
 
+function googleReviewThankYouMessage(reward = {}, couponCode = "") {
+  const greek = String(reward.language || "").toLowerCase() === "el";
+  const expiry = couponDateMillis(reward.couponEndsAt);
+  const expiryText = expiry
+    ? new Intl.DateTimeFormat(greek ? "el-GR" : "en-GB", { dateStyle: "long", timeZone: "Europe/Athens" }).format(new Date(expiry))
+    : "";
+  const shopUrl = `${GRUBZ_URL}/?coupon=${encodeURIComponent(couponCode)}#products`;
+  const subject = greek
+    ? "Ευχαριστούμε για την κριτική σου στο Google – έκπτωση 10%"
+    : "Thank you for your Google review – your 10% discount";
+  const text = greek
+    ? `Σε ευχαριστούμε που μοιράστηκες την εμπειρία σου στο Google.\n\nΟ μοναδικός κωδικός έκπτωσης 10% για την επόμενη παραγγελία σου είναι: ${couponCode}\n\nΟ κωδικός μπορεί να χρησιμοποιηθεί μία φορά${expiryText ? ` έως ${expiryText}` : ""} και συνδέεται με αυτή τη διεύθυνση email.\n\nΑγορές: ${shopUrl}`
+    : `Thank you for sharing your experience on Google.\n\nYour unique 10% discount code for your next order is: ${couponCode}\n\nThe code can be used once${expiryText ? ` until ${expiryText}` : ""} and is linked to this email address.\n\nShop: ${shopUrl}`;
+  const html = textToBasicHtml(text)
+    .replace(escapeHtml(couponCode), `<strong style="font-size:18px;letter-spacing:0.04em;">${escapeHtml(couponCode)}</strong>`)
+    .replace(escapeHtml(shopUrl), `<a href="${escapeHtml(shopUrl)}" style="font-weight:700;color:#c2410c;">${greek ? "Αγόρασε προϊόντα GRUBZ" : "Shop GRUBZ products"}</a>`);
+  return { subject, text, html, language: greek ? "el" : "en" };
+}
+
+async function sendGoogleReviewRewards({ adminUser, orderIds = [] }) {
+  const ids = [...new Set((Array.isArray(orderIds) ? orderIds : []).map(id => String(id || "").trim()).filter(Boolean))];
+  if (!ids.length) throw Object.assign(new Error("Select at least one order marked Added Google Review."), { status: 400 });
+  if (ids.length > 250) throw Object.assign(new Error("Send rewards for 250 orders or fewer at once."), { status: 400 });
+  const snapshots = await db.getAll(...ids.map(id => db.collection("orders").doc(id)));
+  const recipients = new Map();
+  for (const snap of snapshots) {
+    if (!snap.exists) continue;
+    const order = snap.data() || {};
+    if (order.googleReviewAdded !== true) continue;
+    const email = normalizedEmail(order.customer?.email || order.customerEmail || order.email || "");
+    if (!validEmailAddress(email)) continue;
+    const recipient = recipients.get(email) || { email, name: String(order.customer?.name || order.customerName || "").trim(), language: resolveOrderLanguage(order), orderRefs: [], orderIds: [] };
+    recipient.orderRefs.push(snap.ref);
+    recipient.orderIds.push(snap.id);
+    recipients.set(email, recipient);
+  }
+  if (!recipients.size) throw Object.assign(new Error("The selected marked orders have no valid customer email addresses."), { status: 400 });
+
+  const from = secretValue(ORDER_NOTIFICATION_FROM, defaultNotificationFrom());
+  const results = [];
+  for (const recipient of recipients.values()) {
+    const rewardRef = db.collection("googleReviewRewards").doc(feedbackCustomerKey(recipient.email));
+    let emailDelivered = false;
+    try {
+      const claim = await db.runTransaction(async transaction => {
+        const rewardSnap = await transaction.get(rewardRef);
+        const existing = rewardSnap.exists ? rewardSnap.data() || {} : {};
+        if (["sending", "sent", "delivery_unconfirmed"].includes(existing.status)) {
+          return { claimed: false, couponCode: existing.couponCode || "", sentAt: existing.sentAt || existing.updatedAt || now() };
+        }
+        const couponCode = existing.couponCode || feedbackCouponCode();
+        const couponEndsAt = existing.couponEndsAt || Timestamp.fromMillis(Date.now() + FEEDBACK_COUPON_LIFETIME_DAYS * 86400000);
+        if (!existing.couponCode) {
+          transaction.create(db.collection(COUPONS_COLLECTION).doc(couponDocId(couponCode)), {
+            code: couponCode, active: true, type: "percent", percentOff: 10, amountOffCents: 0,
+            currency: "eur", minimumSubtotalCents: 0, maxRedemptions: 1, maxRedemptionsPerCustomer: 1,
+            redemptionCount: 0, allowedProductIds: [], startsAt: now(), endsAt: couponEndsAt,
+            assignedEmail: recipient.email, source: "google_review_reward",
+            description: "10% Google review thank-you reward", createdAt: now(), updatedAt: now(),
+          });
+        }
+        transaction.set(rewardRef, {
+          email: recipient.email, customerName: recipient.name, language: recipient.language,
+          couponCode, couponEndsAt, orderIds: recipient.orderIds, status: "sending",
+          createdAt: existing.createdAt || now(), lastAttemptAt: now(), updatedAt: now(),
+          createdBy: existing.createdBy || adminUser.uid || "", error: FieldValue.delete(),
+        }, { merge: true });
+        return { claimed: true, couponCode, couponEndsAt };
+      });
+      if (!claim.claimed) {
+        if (claim.couponCode) {
+          const skippedBatch = db.batch();
+          for (const orderRef of recipient.orderRefs) {
+            skippedBatch.set(orderRef, { googleReviewRewardCouponCode: claim.couponCode, googleReviewRewardSentAt: claim.sentAt, updatedAt: now() }, { merge: true });
+          }
+          await skippedBatch.commit();
+        }
+        results.push({ email: recipient.email, status: "skipped", reason: "already_rewarded" });
+        continue;
+      }
+      const message = googleReviewThankYouMessage({ language: recipient.language, couponEndsAt: claim.couponEndsAt }, claim.couponCode);
+      const emailResult = await sendEmail({ to: recipient.email, from, ...message });
+      if (emailResult.skipped) throw new Error(emailResult.reason || "Email skipped");
+      emailDelivered = true;
+      await rewardRef.set({ status: "sent", sentAt: now(), sentBy: adminUser.uid || "", emailResult, updatedAt: now() }, { merge: true });
+      const batch = db.batch();
+      for (const orderRef of recipient.orderRefs) {
+        batch.set(orderRef, { googleReviewRewardCouponCode: claim.couponCode, googleReviewRewardSentAt: now(), googleReviewRewardSentBy: adminUser.uid || "", updatedAt: now() }, { merge: true });
+      }
+      await batch.commit();
+      results.push({ email: recipient.email, status: "sent", couponCode: claim.couponCode });
+    } catch (err) {
+      await rewardRef.set({ status: emailDelivered ? "delivery_unconfirmed" : "failed", error: err.message || "Email failed", updatedAt: now() }, { merge: true }).catch(() => {});
+      results.push({ email: recipient.email, status: "failed", error: err.message || "Email failed" });
+    }
+  }
+  return {
+    ok: true,
+    sent: results.filter(result => result.status === "sent").length,
+    skipped: results.filter(result => result.status === "skipped").length,
+    failed: results.filter(result => result.status === "failed").length,
+    results,
+  };
+}
+
 function ensureFeedbackIncentiveMessage(message = {}, language = "en") {
   if (/10\s*%/.test(`${message.subject || ""}\n${message.text || ""}`)) return message;
   const greek = language === "el";
@@ -5814,7 +6086,7 @@ async function sendFeedbackAdminNotification(feedbackRef, feedback = {}, type = 
     : [`${customer} submitted new GRUBZ feedback.`, orderNumber ? `Order: ${orderNumber}` : "", rating ? `Rating: ${rating}/5` : "", comment ? `Comment: ${comment}` : "Comment: No written comment.", `Publication permission: ${feedback.publishConsent === true ? "Granted" : "Not granted"}`, `Review feedback: ${consoleUrl}`];
   const text = lines.filter(Boolean).join("\n\n");
   const result = await sendEmail({
-    to: await systemNotificationRecipientEmail(),
+    to: GRUBZ_INFO_EMAIL,
     from: secretValue(ORDER_NOTIFICATION_FROM, defaultNotificationFrom()),
     subject,
     text,
@@ -9154,9 +9426,11 @@ exports.adminOrders = onRequest(
             "delayEmailSentAt", "delayEmailSentBy", "delayEmailSendCount",
             "lockerReminderEmailSentAt", "lockerReminderEmailSentBy", "lockerReminderEmailSendCount",
             "feedbackEmailSentAt", "feedbackEmailSentBy", "feedbackEmailSendCount", "deliveredAt",
+            "googleReviewAdded", "googleReviewAddedAt", "googleReviewAddedBy",
+            "googleReviewRewardCouponCode", "googleReviewRewardSentAt", "googleReviewRewardSentBy",
             "boxnowFee", "boxNowNotificationReview", "boxNowExceptionAction",
-            "boxNowShipment.deliveryRequestId", "boxNowShipment.parcelIds", "boxNowShipment.lastEvent", "boxNowShipment.status",
-            "acsShipment.voucherNo",
+	            "boxNowShipment.deliveryRequestId", "boxNowShipment.parcelIds", "boxNowShipment.lastEvent", "boxNowShipment.status",
+	            "acsShipment.voucherNo",
             "invoiceReceiptIssued", "invoiceReceiptIssuedAt", "aadeInvoiceReceiptId", "invoiceReceiptPdf"
           );
         }
@@ -9519,6 +9793,16 @@ exports.adminOrders = onRequest(
 	        if (body.aadeInvoiceReceiptId != null) {
 	          allowed.aadeInvoiceReceiptId = String(body.aadeInvoiceReceiptId || "").trim().slice(0, 240);
 	        }
+        if (body.googleReviewAdded != null) {
+          allowed.googleReviewAdded = body.googleReviewAdded === true;
+          if (allowed.googleReviewAdded && existingOrder.googleReviewAdded !== true) {
+            allowed.googleReviewAddedAt = now();
+            allowed.googleReviewAddedBy = adminUser.uid || "";
+          } else if (!allowed.googleReviewAdded) {
+            allowed.googleReviewAddedAt = null;
+            allowed.googleReviewAddedBy = null;
+          }
+        }
         if (Object.prototype.hasOwnProperty.call(body, "deliveredAt")) {
           if (!body.deliveredAt) {
             allowed.deliveredAt = null;
@@ -10407,6 +10691,21 @@ exports.adminCustomers = onRequest(
             language: body.language || "",
           });
           return res.json(result);
+        }
+        if (req.method === "POST" && body.action === "sendTestEmail") {
+          const result = await sendBulkCustomerEmail({
+            adminUser,
+            recipients: body.recipients || [],
+            subject: body.subject,
+            body: body.body,
+            coupon: body.coupon || body.couponCode || "",
+            language: body.language || "",
+            testOnly: true,
+          });
+          return res.json(result);
+        }
+        if (req.method === "POST" && body.action === "sendGoogleReviewRewards") {
+          return res.json(await sendGoogleReviewRewards({ adminUser, orderIds: body.orderIds || [] }));
         }
 
 	        const uid = String(body.uid || "").trim();
@@ -11322,7 +11621,7 @@ exports.adminProfitData = onRequest(
               .limit(5000)
               .get();
             const summary = summarizeShopSales(orderSnap.docs.map(doc => ({ id:doc.id, ...doc.data() })), {
-              vatPercent:13,
+              vatPercent:0,
               includeCod:false,
             });
             entries = entries.filter(entry => entry.source !== "eshop_sync" && entry.source !== "eshop_live");
@@ -11335,7 +11634,7 @@ exports.adminProfitData = onRequest(
                 description:`Live e-shop sales: ${summary.orderCount} included order(s), ${summary.skippedOrderCount} excluded`,
               });
             }
-            shopSales = { live:true, vatPercent:13, includeCod:false, summary };
+            shopSales = { live:true, vatPercent:0, includeCod:false, summary };
           }
         }
         return res.json({
@@ -11481,7 +11780,7 @@ exports.adminSettings = onRequest(
         const chatbot = await getChatbotSettings();
         const marketing = await getMarketingSettings();
         const scalePlanning = await getScalePlanningSettings();
-        return res.json({ shipping, stripe, orderEmails, boxNow, acs, chatbot, marketing, scalePlanning });
+        return res.json({ shipping, stripe, orderEmails, boxNow, acs, chatbot, marketing, scalePlanning, scalePlanningSpreadsheetUrl:SCALE_PLANNING_SPREADSHEET_URL });
       }
 
       if (req.method === "PATCH" || req.method === "POST") {
@@ -11489,6 +11788,12 @@ exports.adminSettings = onRequest(
         if (body.action === "sendOrderStatusTestEmail") {
           const result = await sendOrderStatusTestEmail(body.template || {}, adminUser, body.language || "", body.placeholders || body.orderEmails?.placeholders || null);
           return res.json({ ok: true, result });
+        }
+        if (body.action === "syncScalePlanningGoogleSheet") {
+          const currentScalePlanning = await getScalePlanningSettings();
+          if (!currentScalePlanning) return jsonError(res, 400, "Save Scale Planning assumptions before syncing");
+          const googleSheetSync = await syncScalePlanningToGoogleSheet(currentScalePlanning, adminUser.email || adminUser.uid, body.scalePlanningSheetSnapshot);
+          return res.json({ ok:true, googleSheetSync });
         }
         if (body.action === "previewProductionUpdates") {
           const preview = await productionUpdatePreview(body.productionUpdates || {}, new Date());
@@ -11526,6 +11831,7 @@ exports.adminSettings = onRequest(
         let chatbot = null;
         let marketing = null;
         let scalePlanning = null;
+        let googleSheetSync = null;
 
         if (
           body.shipping ||
@@ -11610,6 +11916,12 @@ exports.adminSettings = onRequest(
             updatedAt: now(),
             updatedBy: adminUser.uid,
           });
+          try {
+            googleSheetSync = await syncScalePlanningToGoogleSheet(scalePlanning, adminUser.email || adminUser.uid, body.scalePlanningSheetSnapshot);
+          } catch (syncError) {
+            logger.error("Scale Planning Google Sheet sync failed", syncError);
+            googleSheetSync = { ok:false, error:syncError.message || "Google Sheet sync failed", spreadsheetUrl:SCALE_PLANNING_SPREADSHEET_URL };
+          }
         }
 
         if (!shipping) shipping = await getShippingSettings();
@@ -11620,7 +11932,7 @@ exports.adminSettings = onRequest(
         if (!chatbot) chatbot = await getChatbotSettings();
         if (!marketing) marketing = await getMarketingSettings();
         if (!scalePlanning) scalePlanning = await getScalePlanningSettings();
-        return res.json({ ok: true, shipping, stripe, orderEmails, boxNow, acs, chatbot, marketing, scalePlanning });
+        return res.json({ ok: true, shipping, stripe, orderEmails, boxNow, acs, chatbot, marketing, scalePlanning, googleSheetSync, scalePlanningSpreadsheetUrl:SCALE_PLANNING_SPREADSHEET_URL });
       }
 
       return jsonError(res, 405, "Use GET or PATCH");
@@ -12260,12 +12572,16 @@ async function adminBoxNowAction(body = {}, adminUser = {}, req = null) {
   if (action === "createOrderDelivery") {
     const orderId = String(body.orderId || "").trim();
     if (!orderId) throw new Error("Missing order ID");
+    // Order vouchers must follow the server-side active environment. The console
+    // loads orders before settings, so a freshly opened page can briefly retain
+    // its client-side "stage" default and must not be allowed to override live.
+    const orderConfig = boxNowEnvConfig(settings, settings.activeEnvironment);
     return {
       ok: true,
       action,
-      environment: safeEnvironment,
+      environment: orderConfig.environment,
       result: await createBoxNowDeliveryForOrder(orderId, {
-        environment: safeEnvironment,
+        environment: orderConfig.environment,
         force: body.force === true,
         paymentMode: body.paymentMode || "",
         compartmentSize: body.compartmentSize,
@@ -12283,11 +12599,12 @@ async function adminBoxNowAction(body = {}, adminUser = {}, req = null) {
     const order = { id: snap.id, ...snap.data() };
     const productsMap = await getProductsMap({ includeInactive: true });
     const destinationEmail = await resolveBoxNowDestinationEmail(order);
+    const orderConfig = boxNowEnvConfig(settings, settings.activeEnvironment);
     return {
       ok: true,
       action,
-      environment: safeEnvironment,
-      result: buildBoxNowDeliveryRequest(order, config, productsMap, {
+      environment: orderConfig.environment,
+      result: buildBoxNowDeliveryRequest(order, orderConfig, productsMap, {
         paymentMode: body.paymentMode || "",
         compartmentSize: body.compartmentSize,
         amountToBeCollectedCents: body.amountToBeCollectedCents,

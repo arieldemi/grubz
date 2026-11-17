@@ -1,0 +1,79 @@
+1
+00:00:00,300 --> 00:00:03,460
+Imagine a customer pays thirty euros for one order.
+
+2
+00:00:03,800 --> 00:00:06,740
+Is that thirty euros profit? Not even close.
+
+3
+00:00:07,130 --> 00:00:10,950
+Gross revenue is the amount paid before deductions.
+
+4
+00:00:11,270 --> 00:00:15,980
+Net revenue is what remains after discounts, refunds, and VAT.
+
+5
+00:00:16,510 --> 00:00:20,650
+VAT is zero here, but the distinction still matters.
+
+6
+00:00:20,950 --> 00:00:24,050
+Now subtract the costs caused by the sale.
+
+7
+00:00:24,420 --> 00:00:27,640
+Production COGS covers materials and production.
+
+8
+00:00:27,960 --> 00:00:31,310
+Direct fulfillment covers packaging, handling, and delivery.
+
+9
+00:00:31,680 --> 00:00:34,850
+Then subtract the payment-processing fee.
+
+10
+00:00:35,170 --> 00:00:41,570
+What remains is unit contribution: money added to the business bucket.
+
+11
+00:00:41,890 --> 00:00:50,300
+Contribution margin is the percentage of sales revenue that survives variable costs.
+
+12
+00:00:50,360 --> 00:00:55,570
+Blended product COGS reflects the actual mix customers buy.
+
+13
+00:00:55,820 --> 00:01:01,620
+Subtract variable order costs to get order contribution.
+
+14
+00:01:01,950 --> 00:01:08,930
+Fixed overhead exists even when no orders arrive.
+
+15
+00:01:09,290 --> 00:01:14,640
+Fixed overhead divided by contribution gives break-even order volume.
+
+16
+00:01:14,920 --> 00:01:20,380
+CAC is what you spend to win a new customer.
+
+17
+00:01:20,850 --> 00:01:27,000
+Contribution per acquired customer shows value after CAC and repeat purchases.
+
+18
+00:01:27,310 --> 00:01:34,840
+Each GRUBZ order contributes about €12.70: a 48% margin.
+
+19
+00:01:35,120 --> 00:01:41,840
+The business needs 79 monthly orders—about 29 more than today.
+
+20
+00:01:42,250 --> 00:01:47,900
+Revenue came in. Contribution helps the business survive.

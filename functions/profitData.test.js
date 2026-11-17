@@ -22,7 +22,7 @@ test("aggregates source records into calculator assumptions", () => {
   assert.equal(result.assumptions.yieldPercent, 20);
   assert.equal(result.assumptions.salePricePerKg, 10);
   assert.equal(result.assumptions.packagingPerKg, 0.5);
-  assert.ok(Math.abs(result.assumptions.salesFeePercent - 3) < 1e-10);
+  assert.ok(Math.abs(result.assumptions.salesFeePercent - (5.4 / 195 * 100)) < 1e-10);
   assert.equal(result.assumptions.utilizationPercent, 90);
   assert.equal(result.assumptions.frassYieldPercent, 35);
   assert.equal(result.assumptions.frassSalePricePerKg, 0.5);

@@ -1,0 +1,63 @@
+1
+00:00:00,256 --> 00:00:02,880
+GRUBZ needs €200,000 to scale.
+
+2
+00:00:03,243 --> 00:00:06,037
+The investment structure changes what happens next.
+
+3
+00:00:06,315 --> 00:00:09,515
+With equity, the investor receives 20% ownership.
+
+4
+00:00:09,643 --> 00:00:13,834
+GRUBZ avoids fixed repayments, protecting cash flow—
+
+5
+00:00:13,883 --> 00:00:16,768
+but gives up part of the company and its future value.
+
+6
+00:00:17,195 --> 00:00:19,959
+With a term loan, GRUBZ keeps its ownership.
+
+7
+00:00:20,206 --> 00:00:24,579
+Capital is repaid over five years at 8% annual interest.
+
+8
+00:00:24,814 --> 00:00:28,838
+Payments are predictable, but remain due in weak months.
+
+9
+00:00:29,151 --> 00:00:33,630
+With revenue share, the investor receives 8% of revenue
+
+10
+00:00:33,758 --> 00:00:36,909
+until payments reach 1.5× the investment.
+
+11
+00:00:37,159 --> 00:00:41,383
+Payments rise and fall with sales, avoiding dilution—
+
+12
+00:00:41,468 --> 00:00:44,553
+but strong revenue can mean larger payments during expansion.
+
+13
+00:00:44,823 --> 00:00:48,897
+Equity exchanges ownership for breathing room.
+
+14
+00:00:49,047 --> 00:00:51,799
+A loan preserves ownership with fixed obligations.
+
+15
+00:00:52,076 --> 00:00:55,052
+Revenue share links repayment directly to sales.
+
+16
+00:00:55,340 --> 00:01:00,251
+Match the structure to cash flow, growth, and ownership goals.

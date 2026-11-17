@@ -409,54 +409,68 @@
     const formulaTaxRow = Number(String(unitTaxFormula).match(/'?Assumptions'?\s*!\s*\$?B\$?(\d+)/i)?.[1] || 0);
     const incomeTaxRow = labelledIncomeTaxRow || formulaTaxRow;
     const ordersRow = assumptionRow(["Orders in exported period", "Orders per period", "Orders per month"], [incomeTaxRow]);
+    const averageItemsRow = assumptionRow(["Average items per order"]);
     if (!incomeTaxRow) throw new Error('Could not locate the "Income tax" assumption.');
     if (!ordersRow) throw new Error('Could not locate the orders assumption.');
     const summaryIndex = rows.findIndex(row => row?.[0] === "Blended order economics");
     if (summaryIndex < 6) throw new Error('Could not locate "Blended order economics" in Product Economics.');
-    const productStartIndex = 4;
-    const existingSlots = summaryIndex - 6;
+    const productHeaderIndex = rows.findIndex(row => row?.[0] === "Product" && row?.[1] === "Weight kg");
+    if (productHeaderIndex < 0) throw new Error('Could not locate the product table header in Product Economics.');
+    const hasInlineExplanations = String(rows[productHeaderIndex + 1]?.[0] || "").trim() === "Product or bundle represented by this row.";
+    const productStartIndex = productHeaderIndex + (hasInlineExplanations ? 2 : 1);
+    const productStartRow = productStartIndex + 1;
+    const existingSlots = summaryIndex - productStartIndex - 2;
+    if (existingSlots < 1) throw new Error("Product Economics does not contain any product rows.");
     const extraRows = Math.max(0, products.length - existingSlots);
     if (extraRows) {
       await googleApi(`${base}:batchUpdate`, token, { method:"POST", body:JSON.stringify({ requests:[{ insertDimension:{ range:{ sheetId:productSheet.properties.sheetId, dimension:"ROWS", startIndex:summaryIndex - 2, endIndex:summaryIndex - 2 + extraRows }, inheritFromBefore:true } }] }) });
     }
     const currentSlots = existingSlots + extraRows;
     const currentSummaryRow = summaryIndex + 1 + extraRows;
-    const productEndRow = 4 + currentSlots;
+    const productEndRow = productStartRow + currentSlots - 1;
     const economics = summary.orderEconomics || {};
+    const stripeFeePercent = 2.5;
+    const stripeFixedFee = 0.25;
     const exportedPeriod = `${period.startDate} to ${period.endDate}`;
     const taxPercent = exportedTaxPercent();
     const productRows = products.map((product, index) => {
-      const row = 5 + index;
+      const row = productStartRow + index;
       const larvae = formulaNumber(product.larvaeKgPerUnit);
       const frass = formulaNumber(product.frassKgPerUnit);
       return [
         product.name, product.unitWeightKg, product.averageGrossUnitPrice, product.averageNetUnitRevenue,
         `=IF(B${row}=0,0,D${row}/B${row})`,
-        `=${larvae}*('Unit Economics'!$B$35-Assumptions!$B$18-Assumptions!$B$21)+${frass}*IF('Unit Economics'!$B$10=0,0,('Unit Economics'!$B$18+'Unit Economics'!$B$20+Assumptions!$B$24+Assumptions!$B$25)/'Unit Economics'!$B$10)`,
-        `=${larvae}*(Assumptions!$B$18+Assumptions!$B$21)+${frass}*Assumptions!$B$16`,
-        `=D${row}*Assumptions!$B$23`, `=D${row}-F${row}-G${row}-H${row}`, `=IF(D${row}=0,0,I${row}/D${row})`,
-        product.unitsSold, `=IF(SUM($K$5:$K$${4 + products.length})=0,0,K${row}/SUM($K$5:$K$${4 + products.length}))`,
+        `=${larvae}*IF('Unit Economics'!$B$7=0,0,('Unit Economics'!$B$18+'Unit Economics'!$B$7*(Assumptions!$B$32+Assumptions!$B$33+Assumptions!$B$35))*IF('Unit Economics'!$B$14+'Unit Economics'!$B$15=0,1,'Unit Economics'!$B$14/('Unit Economics'!$B$14+'Unit Economics'!$B$15))/'Unit Economics'!$B$7)+${frass}*IF('Unit Economics'!$B$10=0,0,('Unit Economics'!$B$18+'Unit Economics'!$B$7*(Assumptions!$B$32+Assumptions!$B$33+Assumptions!$B$35))*IF('Unit Economics'!$B$14+'Unit Economics'!$B$15=0,0,'Unit Economics'!$B$15/('Unit Economics'!$B$14+'Unit Economics'!$B$15))/'Unit Economics'!$B$10)`,
+        `=${larvae}*(Assumptions!$B$31+Assumptions!$B$34)+${frass}*Assumptions!$B$29`,
+        `=D${row}*Assumptions!$B$36`, `=D${row}-F${row}-G${row}-H${row}`, `=IF(D${row}=0,0,I${row}/D${row})`,
+        product.unitsSold, `=IF(SUM($K$${productStartRow}:$K$${productStartRow + products.length - 1})=0,0,K${row}/SUM($K$${productStartRow}:$K$${productStartRow + products.length - 1}))`,
+        `=IF(OR(D${row}=0,C${row}=0,1-Assumptions!$B$36<=0),0,(F${row}+G${row})/(1-Assumptions!$B$36)*C${row}/D${row})`,
+        `=IF(C${row}=0,0,MAX(0,M${row}/C${row}-1))`,
+        `=MAX(0,F${row}+G${row}+H${row}-D${row})`,
       ];
     });
-    await googleApi(`${base}/values/${encodeURIComponent(`'Product Economics'!A5:L${productEndRow}`)}:clear`, token, { method:"POST", body:"{}" });
+    await googleApi(`${base}/values/${encodeURIComponent(`'Product Economics'!A${productStartRow}:O${productEndRow}`)}:clear`, token, { method:"POST", body:"{}" });
     const s = currentSummaryRow;
     const summaryWrites = [
-      { range:`${sheetName("Product Economics")}!K4:L4`, values:[["Units sold","Sales mix"]] },
-      { range:`${sheetName("Product Economics")}!A5:L${4 + products.length}`, values:productRows },
+      { range:`${sheetName("Product Economics")}!K4:O4`, values:[["Units sold","Sales mix","Break-even gross price","Required price increase","Cost reduction needed"]] },
+      { range:`${sheetName("Product Economics")}!A${productStartRow}:O${productStartRow + products.length - 1}`, values:productRows },
       { range:`${sheetName("Product Economics")}!A${s - 1}:C${s - 1}`, values:[["Exported period", exportedPeriod, period.name || ""]] },
       { range:`${sheetName("Assumptions")}!A${incomeTaxRow}:D${incomeTaxRow}`, values:[["Income tax", taxPercent / 100, "% of positive pre-tax profit", `Console calculator setting exported for ${period.name || exportedPeriod}`]] },
       { range:`${sheetName("Assumptions")}!A${ordersRow}:D${ordersRow}`, values:[["Orders in exported period", summary.orderCount, "orders", `Console export: ${period.name || exportedPeriod} (${exportedPeriod})`]] },
+      { range:`${sheetName("Assumptions")}!A36:D36`, values:[["Payment and sales fees", stripeFeePercent / 100, "% of successful card payment", "Verified Stripe fee: 2.5% + €0.25; €49.20 payment produces a €1.48 fee"]] },
+      { range:`${sheetName("Assumptions")}!A61:D61`, values:[["Fixed Stripe fee per payment", stripeFixedFee, "€ / successful payment", "Added once per paid order; €49.20 × 2.5% + €0.25 = €1.48"]] },
+      ...(averageItemsRow ? [{ range:`${sheetName("Assumptions")}!A${averageItemsRow}:D${averageItemsRow}`, values:[["Average items per order", economics.averageItemsPerOrder, "items / order", `Console export: ${period.name || exportedPeriod} (${exportedPeriod})`]] }] : []),
       { range:`${sheetName("Product Economics")}!B${s + 2}`, values:[[economics.averageGrossOrderValue]] },
       { range:`${sheetName("Product Economics")}!D${s + 2}:E${s + 2}`, values:[["Orders in exported period", summary.orderCount]] },
       { range:`${sheetName("Product Economics")}!B${s + 3}`, values:[[economics.averageNetOrderRevenue]] },
       { range:`${sheetName("Product Economics")}!E${s + 3}`, values:[[economics.netProductRevenue]] },
       { range:`${sheetName("Product Economics")}!B${s + 10}:B${s + 12}`, values:[
-        [`=IF(E${s + 2}=0,0,SUMPRODUCT(F5:F${4 + products.length}+G5:G${4 + products.length},K5:K${4 + products.length})/E${s + 2})`],
+        [`=IF(E${s + 2}=0,0,SUMPRODUCT(F${productStartRow}:F${productStartRow + products.length - 1}+G${productStartRow}:G${productStartRow + products.length - 1},K${productStartRow}:K${productStartRow + products.length - 1})/E${s + 2})`],
         [`=B${s + 9}-B${s + 10}`], [`=IF(B${s + 3}=0,0,B${s + 11}/B${s + 3})`],
       ] },
       { range:`${sheetName("Product Economics")}!E${s + 6}:E${s + 9}`, values:[
         [`=B${s + 10}*E${s + 2}`], [`=B${s + 11}*E${s + 2}`],
-        [`=B${s + 11}+B${s + 8}-Assumptions!B34`], [`=IF(B${s + 11}<=0,"No break-even",Assumptions!B24/B${s + 11})`],
+        [`=B${s + 11}+B${s + 8}-Assumptions!B47`], [`=IF(B${s + 11}<=0,"No break-even",Assumptions!B37/B${s + 11})`],
       ] },
     ];
     const sourceRows = [
@@ -467,10 +481,14 @@
     ];
     await googleApi(`${base}/values/${encodeURIComponent("'E-shop Sales'!A1:L1000")}:clear`, token, { method:"POST", body:"{}" });
     await googleApi(`${base}/values:batchUpdate`, token, { method:"POST", body:JSON.stringify({ valueInputOption:"USER_ENTERED", data:[...summaryWrites,{ range:"'E-shop Sales'!A1", values:sourceRows }] }) });
+    const hasNegativeProductRule = (productSheet.conditionalFormats || []).some(rule =>
+      rule.booleanRule?.condition?.type === "NUMBER_LESS"
+      && (rule.ranges || []).some(range => range.startColumnIndex === 8 && range.endColumnIndex === 10)
+    );
     await googleApi(`${base}:batchUpdate`, token, { method:"POST", body:JSON.stringify({ requests:[
       { repeatCell:{ range:{ sheetId:salesSheet.properties.sheetId, startRowIndex:3, endRowIndex:4, startColumnIndex:0, endColumnIndex:12 }, cell:{ userEnteredFormat:{ backgroundColor:{ red:0.95, green:0.96, blue:0.96 }, textFormat:{ bold:true } } }, fields:"userEnteredFormat(backgroundColor,textFormat)" } },
       { autoResizeDimensions:{ dimensions:{ sheetId:salesSheet.properties.sheetId, dimension:"COLUMNS", startIndex:0, endIndex:12 } } },
-      { addConditionalFormatRule:{ rule:{ ranges:[{ sheetId:productSheet.properties.sheetId, startRowIndex:4, endRowIndex:4 + products.length, startColumnIndex:8, endColumnIndex:10 }], booleanRule:{ condition:{ type:"NUMBER_LESS", values:[{ userEnteredValue:"0" }] }, format:{ backgroundColor:{ red:0.976, green:0.839, blue:0.839 }, textFormat:{ foregroundColor:{ red:0.6, green:0.106, blue:0.106 }, bold:true } } } }, index:0 } },
+      ...(!hasNegativeProductRule ? [{ addConditionalFormatRule:{ rule:{ ranges:[{ sheetId:productSheet.properties.sheetId, startRowIndex:productStartIndex, endRowIndex:productStartIndex + products.length, startColumnIndex:8, endColumnIndex:10 }], booleanRule:{ condition:{ type:"NUMBER_LESS", values:[{ userEnteredValue:"0" }] }, format:{ backgroundColor:{ red:0.976, green:0.839, blue:0.839 }, textFormat:{ foregroundColor:{ red:0.6, green:0.106, blue:0.106 }, bold:true } } } }, index:0 } }] : []),
     ] }) });
     return `https://docs.google.com/spreadsheets/d/${spreadsheetId}/edit#gid=${productSheet.properties.sheetId}`;
   }

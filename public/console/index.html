@@ -206,6 +206,8 @@
 	        #ordersTable .order-number-button{font-size:.95rem;line-height:1.25rem}
 	        #ordersTable .order-created-cell{border-top:1px solid rgba(212,212,216,.7);padding-top:.6rem;padding-bottom:.6rem;color:#71717a}
 	        #ordersTable .order-created-cell::before{content:"Created";margin-right:.45rem;font-weight:800;color:#3f3f46}
+	        #ordersTable .order-delivery-time-cell{border-top:1px solid rgba(212,212,216,.7);padding-top:.6rem;padding-bottom:.6rem;color:#71717a}
+	        #ordersTable .order-delivery-time-cell::before{content:"Delivery days";margin-right:.45rem;font-weight:800;color:#3f3f46}
 	        #ordersTable .order-status-cell{padding-top:.65rem;padding-bottom:.75rem;border-top:1px solid rgba(212,212,216,.7)}
 	        #ordersTable .order-product-list{display:flex;width:auto;flex-wrap:wrap;justify-content:flex-start;margin:0 0 .5rem;gap:.35rem}
 	        #ordersTable .order-status-list{display:flex;width:auto;flex-wrap:wrap;justify-content:flex-start;margin:0;gap:.35rem}
@@ -424,7 +426,9 @@
 	                <button id="clearSelectedOrdersBtn" class="btn-soft order-icon-button" type="button" aria-label="Clear order selection" title="Clear order selection"><span class="order-action-icon" style="--order-icon-position:28.5714%" aria-hidden="true"></span></button>
 	                <button id="downloadSelectedOrdersPdfBtn" class="btn-soft order-icon-button" type="button" aria-label="Download selected orders as PDF" title="Download selected orders as PDF" disabled><span class="order-action-icon" style="--order-icon-position:42.8571%" aria-hidden="true"></span><span id="downloadSelectedOrdersPdfCount" class="order-action-count"></span></button>
 	                <button id="downloadSelectedBoxNowLabelsBtn" class="btn-soft order-icon-button" type="button" aria-label="Print selected BOX NOW labels" title="Print selected BOX NOW labels" disabled><span class="order-action-icon" style="--order-icon-position:57.1429%" aria-hidden="true"></span><span id="downloadSelectedBoxNowLabelsCount" class="order-action-count"></span></button>
-	                <button id="emailSelectedReceiptsBtn" class="btn-soft order-icon-button" type="button" aria-label="Email selected receipts" title="Email selected receipts" disabled><svg class="order-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path><path d="M8 17h8"></path></svg><span id="emailSelectedReceiptsCount" class="order-action-count"></span></button>
+	                <button id="emailSelectedReceiptsBtn" class="btn-soft order-icon-button" type="button" aria-label="Email selected customers" title="Email selected customers" disabled><svg class="order-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path><path d="M8 17h8"></path></svg><span id="emailSelectedReceiptsCount" class="order-action-count"></span></button>
+	                <button id="emailSelectedReceiptsToAdminBtn" class="btn-soft order-icon-button" type="button" aria-label="Send selected receipts to info@grubz.gr" title="Send selected receipts to info@grubz.gr" disabled><svg class="order-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l3 3v8"></path><path d="M14 2v4h4"></path><path d="M6 2v12h6"></path><rect x="9" y="13" width="12" height="8" rx="2"></rect><path d="m9 15 6 4 6-4"></path></svg><span id="emailSelectedReceiptsToAdminCount" class="order-action-count"></span></button>
+	                <button id="sendGoogleReviewRewardsBtn" class="btn-soft order-icon-button" type="button" aria-label="Send Google review rewards" title="Send Google review rewards" disabled><svg class="order-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v10H4V12"></path><path d="M2 7h20v5H2z"></path><path d="M12 7v15"></path><path d="M12 7H7.5a2.5 2.5 0 1 1 2.2-3.7L12 7Zm0 0h4.5a2.5 2.5 0 1 0-2.2-3.7L12 7Z"></path></svg><span id="sendGoogleReviewRewardsCount" class="order-action-count"></span></button>
 	                <button id="deleteSelectedOrdersBtn" class="btn-danger order-icon-button" type="button" aria-label="Delete selected orders" title="Delete selected orders" disabled><span class="order-action-icon" style="--order-icon-position:71.4286%" aria-hidden="true"></span><span id="deleteSelectedOrdersCount" class="order-action-count"></span></button>
 	                <button id="newManualOrderBtn" class="btn order-icon-button" type="button" aria-label="New order" title="New order"><span class="order-action-icon" style="--order-icon-position:85.7143%" aria-hidden="true"></span></button>
 	              </div>
@@ -436,6 +440,7 @@
 	                    <th class="p-3"><span class="sr-only">Select</span></th>
 	                    <th class="p-3">Order</th>
 	                    <th class="p-3">Created</th>
+	                    <th id="deliveryDaysHeader" class="p-3" aria-sort="none"><button id="sortDeliveryDaysBtn" class="inline-flex items-center gap-1 font-bold" type="button" title="Sort by delivery days">Delivery days <span id="deliveryDaysSortIcon" aria-hidden="true">↕</span></button></th>
 	                    <th class="p-3">Status</th>
 	                    <th class="p-3">Invoice</th>
 	                  </tr>
@@ -788,7 +793,9 @@
                         <label><span class="label">Utilities (€/kg)</span><input class="input" name="utilitiesPerKg" type="number" min="0" step="0.01" required><span class="mt-1 block text-xs text-zinc-500">Production electricity, water, heating, cooling, or fuel per output kg.</span></label>
                         <label><span class="label">Logistics (€/kg)</span><input class="input" name="logisticsPerKg" type="number" min="0" step="0.01" required><span class="mt-1 block text-xs text-zinc-500">Average storage, picking, delivery, and shipping subsidy per output kg.</span></label>
                         <label><span class="label">Other variable (€/kg)</span><input class="input" name="otherVariablePerKg" type="number" min="0" step="0.01" required><span class="mt-1 block text-xs text-zinc-500">Consumables, waste disposal, testing, spoilage, or other volume-driven costs.</span></label>
-                        <label><span class="label">Sales & payment fees (% sales)</span><input class="input" name="salesFeePercent" type="number" min="0" max="100" step="0.1" required><span class="mt-1 block text-xs text-zinc-500">Card fees, marketplace commission, sales commission, and similar revenue-based fees.</span></label>
+                        <label><span class="label">Stripe fee (% payment)</span><input class="input" name="salesFeePercent" type="number" min="0" max="100" step="0.1" required><span class="mt-1 block text-xs text-zinc-500">Set to 2.5% for the verified €49.20 payment.</span></label>
+                        <label><span class="label">Stripe fixed fee (€/payment)</span><input class="input" name="salesFeeFixedPerOrder" type="number" min="0" step="0.01" required><span class="mt-1 block text-xs text-zinc-500">Set to €0.25 per successful payment.</span></label>
+                        <label><span class="label">Successful card payments / period</span><input class="input" name="salesOrderCount" type="number" min="0" step="1" required><span class="mt-1 block text-xs text-zinc-500">Used to apply the fixed Stripe fee once per paid order.</span></label>
                       </div>
                     </div>
                     <div class="border-t border-zinc-200 pt-4">
@@ -835,19 +842,37 @@
 	          <section id="scalePlanningSection" class="hidden lg:col-span-2 space-y-4">
                 <div class="flex flex-wrap items-end justify-between gap-3">
                   <div><h2 class="text-xl font-extrabold">Scale planning</h2><p class="text-sm text-zinc-500">Manage biological, production, equipment, staffing, and investment assumptions in one model.</p></div>
-                  <div class="flex gap-2"><button id="scalePlanningReset" class="btn-soft" type="button">Reset assumptions</button><button id="scalePlanningExport" class="btn-soft" type="button">Export JSON</button></div>
+                  <div class="flex flex-wrap gap-2">
+                    <button id="scalePlanningExportPdf" class="btn inline-flex h-12 w-12 items-center justify-center p-0" type="button" aria-label="Export investor PDF" title="Export investor PDF"><svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 15h8M8 11h3M8 19h5"/></svg><span class="sr-only">Export investor PDF</span></button>
+                    <button id="scalePlanningSyncSheets" class="btn-soft inline-flex h-12 w-12 items-center justify-center p-0" type="button" aria-label="Sync Google Sheet" title="Sync Google Sheet"><svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-5V2"/><path d="M4 17h5v5"/><path d="M5.1 9A8 8 0 0 1 18.7 5.3L20 7M4 17l1.3 1.7A8 8 0 0 0 18.9 15"/></svg><span class="sr-only">Sync Google Sheet</span></button>
+                    <a id="scalePlanningOpenSheet" class="btn-soft inline-flex h-12 w-12 items-center justify-center p-0" href="https://docs.google.com/spreadsheets/d/1wZF7YFrHcoVM87OrA5PeH9Rn47jZC2tm8wkSmgf65zU/edit" target="_blank" rel="noopener" aria-label="Open Google Sheet" title="Open Google Sheet"><svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="18" rx="2"/><path d="M7 8h6M7 12h6M7 16h3"/><path d="M15 9h6v12h-6"/></svg><span class="sr-only">Open Google Sheet</span></a>
+                    <button id="scalePlanningExport" class="btn-soft inline-flex h-12 w-12 items-center justify-center p-0" type="button" aria-label="Export JSON" title="Export JSON"><svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="sr-only">Export JSON</span></button>
+                  </div>
                 </div>
                 <div class="flex gap-2 overflow-x-auto border-b border-zinc-200 pb-2" role="tablist" aria-label="Scale planning sections">
                   <button class="btn shrink-0" type="button" role="tab" data-scale-tab="overview" aria-selected="true">Overview</button>
                   <button class="btn-soft shrink-0" type="button" role="tab" data-scale-tab="assumptions" aria-selected="false">Assumptions</button>
-                  <button class="btn-soft shrink-0" type="button" role="tab" data-scale-tab="investment" aria-selected="false">Investment plan</button>
+                  <button class="btn-soft shrink-0" type="button" role="tab" data-scale-tab="investment" aria-selected="false">Investment</button>
+                  <button class="btn-soft shrink-0" type="button" role="tab" data-scale-tab="sales" aria-selected="false">Sales</button>
                   <button class="btn-soft shrink-0" type="button" role="tab" data-scale-tab="capacity" aria-selected="false">Production capacity</button>
                   <button class="btn-soft shrink-0" type="button" role="tab" data-scale-tab="workforce" aria-selected="false">Workforce & costs</button>
+                  <button class="btn-soft shrink-0" type="button" role="tab" data-scale-tab="site" aria-selected="false">Site & utilities</button>
+                  <button class="btn-soft shrink-0" type="button" role="tab" data-scale-tab="scenarios" aria-selected="false">Scenarios</button>
+                  <button class="btn-soft shrink-0" type="button" role="tab" data-scale-tab="roadmap" aria-selected="false">Roadmap & readiness</button>
                 </div>
                 <div data-scale-panel="overview" role="tabpanel" class="space-y-4">
-                  <div class="panel p-4"><label class="block max-w-md"><span class="label">Available investment (€)</span><input id="scaleInvestmentInput" class="input mt-1 text-lg font-extrabold" type="number" min="0" step="1000"></label></div>
-                  <div id="scaleDecisionBanner" class="rounded-lg border p-4"></div>
-                  <div id="scaleOverviewKpis" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"></div>
+                  <div id="scaleOverviewKpis" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"></div>
+                  <div id="scaleOverviewCostKpis" class="grid gap-3 sm:grid-cols-2"></div>
+                  <div class="grid gap-4 xl:grid-cols-2">
+                    <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Dried-larvae cost breakdown</h3><p class="mt-1 text-xs text-zinc-500">Separates cash conversion cost from the fully loaded manufacturing cost.</p></div><div id="scaleDriedCostBreakdown" class="divide-y text-sm"></div></div>
+                    <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Cost optimization scenarios</h3><p class="mt-1 text-xs text-zinc-500">Compares the current funded scale with improvement cases without changing saved assumptions.</p></div><div id="scaleCostOptimization" class="overflow-x-auto"></div></div>
+                  </div>
+                  <div class="panel overflow-hidden"><div class="flex flex-wrap items-start justify-between gap-2 border-b border-zinc-200 bg-zinc-50 px-4 py-3"><div><h3 class="font-extrabold">Dynamic scale-plan schematic</h3><p class="mt-1 text-xs text-zinc-500">Live material, equipment, people, site, utility, funding, and commercial flows.</p></div><div class="flex flex-wrap gap-2 text-xs"><span class="rounded-full bg-amber-100 px-2 py-1 font-bold text-amber-900">Inputs</span><span class="rounded-full bg-cyan-100 px-2 py-1 font-bold text-cyan-900">Production</span><span class="rounded-full bg-emerald-100 px-2 py-1 font-bold text-emerald-900">Outputs</span><span class="rounded-full bg-violet-100 px-2 py-1 font-bold text-violet-900">Resources</span></div></div><div id="scaleOverviewSchematic" class="overflow-x-auto bg-white p-3" aria-live="polite"></div></div>
+                  <div class="space-y-4">
+                    <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Investment return timeline</h3><p class="mt-1 text-xs text-zinc-500">Initial funding, ramp-up cash generation, break-even, and cumulative investor return.</p></div><div id="scaleInvestmentReturnTimeline" class="overflow-x-auto bg-white p-3"></div></div>
+                    <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">24-month financial growth timeline</h3><p class="mt-1 text-xs text-zinc-500">Revenue, expenses, EBITDA, and net profit as demand grows toward available output.</p></div><div id="scaleSalesGrowthChart" class="overflow-x-auto bg-white p-3"></div></div>
+                  </div>
+                  <div class="panel overflow-hidden"><div class="flex items-center justify-between gap-4 border-b border-zinc-200 bg-zinc-50 px-4 py-3"><div><h3 class="font-extrabold">24-month dried larvae, frass and revenue timeline</h3><p class="mt-1 text-xs text-zinc-500">Toggle between sold kilograms and revenue for each output under the same operational ramp and predicted retail demand.</p></div><button id="scaleSalesOutputToggle" class="btn-soft shrink-0" type="button" aria-pressed="true">Show sold output</button></div><div id="scaleSalesOutputChart" class="overflow-x-auto bg-white p-3"></div></div>
                   <div id="scalePrimaryBottleneck" class="rounded-lg border p-4"></div>
                   <div class="grid gap-4 xl:grid-cols-2">
                     <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Affordable configuration</h3></div><div id="scaleConfiguration" class="divide-y text-sm"></div></div>
@@ -855,22 +880,58 @@
                   </div>
                 </div>
                 <div data-scale-panel="assumptions" role="tabpanel" class="hidden space-y-4">
-                  <div class="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-950"><strong>Single source of truth.</strong> Changes here immediately update every capacity, staffing, investment, and financial result on this page.</div>
+                  <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-950"><div><strong>Single source of truth.</strong> Changes here immediately update every capacity, staffing, investment, and financial result on this page.</div><button id="scalePlanningReset" class="btn-soft shrink-0" type="button">Reset assumptions</button></div>
                   <form id="scaleAssumptionsForm" class="grid gap-4 xl:grid-cols-2"></form>
                 </div>
                 <div data-scale-panel="investment" role="tabpanel" class="hidden space-y-4">
                   <div id="scaleInvestmentKpis" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"></div>
+                  <div class="panel p-4"><div class="grid gap-4 lg:grid-cols-2"><label class="block"><span class="label">Available investment (€)</span><input id="scaleInvestmentInput" class="input mt-1 text-lg font-extrabold" type="number" min="0" step="1" inputmode="numeric"></label><label class="block"><span class="label">Investment structure</span><select id="scaleInvestmentType" class="input mt-1"><option value="equity">Equity investment</option><option value="loan">Term loan</option><option value="revenueShare">Revenue-share financing</option></select><span class="mt-2 block text-xs text-zinc-500">Select a structure to recalculate investor payments, the return timeline, and proposed terms.</span></label></div></div>
+                  <div id="scaleDecisionBanner" class="rounded-lg border p-4"></div>
+                  <div id="scaleInvestmentTermsPlan" class="panel overflow-hidden"></div>
                   <div class="panel overflow-x-auto"><table class="w-full text-sm"><thead class="bg-zinc-50 text-left"><tr><th class="p-3">Investment component</th><th class="p-3 text-right">Quantity / basis</th><th class="p-3 text-right">Amount</th></tr></thead><tbody id="scaleInvestmentTable"></tbody></table></div>
-                  <div class="panel p-4"><h3 class="font-extrabold">Breeding-unit scenarios</h3><p class="mt-1 text-xs text-zinc-500">Total funding required for each number of breeding units.</p><div id="scaleScenarioLadder" class="mt-3 overflow-x-auto"></div></div>
+                  <div class="panel p-4"><h3 class="font-extrabold">Complete production-setup scenarios</h3><p class="mt-1 text-xs text-zinc-500">Each setup includes breeding capacity, feeding/grow-out space, trays and racks, harvesting, and matched drying capacity.</p><div id="scaleScenarioLadder" class="mt-3 overflow-x-auto"></div></div>
                 </div>
                 <div data-scale-panel="capacity" role="tabpanel" class="hidden space-y-4">
                   <div id="scaleCapacityKpis" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"></div>
                   <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Bottleneck analysis</h3><p class="mt-1 text-xs text-zinc-500">Resources are ranked by capacity utilization. The highest utilization is the first operational constraint.</p></div><div id="scaleBottleneckAnalysis" class="divide-y text-sm"></div></div>
                   <div class="panel p-4"><h3 class="font-extrabold">Capacity calculation</h3><div id="scaleCapacityFormula" class="mt-3 space-y-2 text-sm"></div></div>
                 </div>
+                <div data-scale-panel="sales" role="tabpanel" class="hidden space-y-4">
+                  <div id="scaleSalesActualsStatus" class="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-950">Loading the live GRUBZ product catalogue and current investment plan…</div>
+                  <div id="scaleSalesKpis" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"></div>
+                  <div class="space-y-4"><div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Monthly retail sales requirements</h3><p class="mt-1 text-xs text-zinc-500">Kilograms of dried larvae and frass required together to cover operations and the selected investor payment.</p></div><div id="scaleSalesRequirements" class="divide-y text-sm"></div></div><div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">24-month sales prediction</h3><p class="mt-1 text-xs text-zinc-500">Dried-larvae and frass demand grow independently from their starting kilogram assumptions and are constrained by each output's available capacity.</p></div><div id="scaleSalesForecast" class="overflow-x-auto"></div></div></div>
+                  <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Real GRUBZ product requirements</h3><p class="mt-1 text-xs text-zinc-500">SKU-by-SKU capacity and sales required under the current production and investment plan.</p></div><div id="scaleSalesProductMix" class="overflow-x-auto"></div></div>
+                  <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Historical comparison · July to November</h3><p class="mt-1 text-xs text-zinc-500">Actual sales are shown for comparison and no longer overwrite the plan.</p></div><div id="scaleSalesActualMonths" class="overflow-x-auto"></div></div>
+                </div>
                 <div data-scale-panel="workforce" role="tabpanel" class="hidden space-y-4">
                   <div id="scaleWorkforceKpis" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"></div>
                   <div class="grid gap-4 xl:grid-cols-2"><div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Monthly recurring costs</h3></div><div id="scaleRecurringCosts" class="divide-y text-sm"></div></div><div class="panel p-4"><h3 class="font-extrabold">Staffing calculation</h3><div id="scaleStaffingFormula" class="mt-3 space-y-2 text-sm"></div></div></div>
+                </div>
+                <div data-scale-panel="site" role="tabpanel" class="hidden space-y-4">
+                  <div id="scaleSiteKpis" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"></div>
+                  <div class="grid gap-4 xl:grid-cols-2">
+                    <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Facility requirement</h3><p class="mt-1 text-xs text-zinc-500">Planning allowances for production, processing, storage, circulation, hygiene zoning, and dispatch.</p></div><div id="scaleFacilityPlan" class="divide-y text-sm"></div></div>
+                    <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Utilities & reliability</h3><p class="mt-1 text-xs text-zinc-500">Monthly costs that are commonly missed in equipment-only models.</p></div><div id="scaleUtilityPlan" class="divide-y text-sm"></div></div>
+                  </div>
+                  <div class="panel overflow-x-auto"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Trays, shelving & production-support equipment</h3><p class="mt-1 text-xs text-zinc-500">Quantity-driven startup equipment included in the investment requirement.</p></div><table class="w-full min-w-[700px] text-sm"><thead><tr><th class="p-3 text-left">Item</th><th class="p-3 text-right">Quantity</th><th class="p-3 text-right">Unit cost / basis</th><th class="p-3 text-right">Capex</th></tr></thead><tbody id="scaleSupportEquipment"></tbody></table></div>
+                  <div class="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950"><strong>Before selecting a site:</strong> confirm three-phase power and peak load, ventilation and heat rejection, drainage and washable surfaces, clean/dirty zoning, pest exclusion, fire protection, vehicle access, odor/noise limits, water quality, wastewater route, and room for maintenance access and future expansion.</div>
+                </div>
+                <div data-scale-panel="scenarios" role="tabpanel" class="hidden space-y-4">
+                  <div><h3 class="text-lg font-extrabold">Conservative, base and upside cases</h3><p class="text-sm text-zinc-500">Compare the headline economics first. Open the controls or monthly schedule only when you need the detail.</p></div>
+                  <div id="scaleScenarioCaseCards" class="grid gap-4 lg:grid-cols-3"></div>
+                  <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Cumulative cash comparison</h3><p class="mt-1 text-xs text-zinc-500">Month 1 starts with setup. Commercial production follows commissioning, and customer cash arrives after the collection period.</p></div><div id="scaleScenarioCashChart" class="overflow-x-auto bg-white p-3"></div></div>
+                  <div class="flex flex-wrap gap-2" role="tablist" aria-label="Selected scenario case"><button class="btn-soft" type="button" data-scenario-case="conservative">Conservative</button><button class="btn" type="button" data-scenario-case="base">Base</button><button class="btn-soft" type="button" data-scenario-case="upside">Upside</button></div>
+                  <details class="panel overflow-hidden"><summary class="cursor-pointer bg-zinc-50 px-4 py-3 font-extrabold">Edit case drivers</summary><div class="p-4"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><p class="text-sm text-zinc-500">Base follows the main assumptions. Conservative and upside values are explicit overrides.</p><button id="scaleScenarioReset" class="btn-soft" type="button">Reset recommended cases</button></div><div id="scaleScenarioDriverEditor" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"></div></div></details>
+                  <details class="panel overflow-hidden"><summary class="cursor-pointer bg-zinc-50 px-4 py-3 font-extrabold">Monthly forecast</summary><div id="scaleScenarioMonthlyForecast" class="overflow-x-auto"></div></details>
+                  <details class="panel overflow-hidden"><summary class="cursor-pointer bg-zinc-50 px-4 py-3 font-extrabold">Funding and cash calculation</summary><div id="scaleScenarioFundingDetail" class="divide-y text-sm"></div></details>
+                </div>
+                <div data-scale-panel="roadmap" role="tabpanel" class="hidden space-y-4">
+                  <div id="scaleRoadmapKpis" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"></div>
+                  <div class="grid gap-4 xl:grid-cols-2">
+                    <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Indicative implementation sequence</h3><p class="mt-1 text-xs text-zinc-500">Parallelize permits, procurement, and site work; commission only after utilities and controls are verified.</p></div><div id="scaleRoadmapTimeline" class="divide-y text-sm"></div></div>
+                    <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Investment-gate checklist</h3><p class="mt-1 text-xs text-zinc-500">Evidence to collect before committing capital.</p></div><div id="scaleReadinessChecklist" class="divide-y text-sm"></div></div>
+                  </div>
+                  <div class="panel p-4"><h3 class="font-extrabold">Operational risks to validate</h3><div id="scaleRiskRegister" class="mt-3 grid gap-3 md:grid-cols-2"></div></div>
                 </div>
                 <p id="scalePlanningStatus" class="text-sm text-zinc-500" role="status" aria-live="polite"></p>
               </section>
@@ -2883,6 +2944,9 @@
                 <label class="label" for="p_weight">Weight grams</label>
                 <input id="p_weight" class="input" type="number" step="1">
               </div>
+	              <div class="sm:col-span-2 border-t border-zinc-200 pt-3" data-product-editor-group="inventory"><h3 class="font-extrabold text-sm">Scale-planning components</h3><p class="mt-1 text-xs text-zinc-500">Enter the material contained in one sellable unit. Bundles can consume both production streams.</p></div>
+	              <div data-product-editor-group="inventory"><label class="label" for="p_driedLarvaeGrams">Dried larvae per unit (g)</label><input id="p_driedLarvaeGrams" class="input" type="number" min="0" step="1"></div>
+	              <div data-product-editor-group="inventory"><label class="label" for="p_frassGrams">Frass per unit (g)</label><input id="p_frassGrams" class="input" type="number" min="0" step="1"></div>
 	              <div data-product-editor-group="inventory">
 	                <label class="label" for="p_inventoryPool">Inventory pool</label>
 	                <select id="p_inventoryPool" class="input"><option value="">Independent product stock</option></select>
@@ -3428,6 +3492,10 @@
 	              <input id="o_shippingDate" class="input" type="date">
 	              <p class="mt-1 text-xs text-zinc-500">Saved with Save order. It can be changed after a BOX NOW voucher has been created.</p>
 	            </div>
+	            <label class="flex items-center gap-3 rounded-md border border-amber-200 bg-amber-50 p-3 sm:col-span-2">
+	              <input id="o_googleReviewAdded" class="h-4 w-4" type="checkbox">
+	              <span><span class="block font-bold text-amber-950">Added Google Review</span><span class="block text-xs text-amber-800">Marks this order and customer as eligible for the one-time Google review reward.</span></span>
+	            </label>
 	            <div>
 	              <label class="label" for="o_tracking">Tracking number</label>
 	              <input id="o_tracking" class="input">
@@ -3909,6 +3977,7 @@
 	          <p class="text-xs text-zinc-500">Available fields: {greeting} {customerName} {customerEmail} {customerPhone} {coupon} {grubz_url}</p>
 	          <p id="bulkEmailMsg" class="text-sm" role="status" aria-live="polite"></p>
 	          <div class="flex justify-end gap-2">
+	            <button id="sendBulkEmailTestBtn" class="btn-soft" type="button">Send test to info@grubz.gr</button>
 	            <button id="sendBulkEmailBtn" class="btn" type="button">Send email</button>
 	          </div>
 	        </section>
@@ -4020,6 +4089,7 @@
     <script src="/console/profit-calculator.js"></script>
     <script src="/console/profit-calculator-ui.js"></script>
     <script src="/console/profit-data-app.js"></script>
+    <script src="/console/scale-planning-sheets.js"></script>
     <script src="/console/scale-planning.js"></script>
     <script>
       if (!firebase.apps.length && window.GRUBZ_FIREBASE_CONFIG) {
@@ -4085,6 +4155,7 @@
 	      let coupons = [];
 	      let orders = [];
 	      let ordersNextCursor = null;
+	      let deliveryDaysSortDirection = "";
 	      let analyticsOrderRows = [];
 	      let analyticsOrdersLoaded = false;
 		      let feedbackRows = [];
@@ -4136,6 +4207,7 @@
 	      let selectedCustomer = null;
 	      let selectedCustomerKeys = new Set();
 	      let selectedOrderIds = new Set();
+	      let bulkEmailRecipientOverride = null;
 	      let selectedChatConversation = null;
 	      let collaborations = [];
 	      let selectedCollaborationId = "";
@@ -4206,6 +4278,7 @@
 	      };
 	      let orderEmailSettings = { placeholders:defaultEmailPlaceholders, templates:[] };
 		      let boxNowSettings = { activeEnvironment:"stage", webhookEnvironment:"stage", environments:{} };
+		      let boxNowSettingsLoaded = false;
 		      let acsSettings = { activeEnvironment:"test", environments:{} };
 	      let marketingSettings = { firstOrderOffer:{ enabled:true, couponCode:"WELCOME10" } };
 	      let chatbotSettings = {
@@ -5003,7 +5076,10 @@
 	        const { query = "", ...requestOptions } = options;
 	        return api(`/adminGrubzExpenses${query}`, requestOptions);
 	      };
-	      window.grubzScalePlanningApi = (options = {}) => api("/adminSettings", options);
+	      window.grubzScalePlanningApi = (options = {}) => {
+	        const { baseUrl = LOCAL_HOSTS.has(location.hostname) ? FUNCTION_API_BASE : API_BASE, ...requestOptions } = options;
+	        return api("/adminSettings", { ...requestOptions, baseUrl });
+	      };
 	      window.dispatchEvent(new Event("grubz-profit-api-ready"));
 
       async function chatAdminApi(path, options = {}){
@@ -5132,7 +5208,7 @@
 	      const marketingTabStorageKey = "grubz_marketing_tab";
 	      const sidebarCollapsedStorageKey = "grubz_console_sidebar_collapsed";
 	      const sectionRoutes = {
-	        analytics:"analytics", profitCalculator:"profit-calculator", scalePlanning:"scale-planning", orders:"orders", products:"products", customers:"customers",
+	        analytics:"analytics", profitCalculator:"profit-calculator", scalePlanning:"scale-planning/overview", orders:"orders", products:"products", customers:"customers",
 	        social:"marketing/calendar", collaborations:"marketing/collaborations", newsletter:"marketing/newsletter", coupons:"marketing/coupons", feedback:"marketing/feedback",
 	        emailHistory:"marketing/email-history", messages:"messages", uxAnalytics:"ux-analytics", integrations:"integrations",
 	      };
@@ -5244,6 +5320,7 @@
 	      }
 	      function savedConsoleSection(){
 	        const route = location.pathname.replace(/^\/console\/?/, "").replace(/\/$/, "");
+	        if (route === "scale-planning" || route.startsWith("scale-planning/")) return "scalePlanning";
 	        if (routeSections[route]) return routeSections[route];
 	        const saved = localStorage.getItem(consoleTabStorageKey);
 	        if (["boxnow", "settings", "settingsGroup"].includes(saved)) return "integrations";
@@ -5254,6 +5331,7 @@
 	        if (sectionLoadPromises.has(section)) return sectionLoadPromises.get(section);
 	        const task = (async () => {
 	          if (section === "analytics") return Promise.all([loadAnalyticsOrders(), loadUxAnalytics(), loadFeedback()]);
+	          if (section === "scalePlanning") return Promise.all([loadAnalyticsOrders(),loadProducts()]).then(()=>publishScalePlanningRetailActuals());
 	          if (section === "orders") {
 	            const [ordersResult, settingsResult, chatResult] = await Promise.allSettled([
 	              loadOrders(),
@@ -5343,9 +5421,17 @@
 	          if (marketingSections.includes(active)) localStorage.setItem(marketingTabStorageKey, active);
 	        }
 	        if (options.updateUrl !== false) {
+	          const scalePlanningRoutes = new Set(["overview","assumptions","investment","sales","capacity","workforce","site","roadmap"]);
+	          const currentScalePlanningRoute = location.pathname.replace(/^\/console\/scale-planning\/?/, "").replace(/\/$/, "");
+	          const savedScalePlanningRoute = localStorage.getItem("grubz_scale_planning_tab") || "overview";
+	          const scalePlanningRoute = scalePlanningRoutes.has(currentScalePlanningRoute)
+	            ? currentScalePlanningRoute
+	            : (scalePlanningRoutes.has(savedScalePlanningRoute) ? savedScalePlanningRoute : "overview");
 	          const route = active === "social"
 	            ? `marketing/${marketingWorkspaceRoutes[activeMarketingWorkspaceTab] || "calendar"}`
-	            : sectionRoutes[active] || "analytics";
+	            : active === "scalePlanning"
+	              ? `scale-planning/${scalePlanningRoute}`
+	              : sectionRoutes[active] || "analytics";
 	          const nextPath = `/console/${route}/`;
 	          if (location.pathname !== nextPath) {
 	            const method = options.replaceUrl ? "replaceState" : "pushState";
@@ -5755,7 +5841,7 @@
 	        selectedCustomerKeys.clear();
 	        renderCustomers();
 	      });
-	      $("emailSelectedCustomersBtn").addEventListener("click", openBulkEmailModal);
+	      $("emailSelectedCustomersBtn").addEventListener("click", () => openBulkEmailModal());
 	      $("customerEmailHistoryBtn").addEventListener("click", openCustomerEmailHistory);
 	      $("emailHistorySearch").addEventListener("input", renderEmailHistory);
 	      $("emailHistoryStatus").addEventListener("change", renderEmailHistory);
@@ -5764,10 +5850,15 @@
 	        if (button) openEmailHistoryBody(emailHistoryRows.find(row => row.id === button.dataset.viewEmail));
 	      });
 	      $("closeEmailHistoryBodyModal").addEventListener("click", () => closeModal("emailHistoryBodyModal"));
-	      $("sendBulkEmailBtn").addEventListener("click", sendBulkCustomerEmail);
+	      $("sendBulkEmailBtn").addEventListener("click", () => sendBulkCustomerEmail(false));
+	      $("sendBulkEmailTestBtn").addEventListener("click", () => sendBulkCustomerEmail(true));
 	      $("bulkEmailTemplate").addEventListener("change", applyBulkEmailTemplate);
 	      $("bulkEmailLanguage").addEventListener("change", applyBulkEmailTemplate);
 	      $("orderSearch").addEventListener("input", renderOrders);
+	      $("sortDeliveryDaysBtn").addEventListener("click", () => {
+	        deliveryDaysSortDirection = deliveryDaysSortDirection === "asc" ? "desc" : "asc";
+	        renderOrders();
+	      });
 	      $("clearOrderSearchBtn").addEventListener("click", () => {
 	        $("orderSearch").value = "";
 	        renderOrders();
@@ -5781,7 +5872,9 @@
 	        selectedOrderIds.clear();
 	        renderOrders();
 	      });
-	      $("emailSelectedReceiptsBtn").addEventListener("click", emailSelectedReceipts);
+	      $("emailSelectedReceiptsBtn").addEventListener("click", () => openBulkEmailModal(selectedOrderEmailRecipients()));
+	      $("emailSelectedReceiptsToAdminBtn").addEventListener("click", emailSelectedReceipts);
+	      $("sendGoogleReviewRewardsBtn").addEventListener("click", sendSelectedGoogleReviewRewards);
 	      $("deleteSelectedOrdersBtn").addEventListener("click", deleteSelectedOrders);
 
       async function loadProducts(){
@@ -6097,6 +6190,8 @@
         $("p_bestForEl").value = (Array.isArray(p.bestForEl) ? p.bestForEl : []).join(", ");
 	        $("p_amount").value = p.amount ?? 0;
 	        $("p_weight").value = p.weightGrams ?? 0;
+	        $("p_driedLarvaeGrams").value = p.components?.driedLarvaeGrams ?? p.driedLarvaeGrams ?? 0;
+	        $("p_frassGrams").value = p.components?.frassGrams ?? p.frassGrams ?? 0;
 	        renderProductInventoryPoolSelect(p.inventoryPoolId || "");
 	        $("p_parcelHeight").value = p.parcel?.heightCm || "";
 	        $("p_parcelWidth").value = p.parcel?.widthCm || "";
@@ -6165,6 +6260,10 @@
             bestForEl: $("p_bestForEl").value.split(",").map(tag => tag.trim()).filter(Boolean),
             amount: Number($("p_amount").value || 0),
             weightGrams: Number($("p_weight").value || 0),
+            components: {
+              driedLarvaeGrams: Number($("p_driedLarvaeGrams").value || 0),
+              frassGrams: Number($("p_frassGrams").value || 0),
+            },
             inventoryPoolId: $("p_inventoryPool").value,
             parcel: {
               heightCm: Number($("p_parcelHeight").value || 0),
@@ -6746,6 +6845,7 @@
 	          }
 	          analyticsOrderRows = [...loaded.values()];
 	          analyticsOrdersLoaded = true;
+	          publishScalePlanningRetailActuals();
 	          renderAnalytics();
 	        } catch (err) {
 	          analyticsOrderRows = [];
@@ -6753,6 +6853,38 @@
 	          setMsg("analyticsMsg", err.message || "Order analytics could not load", false);
 	          throw err;
 	        }
+	      }
+
+	      function publishScalePlanningRetailActuals(){
+	        const eligible = (analyticsOrdersLoaded ? analyticsOrderRows : orders).filter(order => {
+	          if (orderIsCancelled(order) || isNoPaymentRequiredOrder(order)) return false;
+	          const payment = statusKey(order.paymentStatus || order.status || "");
+	          const fulfillment = statusKey(order.fulfillmentStatus || "");
+	          return ["paid","succeeded","complete","cash_on_delivery_pending"].includes(payment) || ["shipped","delivered"].includes(fulfillment);
+	        }).map(order => ({ order, date:firstDateFromValues(order.createdAt,order.updatedAt,order.paidAt,order.completedAt) })).filter(entry=>entry.date && entry.date.getMonth()>=6 && entry.date.getMonth()<=10);
+	        const years=[...new Set(eligible.map(entry=>entry.date.getFullYear()))].sort((a,b)=>b-a);
+	        const year=years[0] || null;
+	        const months=year?Array.from({length:5},(_,index)=>({month:index+7,label:new Date(year,index+6,1).toLocaleString(undefined,{month:"long"}),orders:0,units:0,revenueCents:0,weightKg:0})):[];
+	        const productMap=new Map();
+	        eligible.filter(entry=>year&&entry.date.getFullYear()===year).forEach(({order,date})=>{
+	          const month=months[date.getMonth()-6];
+	          month.orders+=1;
+	          (Array.isArray(order.items)?order.items:[]).forEach(item=>{
+	            const quantity=Math.max(1,Number(item.quantity||item.qty||1));
+	            const totalAmount=Number(item.totalAmount);
+	            const revenueCents=Number.isFinite(totalAmount)&&totalAmount>0?totalAmount:Number(item.unitAmount||0)*quantity;
+	            const weightKg=itemKgSold(item);
+	            const name=orderItemDisplayName(item);
+	            month.units+=quantity; month.revenueCents+=revenueCents; month.weightKg+=weightKg;
+	            const current=productMap.get(name)||{name,units:0,revenueCents:0,weightKg:0};
+	            current.units+=quantity; current.revenueCents+=revenueCents; current.weightKg+=weightKg; productMap.set(name,current);
+	          });
+	        });
+	        const soldProducts=[...productMap.values()].sort((a,b)=>b.units-a.units);
+	        const catalogProducts=Array.isArray(products)?[...products]:[];
+	        const actuals={year,months,products:soldProducts,catalogProducts:catalogProducts.filter(product=>product&&product.active!==false&&Number(product.amount||0)>0),orders:months.reduce((s,m)=>s+m.orders,0),units:months.reduce((s,m)=>s+m.units,0),revenueCents:months.reduce((s,m)=>s+m.revenueCents,0),weightKg:months.reduce((s,m)=>s+m.weightKg,0)};
+	        window.grubzScalePlanningRetailActuals=actuals;
+	        window.dispatchEvent(new CustomEvent("grubz:scale-planning-retail-actuals",{detail:actuals}));
 	      }
 
 	      async function loadNewsletter(){
@@ -7110,6 +7242,12 @@
 	          setMsg("chatAdminMsg", "Loading messages...");
 	          const qs = conversationId ? `?limit=500&conversationId=${encodeURIComponent(conversationId)}` : "?limit=500";
 	          const data = await chatAdminApi(`/adminChat${qs}`);
+	          const previousOrderChatState = JSON.stringify(chatConversations.map(conversation => [
+	            conversation.id,
+	            Number(conversation.unreadAdmin || 0),
+	            String(conversation.customer?.uid || ""),
+	            normalizedCustomerEmail(conversation.customer?.email),
+	          ]));
 	          chatConversations = data.conversations || [];
 	          if (conversationId) {
 	            chatConversations = chatConversations.map(conversation => conversation.id === conversationId
@@ -7125,7 +7263,13 @@
 	          }
 	          renderChatConversationList();
 	          renderChatAdminMessages();
-	          if (orders.length) renderOrders();
+	          const nextOrderChatState = JSON.stringify(chatConversations.map(conversation => [
+	            conversation.id,
+	            Number(conversation.unreadAdmin || 0),
+	            String(conversation.customer?.uid || ""),
+	            normalizedCustomerEmail(conversation.customer?.email),
+	          ]));
+	          if (orders.length && previousOrderChatState !== nextOrderChatState) renderOrders();
 	          updateTabBadges();
 	          if (currentConsoleSection === "messages") await markMessagesRead();
 	          setMsg("chatAdminMsg", chatConversations.length ? `${chatConversations.length} conversations loaded` : "No conversations found");
@@ -8764,10 +8908,14 @@
 	            orderEmailSettings = { ...orderEmailSettings, templates:[...orderEmailSettings.templates, defaultBoxNowReturnedTemplate] };
 	          }
 	          boxNowSettings = data.boxNow || boxNowSettings;
+	          boxNowSettingsLoaded = Boolean(data.boxNow);
 	          acsSettings = data.acs || acsSettings;
 	          marketingSettings = data.marketing || marketingSettings;
 	          chatbotSettings = data.chatbot || chatbotSettings;
 	          renderSettings();
+	          if (selectedOrder) {
+	            $("createBoxNowShipmentBtn").disabled = Boolean(selectedOrder.boxNowShipment?.deliveryRequestId);
+	          }
 	          setMsg("settingsMsg", "Settings loaded");
 	        } catch (err) {
 	          setMsg("settingsMsg", err.message || apiUnavailableMessage("Settings"), false);
@@ -10460,6 +10608,28 @@
 	        return recipients;
 	      }
 
+	      function selectedOrderEmailRecipients(){
+	        const recipients = [];
+	        const seen = new Set();
+	        orders.filter(order => selectedOrderIds.has(order.id)).forEach(order => {
+	          const email = String(customerEmailForOrderPreview(order) || "").trim().toLowerCase();
+	          if (!email || seen.has(email)) return;
+	          seen.add(email);
+	          recipients.push({
+	            key: String(order.customer?.uid || email),
+	            uid: String(order.customer?.uid || ""),
+	            email,
+	            name: String(order.customer?.name || order.shipping?.name || ""),
+	            phone: String(order.customer?.phone || order.shipping?.phone || ""),
+	          });
+	        });
+	        return recipients;
+	      }
+
+	      function activeBulkEmailRecipients(){
+	        return Array.isArray(bulkEmailRecipientOverride) ? bulkEmailRecipientOverride : selectedCustomerRecipients();
+	      }
+
 	      function renderCustomerBulkState(){
 	        const recipients = selectedCustomerRecipients();
 	        const selectedCount = selectedCustomerKeys.size;
@@ -10659,8 +10829,9 @@
 			          status: $("o_status").value.trim(),
 			          paymentStatus: $("o_paymentStatus").value,
 			          fulfillmentStatus: $("o_fulfillment").value,
-			          invoiceReceiptIssued: $("o_invoiceReceiptIssued").checked,
-			          aadeInvoiceReceiptId: $("o_aadeInvoiceReceiptId").value.trim(),
+		          invoiceReceiptIssued: $("o_invoiceReceiptIssued").checked,
+		          aadeInvoiceReceiptId: $("o_aadeInvoiceReceiptId").value.trim(),
+		          googleReviewAdded: $("o_googleReviewAdded").checked,
 	          deliveredAt: $("o_deliveredAt").value || null,
 	          shippingDate: $("o_shippingDate").value || null,
 		          sendFulfillmentEmail,
@@ -10910,8 +11081,9 @@
 	        openModal("fulfillmentEmailPreviewModal");
 	      }
 
-	      function openBulkEmailModal(){
-	        const recipients = selectedCustomerRecipients();
+	      function openBulkEmailModal(recipientOverride = null){
+	        bulkEmailRecipientOverride = Array.isArray(recipientOverride) ? recipientOverride : null;
+	        const recipients = activeBulkEmailRecipients();
 	        if (!recipients.length) return setMsg("customerMsg", "Select at least one customer with an email address.", false);
 	        renderBulkEmailTemplateOptions();
 	        renderBulkEmailCouponOptions();
@@ -10927,8 +11099,8 @@
 	        setTimeout(() => $("bulkEmailSubject").focus(), 0);
 	      }
 
-	      async function sendBulkCustomerEmail(){
-	        const recipients = selectedCustomerRecipients();
+	      async function sendBulkCustomerEmail(testOnly = false){
+	        const recipients = activeBulkEmailRecipients();
 	        if (!recipients.length) return setMsg("bulkEmailMsg", "Select at least one customer with an email address.", false);
 	        const subject = $("bulkEmailSubject").value.trim();
 	        const body = $("bulkEmailBody").value.trim();
@@ -10942,30 +11114,38 @@
 	          $("bulkEmailBody").focus();
 	          return setMsg("bulkEmailMsg", "Customer emails cannot use order placeholders. Choose a customer template or remove order placeholders.", false);
 	        }
-	        if (!confirm(`Send this email to ${recipients.length} customer${recipients.length === 1 ? "" : "s"}?`)) return;
+	        if (!testOnly && !confirm(`Send this email to ${recipients.length} customer${recipients.length === 1 ? "" : "s"}?`)) return;
 	        try {
 	          $("sendBulkEmailBtn").disabled = true;
-	          setMsg("bulkEmailMsg", "Sending email...");
+	          $("sendBulkEmailTestBtn").disabled = true;
+	          setMsg("bulkEmailMsg", testOnly ? "Sending test to info@grubz.gr..." : "Sending email...");
 	          const result = await api("/adminCustomers", {
 	            method: "POST",
-	            body: JSON.stringify({ action: "sendEmail", recipients, subject, body, coupon: couponCode, language: $("bulkEmailLanguage").value }),
+	            body: JSON.stringify({ action: testOnly ? "sendTestEmail" : "sendEmail", recipients, subject, body, coupon: couponCode, language: $("bulkEmailLanguage").value }),
 	          });
-	          const summary = `${result.sent || 0} sent, ${result.skipped || 0} skipped, ${result.failed || 0} failed`;
+	          const summary = testOnly && result.sent ? "Test sent to info@grubz.gr" : `${result.sent || 0} sent, ${result.skipped || 0} skipped, ${result.failed || 0} failed`;
 	          const firstError = Array.isArray(result.results)
 	            ? result.results.find(item => item.error)?.error || ""
 	            : "";
 	          const detail = firstError ? `${summary}: ${firstError}` : summary;
 	          setMsg("bulkEmailMsg", detail, !result.failed);
 	          setMsg("customerMsg", detail, !result.failed);
-	          if (!result.failed) {
-	            selectedCustomerKeys.clear();
-	            renderCustomers();
+	          if (!testOnly && !result.failed) {
+	            if (Array.isArray(bulkEmailRecipientOverride)) {
+	              selectedOrderIds.clear();
+	              bulkEmailRecipientOverride = null;
+	              renderOrders();
+	            } else {
+	              selectedCustomerKeys.clear();
+	              renderCustomers();
+	            }
 	            setTimeout(() => closeModal("bulkEmailModal"), 700);
 	          }
 	        } catch (err) {
 	          setMsg("bulkEmailMsg", err.message || "Bulk email failed", false);
 	        } finally {
 	          $("sendBulkEmailBtn").disabled = false;
+	          $("sendBulkEmailTestBtn").disabled = false;
 	        }
 	      }
 
@@ -11467,11 +11647,19 @@
 
 	      function filteredOrders(){
 	        const query = ($("orderSearch")?.value || "").trim().toLowerCase();
-	        if (!query) return orders;
 	        const terms = query.split(/\s+/).filter(Boolean);
-	        return orders.filter(order => {
+	        const filtered = terms.length ? orders.filter(order => {
 	          const text = orderSearchText(order);
 	          return terms.every(term => text.includes(term));
+	        }) : [...orders];
+	        if (!deliveryDaysSortDirection) return filtered;
+	        return filtered.sort((a, b) => {
+	          const aDays = orderDeliveryDays(a);
+	          const bDays = orderDeliveryDays(b);
+	          if (aDays === null && bDays === null) return 0;
+	          if (aDays === null) return 1;
+	          if (bDays === null) return -1;
+	          return deliveryDaysSortDirection === "asc" ? aDays - bDays : bDays - aDays;
 	        });
 	      }
 
@@ -12311,6 +12499,23 @@
 	        return [order.status, order.fulfillmentStatus].some(value => ["cancelled", "canceled"].includes(statusKey(value || "")));
 	      }
 
+	      function orderGoogleReviewBadge(order = {}){
+	        if (order.googleReviewAdded !== true) return "";
+	        const rewarded = Boolean(order.googleReviewRewardSentAt);
+	        return `<span class="inline-flex rounded-full border px-2 py-0.5 text-xs font-bold ${rewarded ? "border-emerald-300 bg-emerald-50 text-emerald-800" : "border-amber-300 bg-amber-50 text-amber-900"}">${rewarded ? "Google review rewarded" : "Added Google Review"}</span>`;
+	      }
+
+	      function orderDeliveryDays(order = {}){
+	        if (statusKey(order.fulfillmentStatus || "") !== "delivered") return null;
+	        const createdAt = dateFromValue(order.createdAt);
+	        const deliveredAt = dateFromValue(order.deliveredAt);
+	        if (!createdAt || !deliveredAt) return null;
+	        if (deliveredAt < createdAt) return null;
+	        const createdDay = Date.UTC(createdAt.getFullYear(), createdAt.getMonth(), createdAt.getDate());
+	        const deliveredDay = Date.UTC(deliveredAt.getFullYear(), deliveredAt.getMonth(), deliveredAt.getDate());
+	        return Math.round((deliveredDay - createdDay) / 86400000);
+	      }
+
 	      function orderCancelledIcon(order = {}){
 	        if (!orderIsCancelled(order)) return "";
 	        return `<span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-zinc-600 bg-zinc-200 text-zinc-800 ring-2 ring-zinc-300" aria-label="Cancelled — no attention required" title="Cancelled — no attention required"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"></path></svg></span>`;
@@ -12333,6 +12538,8 @@
 
 	      function renderOrders(){
 	        const visibleOrders = filteredOrders();
+	        $("deliveryDaysHeader").setAttribute("aria-sort", deliveryDaysSortDirection === "asc" ? "ascending" : deliveryDaysSortDirection === "desc" ? "descending" : "none");
+	        $("deliveryDaysSortIcon").textContent = deliveryDaysSortDirection === "asc" ? "↑" : deliveryDaysSortDirection === "desc" ? "↓" : "↕";
 	        const preparation = openOrderPreparationSummary(visibleOrders);
 	        const operationalSummary = ` · ${preparation.notShippedCount} order${preparation.notShippedCount === 1 ? "" : "s"} not shipped · To prepare: Happy Chicken ${formatKg(preparation.kilograms.happyChicken)} · TerraGrub ${formatKg(preparation.kilograms.terragrub)}`;
 	        const soldOrders = orders.filter(order => {
@@ -12357,13 +12564,13 @@
 	        selectedOrderIds = new Set([...selectedOrderIds].filter(id => orders.some(order => order.id === id)));
 	        updateOrderSelectionActions();
 	        if (!orders.length) {
-	          $("ordersTable").innerHTML = `<tr><td class="p-3 text-zinc-500" colspan="5">No orders to display.</td></tr>`;
+	          $("ordersTable").innerHTML = `<tr><td class="p-3 text-zinc-500" colspan="6">No orders to display.</td></tr>`;
 	          $("orderSearchMsg").textContent = `0 orders shown${operationalSummary}`;
 	          scheduleOrderAnalyticsRender();
 	          return;
 	        }
 	        if (!visibleOrders.length) {
-	          $("ordersTable").innerHTML = `<tr><td class="p-3 text-zinc-500" colspan="5">No orders match your search.</td></tr>`;
+	          $("ordersTable").innerHTML = `<tr><td class="p-3 text-zinc-500" colspan="6">No orders match your search.</td></tr>`;
 	          $("orderSearchMsg").textContent = `0 of ${orders.length} orders shown${operationalSummary}`;
 	          scheduleOrderAnalyticsRender();
 	          return;
@@ -12404,8 +12611,9 @@
 	              </div>
 	              ${orderCouponCode(o) ? `<div class="mt-1 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800">Coupon: ${esc(orderCouponCode(o))}</div>` : ""}
 	              ${orderCampaignName(o) ? `<div class="mt-1 block truncate text-xs font-semibold text-blue-700" title="Ad campaign: ${esc(orderCampaignName(o))}">Campaign: ${esc(orderCampaignName(o))}</div>` : ""}
-            </td>
+	            </td>
 	            <td class="order-created-cell p-3 text-center text-xs text-zinc-600" data-label="Created">${esc(ts(o.createdAt) || "-")}</td>
+	            <td class="order-delivery-time-cell p-3 text-center text-xs font-semibold text-zinc-700" data-label="Delivery days" title="${statusKey(o.fulfillmentStatus || "") === "delivered" && o.deliveredAt ? `Delivered ${esc(ts(o.deliveredAt))}` : ""}">${orderDeliveryDays(o) ?? "-"}</td>
 	            <td class="order-status-cell p-3" data-label="Status">
 	              ${orderProductsHtml(o)}
 	              ${(() => {
@@ -12416,7 +12624,7 @@
 	                ].filter(Boolean);
 	                return capsules.length ? `<div class="order-product-list mb-2">${capsules.join("")}</div>` : "";
 	              })()}
-	              <div class="order-status-list">${orderStatusBadge(o.status)}${paymentStatusBadge(o.paymentStatus || o.status || "pending_payment")}${fulfillmentStatusBadge(o.fulfillmentStatus || "new")}${orderHandlingBadge(o)}${orderCreatorKitBadge(o)}${orderBoxNowShipmentBadge(o)}${orderBoxNowReviewBadge(o)}${orderBoxNowExceptionBadge(o)}</div>
+	              <div class="order-status-list">${orderStatusBadge(o.status)}${paymentStatusBadge(o.paymentStatus || o.status || "pending_payment")}${fulfillmentStatusBadge(o.fulfillmentStatus || "new")}${orderGoogleReviewBadge(o)}${orderHandlingBadge(o)}${orderCreatorKitBadge(o)}${orderBoxNowShipmentBadge(o)}${orderBoxNowReviewBadge(o)}${orderBoxNowExceptionBadge(o)}</div>
 	            </td>
 	            <td class="order-invoice-cell p-3 text-center" data-label="Invoice">
 	              <label class="inline-flex items-center gap-2 text-xs font-semibold">
@@ -12432,16 +12640,29 @@
 
 	      function updateOrderSelectionActions(){
 	        const count = selectedOrderIds.size;
+	        const emailRecipientCount = selectedOrderEmailRecipients().length;
 	        $("downloadSelectedOrdersPdfBtn").disabled = count === 0;
 	        $("downloadSelectedOrdersPdfBtn").setAttribute("aria-label", count ? `Download ${count} selected orders as PDF` : "Download selected orders as PDF");
 	        $("downloadSelectedOrdersPdfCount").textContent = count || "";
 	        $("downloadSelectedBoxNowLabelsBtn").disabled = count === 0;
 	        $("downloadSelectedBoxNowLabelsBtn").setAttribute("aria-label", count ? `Print BOX NOW labels for ${count} selected orders` : "Print selected BOX NOW labels");
 	        $("downloadSelectedBoxNowLabelsCount").textContent = count || "";
-	        $("emailSelectedReceiptsBtn").disabled = count === 0;
-	        $("emailSelectedReceiptsBtn").setAttribute("aria-label", count ? `Email receipts for ${count} selected orders` : "Email selected receipts");
-	        $("emailSelectedReceiptsBtn").title = count ? `Email receipts for ${count} selected orders` : "Email selected receipts";
-	        $("emailSelectedReceiptsCount").textContent = count || "";
+	        $("emailSelectedReceiptsBtn").disabled = emailRecipientCount === 0;
+	        $("emailSelectedReceiptsBtn").setAttribute("aria-label", emailRecipientCount ? `Email ${emailRecipientCount} selected customer${emailRecipientCount === 1 ? "" : "s"}` : "Email selected customers");
+	        $("emailSelectedReceiptsBtn").title = emailRecipientCount ? `Email ${emailRecipientCount} selected customer${emailRecipientCount === 1 ? "" : "s"}` : "Selected orders have no customer email addresses";
+	        $("emailSelectedReceiptsCount").textContent = emailRecipientCount || "";
+	        const receiptCount = orders.filter(order => selectedOrderIds.has(order.id) && order.invoiceReceiptPdf?.path).length;
+	        $("emailSelectedReceiptsToAdminBtn").disabled = receiptCount === 0;
+	        $("emailSelectedReceiptsToAdminBtn").setAttribute("aria-label", receiptCount ? `Send ${receiptCount} selected receipt${receiptCount === 1 ? "" : "s"} to info@grubz.gr` : "Send selected receipts to info@grubz.gr");
+	        $("emailSelectedReceiptsToAdminBtn").title = receiptCount ? `Send ${receiptCount} selected receipt${receiptCount === 1 ? "" : "s"} to info@grubz.gr` : "Selected orders have no attached receipt PDFs";
+	        $("emailSelectedReceiptsToAdminCount").textContent = receiptCount || "";
+	        const reviewRewardCount = new Set(orders
+	          .filter(order => selectedOrderIds.has(order.id) && order.googleReviewAdded === true && !order.googleReviewRewardSentAt)
+	          .map(order => String(customerEmailForOrderPreview(order) || "").trim().toLowerCase())
+	          .filter(Boolean)).size;
+	        $("sendGoogleReviewRewardsBtn").disabled = reviewRewardCount === 0;
+	        $("sendGoogleReviewRewardsBtn").title = reviewRewardCount ? `Send unique review rewards to ${reviewRewardCount} customer${reviewRewardCount === 1 ? "" : "s"}` : "Select orders marked Added Google Review";
+	        $("sendGoogleReviewRewardsCount").textContent = reviewRewardCount || "";
 	        $("deleteSelectedOrdersBtn").disabled = count === 0;
 	        $("deleteSelectedOrdersBtn").setAttribute("aria-label", count ? `Delete ${count} selected orders` : "Delete selected orders");
 	        $("deleteSelectedOrdersCount").textContent = count || "";
@@ -12460,7 +12681,7 @@
 	          (missingCount ? `\n\n${missingCount} selected order${missingCount === 1 ? " has" : "s have"} no attached PDF and will be skipped.` : "")
 	        );
 	        if (!confirmed) return;
-	        const button = $("emailSelectedReceiptsBtn");
+	        const button = $("emailSelectedReceiptsToAdminBtn");
 	        try {
 	          button.disabled = true;
 	          setMsg("orderMsg", `Sending ${withPdf.length} receipt${withPdf.length === 1 ? "" : "s"} to ${configuredRecipient}...`);
@@ -12471,6 +12692,25 @@
 	          setMsg("orderMsg", `Sent ${result.sent} receipt${result.sent === 1 ? "" : "s"} to ${result.recipient}.${result.skippedOrders?.length ? ` Skipped ${result.skippedOrders.length} without PDFs.` : ""}`);
 	        } catch (err) {
 	          setMsg("orderMsg", err.message || "Selected receipts could not be emailed", false);
+	        } finally {
+	          updateOrderSelectionActions();
+	        }
+	      }
+
+	      async function sendSelectedGoogleReviewRewards(){
+	        const ids = orders.filter(order => selectedOrderIds.has(order.id) && order.googleReviewAdded === true).map(order => order.id);
+	        if (!ids.length) return setMsg("orderMsg", "Select at least one order marked Added Google Review.", false);
+	        const count = Number($("sendGoogleReviewRewardsCount").textContent || 0);
+	        if (!window.confirm(`Create and send a unique one-use 10% coupon to ${count} Google reviewer${count === 1 ? "" : "s"}?`)) return;
+	        const button = $("sendGoogleReviewRewardsBtn");
+	        try {
+	          button.disabled = true;
+	          setMsg("orderMsg", "Creating and sending Google review rewards...");
+	          const result = await api("/adminCustomers", { method:"POST", body:JSON.stringify({ action:"sendGoogleReviewRewards", orderIds:ids }) });
+	          setMsg("orderMsg", `${result.sent || 0} reward${result.sent === 1 ? "" : "s"} sent, ${result.skipped || 0} already rewarded, ${result.failed || 0} failed.`, !result.failed);
+	          await loadOrders();
+	        } catch (err) {
+	          setMsg("orderMsg", err.message || "Google review rewards could not be sent", false);
 	        } finally {
 	          updateOrderSelectionActions();
 	        }
@@ -13251,6 +13491,7 @@
 	        $("o_fulfillment").value = o.fulfillmentStatus || "new";
 	        $("o_invoiceReceiptIssued").checked = o.invoiceReceiptIssued === true;
 	        $("o_aadeInvoiceReceiptId").value = o.aadeInvoiceReceiptId || "";
+	        $("o_googleReviewAdded").checked = o.googleReviewAdded === true;
 	        $("o_deliveredAt").value = deliveredDate && !Number.isNaN(deliveredDate.getTime())
 	          ? `${deliveredDate.getFullYear()}-${String(deliveredDate.getMonth() + 1).padStart(2, "0")}-${String(deliveredDate.getDate()).padStart(2, "0")}`
 	          : "";
@@ -13392,7 +13633,7 @@
 	        renderBoxNowNotificationReview(o);
 	        if (!isBoxNowDelivery) document.querySelectorAll('[data-boxnow-conditional]').forEach(element => element.classList.add('hidden'));
 	        pendingBoxNowCreate = null;
-	        $("createBoxNowShipmentBtn").disabled = Boolean(shipment.deliveryRequestId);
+	        $("createBoxNowShipmentBtn").disabled = Boolean(shipment.deliveryRequestId) || !boxNowSettingsLoaded;
 	        $("createBoxNowShipmentBtn").textContent = "Create BOX NOW delivery voucher";
 	        $("downloadBoxNowParcelLabelBtn").disabled = !shipment.deliveryRequestId || !(Array.isArray(shipment.parcelIds) && shipment.parcelIds.length);
         $("downloadBoxNowOrderLabelBtn").disabled = !shipment.deliveryRequestId;
@@ -13431,6 +13672,7 @@
 
       $("createBoxNowShipmentBtn").addEventListener("click", async () => {
         if (!selectedOrder) return setMsg("orderMsg", "Select an order first", false);
+        if (!boxNowSettingsLoaded) return setMsg("orderMsg", "Wait for BOX NOW settings to finish loading, then try again.", false);
         const env = boxNowSettings.activeEnvironment === "production" ? "production" : "stage";
         const paymentMode = $("boxNowPaymentMode").value === "cod" ? "cod" : $("boxNowPaymentMode").value === "prepaid" ? "prepaid" : "";
         const compartmentSize = [2, 3].includes(Number($("boxNowCompartmentSize").value))

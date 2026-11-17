@@ -8,6 +8,7 @@ test("calculates the full profit waterfall", () => {
     utilizationPercent: 80, salePricePerKg: 10, frassYieldPercent: 0, otherByproductRevenue: 100,
     packagingPerKg: 1, laborVariablePerKg: 0, utilitiesPerKg: 0,
     logisticsPerKg: 0, otherVariablePerKg: 0, salesFeePercent: 5,
+    salesOrderCount: 0,
     fixedCosts: 500, depreciation: 100, interest: 50, taxPercent: 20,
     initialInvestment: 10000,
   });
@@ -19,6 +20,15 @@ test("calculates the full profit waterfall", () => {
   assert.equal(result.netProfit, 1960);
   assert.equal(result.operatingCashFlow, 2060);
   assert.equal(result.contributionMargin, 3100 / 4100);
+});
+
+test("calculates the verified Stripe fee as percentage plus fixed fee", () => {
+  const result = calculate({
+    feedstockAmountKg:1, utilizationPercent:100, yieldPercent:100,
+    salePricePerKg:49.2, frassYieldPercent:0, otherByproductRevenue:0,
+    salesFeePercent:2.5, salesFeeFixedPerOrder:0.25, salesOrderCount:1,
+  });
+  assert.equal(result.salesFees, 1.48);
 });
 
 test("shows separate larvae and frass unit economics", () => {
@@ -39,6 +49,21 @@ test("returns no break-even when each additional kg loses money", () => {
   const result = calculate({ salePricePerKg: 1, packagingPerKg: 2 });
   assert.equal(result.breakEvenKg, null);
   assert.equal(result.viable, false);
+});
+
+test("includes scalable frass economics and fixed payment fees in break-even", () => {
+  const result = calculate({
+    feedstockAmountKg: 100, utilizationPercent: 100, yieldPercent: 20,
+    salePricePerKg: 5, feedstockCostPerKg: 0, packagingPerKg: 0,
+    laborVariablePerKg: 0, utilitiesPerKg: 0, logisticsPerKg: 0,
+    otherVariablePerKg: 0, frassYieldPercent: 40, frassSalePricePerKg: 1,
+    frassHandlingPerKg: 0.25, salesFeePercent: 0,
+    salesFeeFixedPerOrder: 2, salesOrderCount: 5,
+    fixedCosts: 120, depreciation: 0, interest: 0, otherByproductRevenue: 0,
+  });
+  assert.equal(result.contributionPerKg, 6.5);
+  assert.equal(result.fixedSalesFees, 10);
+  assert.equal(result.breakEvenKg, 20);
 });
 
 test("sensitivity creates a price by utilization matrix", () => {

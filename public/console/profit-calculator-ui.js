@@ -36,7 +36,8 @@
     }
     function render() {
       const assumptions = values();
-      localStorage.setItem(storageKey, JSON.stringify(assumptions));
+      try { localStorage.setItem(storageKey, JSON.stringify(assumptions)); }
+      catch (_) { /* The calculator must still work when browser storage is unavailable. */ }
       const r = GrubzProfitCalculator.calculate(assumptions);
       const banner = document.getElementById("profitDecisionBanner");
       const contributionWarning = r.contributionPerKg == null || r.contributionPerKg <= 0;

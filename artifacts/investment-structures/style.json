@@ -1,0 +1,8 @@
+{
+  "direction": "paper-cut tactile editorial",
+  "palette": {"cream":"#F6F0E4","brown":"#3A2418","amber":"#E59B2F","green":"#2C7A63","blue":"#39738A","red":"#B64B3C"},
+  "typography": "Avenir Next with Avenir Next Condensed display headings",
+  "motion": "short eased paper-layer slides, hard chapter cuts, meaningful line and proportion transformations",
+  "caption_role": "single centered dark-ink plate above the lower paper edge",
+  "exclusions": ["no decorative bounce on values", "no complete diagram before narration", "no duplicate caption layer"]
+}
