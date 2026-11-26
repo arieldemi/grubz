@@ -19,6 +19,7 @@ const { GoogleAuth } = require("google-auth-library");
 const archiver = require("archiver");
 const { brandBoxNowLabelPdf, composeA4BoxNowLabels, prepareA4BoxNowLabelPdf } = require("./boxNowLabelPdf");
 const { verifyBoxNowWebhookPayload } = require("./boxNowWebhookSignature");
+const { normalizeBoxNowFinderLocker } = require("./boxNowDestinations");
 const { boxNowFulfillmentForEvent, shouldRetryBoxNowFulfillmentEmail } = require("./boxNowFulfillment");
 const { normalizeOrderLanguage, resolveOrderLanguage } = require("./orderLanguage");
 const { isVisibleOrderEmailHistoryRecord } = require("./emailHistory");
@@ -46,6 +47,7 @@ const { FEEDBACK_DELIVERY_MINIMUM_AGE_DAYS, feedbackDeliveryAgeEligibility } = r
 const { parseChatImageUpload } = require("./chatImages");
 const { productionUpdateDecision, sanitizeProductionUpdateSettings } = require("./productionOrderUpdates");
 const { publicFeedbackRows } = require("./publicFeedback");
+const { buildPaymentLinkEmail } = require("./paymentLinkEmail");
 
 // ----- Secrets -----
 const STRIPE_SECRET_KEY = defineSecret("STRIPE_SECRET_KEY");
@@ -144,13 +146,16 @@ const SCALE_PLANNING_SETTINGS_DOC = "settings/scalePlanning";
 const SCALE_PLANNING_SPREADSHEET_ID = "1wZF7YFrHcoVM87OrA5PeH9Rn47jZC2tm8wkSmgf65zU";
 const SCALE_PLANNING_SPREADSHEET_URL = `https://docs.google.com/spreadsheets/d/${SCALE_PLANNING_SPREADSHEET_ID}/edit`;
 const SCALE_PLANNING_FIELDS = [
-  "investment", "eggsPerBatchG", "batchesPerMonth", "dryFeedPerGramEggsKg", "waterLitersPer25Kg",
+  "investment", "plannedProductionSetups", "retainedProfitGrowthEnabled", "retainedProfitGrowthPercent", "retainedProfitDeploymentMonth", "eggsPerBatchG", "batchesPerMonth", "dryFeedPerGramEggsKg", "waterLitersPer25Kg",
   "theoreticalWetLarvaePerGramEggsKg", "hatchSuccess", "survivalToHarvest", "driedRecovery",
-  "salesUtilization", "driedLarvaePricePerKg", "frassYieldPreparedFeed", "frassSalesUtilization",
+  "salesUtilization", "driedLarvaeEnabled", "driedLarvaePricePerKg", "frassEnabled", "frassYieldPreparedFeed", "frassSalesUtilization",
+  "proteinMealEnabled", "proteinMealAllocationPercent", "proteinMealYieldPercent", "proteinMealPricePerKg", "proteinMealStartMonth",
+  "insectOilEnabled", "insectOilAllocationPercent", "insectOilYieldPercent", "insectOilPricePerKg", "insectOilStartMonth",
   "frassSalePricePerKg", "frassHandlingCostPerKg", "feedstockCostPerKg", "containerCapex",
   "containerOpexMonthly", "dryerCapex", "dryerInstallation", "dryerWetThroughputKgHour",
-  "dryerHoursMonth", "sifterCapex", "sifterThroughputKgHour", "sifterHoursMonth", "sifterTargetUtilization",
-  "feedingRoomPreparedFeedCapacityKgMonth",
+  "dryerHoursMonth", "dryerAvailabilityPercent", "dryerCleaningMaintenanceHoursMonth", "dryerBackupCapacityKgMonth", "dryerPowerKw",
+  "sifterCapex", "sifterThroughputKgHour", "sifterHoursMonth", "sifterTargetUtilization",
+  "feedingRoomPreparedFeedCapacityKgMonth", "feedingRoomTargetUtilization", "consecutiveMonthThroughputPercent", "postHarvestRejectPercent",
   "preparedFeedPerTrayCycleKg", "trayCyclesPerMonth", "traysPerRack", "feedBinsPerFeedingRoom",
   "harvestBinsPerFeedingRoom", "trayCostEach", "rackCostEach",
   "feedBinCostEach", "harvestBinCostEach",
@@ -158,12 +163,15 @@ const SCALE_PLANNING_FIELDS = [
   "worktablesQty", "worktableCostEach", "palletJacksQty", "palletJackCostEach",
   "startupToolsPpeAllowance", "criticalSparesPctCoreEquipment",
   "preparedFeedPerStaffHourKg", "productiveHoursPerFte",
-  "minimumProductionFte", "monthlyCostPerAddedFte", "fixedOverheadMonthly", "marketingMonthlyBudget", "marketingRevenuePercent", "operatingRunwayMonths", "workingCapitalMonths",
+  "minimumProductionFte", "minimumOperatorsPerShift", "productionShiftsPerDay", "productionDaysPerMonth", "shiftHours", "absenceCoveragePercent",
+  "monthlyCostPerAddedFte", "ownerSalaryMonthly", "accountingBookkeepingMonthly", "legalProfessionalFeesMonthly",
+  "softwareSubscriptionsMonthly", "telephoneInternetMonthly", "bankingAdminFeesMonthly", "officeSuppliesMonthly", "otherAdministrationMonthly",
+  "marketingMonthlyBudget", "marketingRevenuePercent", "operatingRunwayMonths", "workingCapitalMonths",
   "contingency", "depreciationYears", "debtFundingPercent", "annualInterestRate", "incomeTaxRate", "article5cIncomeExemption",
   "facilityAreaPerUnitM2", "breederRoomAreaM2", "incubationNurseryAreaM2", "feedPreparationAreaM2",
   "feedingRoomClimateCapexPerUnit", "feedPreparationEquipmentCapex", "feedingRoomOpexPerUnitMonthly",
   "sharedProcessingAreaM2", "storageAreaM2", "rentPerM2Monthly",
-  "fitOutCapexPerM2", "powerKwhPerDryKg", "electricityCostPerKwh", "processWaterLitersPerKgFeed",
+  "fitOutCapexPerM2", "powerKwhPerDryKg", "feedingRoomEnergyKwhMonth", "electricityCostPerKwh", "processWaterLitersPerKgFeed",
   "waterCostPerM3", "maintenancePctEquipmentAnnual", "insuranceMonthly", "labTestingMonthly",
   "wasteDisposalMonthly", "complianceCapex", "permitsLeadWeeks", "equipmentLeadWeeks", "fitOutWeeks",
   "commissioningWeeks", "rampUpMonths", "rampUpOutputPercent", "safetyStockDays", "supplierLeadDays", "receivableDays",
@@ -192,6 +200,8 @@ function sanitizeScalePlanningSettings(input = {}) {
   }
   const investmentType = String(input.investmentType || "").trim();
   if (["equity","loan","revenueShare"].includes(investmentType)) settings.investmentType = investmentType;
+  const clientUpdatedAt = Number(input.clientUpdatedAt);
+  if (Number.isFinite(clientUpdatedAt) && clientUpdatedAt >= 0) settings.clientUpdatedAt = clientUpdatedAt;
   if (input.scenarioCases && typeof input.scenarioCases === "object" && !Array.isArray(input.scenarioCases)) {
     settings.scenarioCases = {};
     for (const caseName of ["conservative","upside"]) {
@@ -1293,8 +1303,24 @@ async function createManualOrderFromAdmin(input = {}, adminUser = {}) {
   const items = orderItemsFromCart(itemsInput, productsMap, sanitizeStripeMode(input.stripeMode || "test"), { allowInactive: true });
   if (!items.length) throw new Error("Add at least one product");
 
+  const customer = input.customer && typeof input.customer === "object" ? input.customer : {};
+  const shipping = input.shipping && typeof input.shipping === "object" ? input.shipping : {};
+  const deliveryMethod = ["boxnow", "acs", "acs_point", "courier_quote"].includes(String(shipping.deliveryMethod || input.deliveryMethod || "").trim())
+    ? String(shipping.deliveryMethod || input.deliveryMethod).trim()
+    : "boxnow";
   const amountSubtotal = orderItemsSubtotal({ items });
-  const amountShipping = Math.max(0, Math.round(Number(input.amountShipping || input.shippingCents || 0)));
+  let amountShipping = Math.max(0, Math.round(Number(input.amountShipping || input.shippingCents || 0)));
+  if (["boxnow", "acs", "acs_point"].includes(deliveryMethod) && !(cartWeightGrams(itemsInput, productsMap) > 0)) {
+    throw new Error("The selected products do not have a package weight configured.");
+  }
+  if (deliveryMethod === "boxnow") {
+    amountShipping = Math.max(0, Math.round(Number((await calculateBoxNowFee(itemsInput, shipping, productsMap)).amount || 0)));
+  } else if (deliveryMethod === "acs" || deliveryMethod === "acs_point") {
+    if (deliveryMethod === "acs_point" && !String(shipping.acsPoint?.id || "").trim()) {
+      throw new Error("Choose an ACS Point before creating the order.");
+    }
+    amountShipping = Math.max(0, Math.round(Number((await calculateAcsFee(itemsInput, shipping, productsMap)).amount || 0)));
+  }
   const { discountPercent, amountDiscount: baseDiscount } = manualOrderDiscount(input, amountSubtotal, amountShipping);
   const baseTotal = Math.max(0, amountSubtotal + amountShipping - baseDiscount);
   const hasTotalOverride = input.amountTotalOverride != null || input.totalOverrideCents != null || input.overrideTotalCents != null;
@@ -1304,12 +1330,6 @@ async function createManualOrderFromAdmin(input = {}, adminUser = {}) {
   const paymentLink = sanitizeStripePaymentLink(input.stripePaymentLink || input.paymentLink || "");
   const orderNumber = String(input.orderNumber || "").trim() || generateOrderNumber();
   const id = `manual_${orderNumber.toLowerCase().replace(/[^a-z0-9]+/g, "_")}_${Date.now()}`;
-  const customer = input.customer && typeof input.customer === "object" ? input.customer : {};
-  const shipping = input.shipping && typeof input.shipping === "object" ? input.shipping : {};
-  const deliveryMethod = ["boxnow", "acs", "acs_point", "courier_quote"].includes(String(shipping.deliveryMethod || input.deliveryMethod || "").trim())
-    ? String(shipping.deliveryMethod || input.deliveryMethod).trim()
-    : "boxnow";
-
   const order = {
     id,
     orderNumber,
@@ -3720,6 +3740,86 @@ async function sendCourierQuoteCustomerEmail(order, adminUser = {}) {
   } catch (err) {
     await db.collection('orders').doc(order.id).set({
       shippingQuote: { ...(order.shippingQuote || {}), email: { failed: true, error: String(err.message || 'Email failed').slice(0, 500) } },
+      updatedAt: now(),
+    }, { merge: true });
+    throw err;
+  }
+}
+
+async function stripePaymentLinkEmailPreview(order) {
+  if (String(order.paymentStatus || "").toLowerCase() === "paid") {
+    throw Object.assign(new Error("This order has already been paid."), { status: 409 });
+  }
+  const checkoutUrl = sanitizeStripePaymentLink(order.stripePaymentLink || order.paymentLink || "");
+  if (!checkoutUrl) {
+    throw Object.assign(new Error("This order does not have a valid Stripe payment link."), { status: 409 });
+  }
+  if (order.stripeMode !== "live" || !String(order.stripeSessionId || "").startsWith("cs_live_")) {
+    throw Object.assign(new Error("Only a live Stripe checkout can be emailed to a customer. Create a live link first."), { status: 409 });
+  }
+  const customerEmail = await resolveOrderCustomerEmail(order);
+  if (!customerEmail) {
+    throw Object.assign(new Error("This order has no customer email address."), { status: 400 });
+  }
+
+  const language = resolveOrderLanguage(order);
+  return {
+    customerEmail,
+    checkoutUrl,
+    message: buildPaymentLinkEmail(order, checkoutUrl, language),
+  };
+}
+
+async function sendStripePaymentLinkEmail(order, adminUser = {}, options = {}) {
+  const preview = await stripePaymentLinkEmailPreview(order);
+  const testOnly = options.testOnly === true;
+  const recipient = testOnly ? GRUBZ_INFO_EMAIL : preview.customerEmail;
+
+  const orderId = order.id || publicOrderId(order);
+  const notificationType = testOnly ? "order_payment_link_test" : "order_payment_link";
+  const notificationRef = db.collection("orderNotifications").doc(`${notificationType}_${orderStatusDocKey(orderId)}_${Date.now()}`);
+  await notificationRef.set({
+    type: notificationType,
+    orderId,
+    orderNumber: publicOrderId(order),
+    customerEmail: preview.customerEmail,
+    recipientEmail: recipient,
+    bccEmail: testOnly ? "" : GRUBZ_INFO_EMAIL,
+    checkoutSessionId: order.stripeSessionId,
+    testOnly,
+    status: "sending",
+    createdAt: now(),
+    createdBy: adminUser.uid || "",
+  });
+
+  try {
+    const from = secretValue(ORDER_NOTIFICATION_FROM, defaultNotificationFrom());
+    const result = await sendEmail({
+      to: recipient,
+      from,
+      bcc: testOnly ? undefined : GRUBZ_INFO_EMAIL,
+      ...preview.message,
+    });
+    await notificationRef.set({
+      status: result.skipped ? "skipped" : "sent",
+      subject: preview.message.subject,
+      result,
+      updatedAt: now(),
+      sentAt: result.skipped ? null : now(),
+    }, { merge: true });
+    if (!result.skipped && !testOnly) {
+      await db.collection("orders").doc(orderId).set({
+        paymentLinkEmailSentAt: now(),
+        paymentLinkEmailSentBy: adminUser.uid || "",
+        paymentLinkEmailSendCount: FieldValue.increment(1),
+        updatedAt: now(),
+      }, { merge: true });
+    }
+    return { ...result, recipient, testOnly };
+  } catch (err) {
+    await notificationRef.set({
+      status: "failed",
+      error: String(err.message || "Email failed").slice(0, 500),
       updatedAt: now(),
     }, { merge: true });
     throw err;
@@ -9603,6 +9703,14 @@ exports.adminOrders = onRequest(
           const result = await sendCourierQuoteCustomerEmail(existingOrder, adminUser);
           return res.json({ ok: true, order: result.order, email: result.email });
         }
+        if (String(body.action || "").trim() === "sendStripePaymentLinkEmail") {
+          const paymentLinkEmail = await sendStripePaymentLinkEmail(existingOrder, adminUser, { testOnly: body.testOnly === true });
+          return res.json({ ok: true, paymentLinkEmail });
+        }
+        if (String(body.action || "").trim() === "previewStripePaymentLinkEmail") {
+          const preview = await stripePaymentLinkEmailPreview(existingOrder);
+          return res.json({ ok: true, preview });
+        }
         if (String(body.action || "").trim() === "sendFeedbackRequest") {
           const feedbackEmail = await sendOrderFeedbackEmail(existingOrder, adminUser);
           return res.json({ ok: true, feedbackEmail });
@@ -11910,17 +12018,35 @@ exports.adminSettings = onRequest(
         }
 
         if (body.scalePlanning) {
-          scalePlanning = sanitizeScalePlanningSettings(body.scalePlanning);
-          await db.doc(SCALE_PLANNING_SETTINGS_DOC).set({
-            ...scalePlanning,
-            updatedAt: now(),
-            updatedBy: adminUser.uid,
+          const incomingScalePlanning = sanitizeScalePlanningSettings(body.scalePlanning);
+          const settingsRef = db.doc(SCALE_PLANNING_SETTINGS_DOC);
+          let staleScalePlanningWrite = false;
+          await db.runTransaction(async transaction => {
+            const currentSnapshot = await transaction.get(settingsRef);
+            const currentScalePlanning = currentSnapshot.exists ? sanitizeScalePlanningSettings(currentSnapshot.data() || {}) : null;
+            const currentRevision = Number(currentScalePlanning?.clientUpdatedAt || 0);
+            const incomingRevision = Number(incomingScalePlanning.clientUpdatedAt || 0);
+            if (currentScalePlanning && currentRevision > incomingRevision) {
+              staleScalePlanningWrite = true;
+              scalePlanning = currentScalePlanning;
+              return;
+            }
+            scalePlanning = incomingScalePlanning;
+            transaction.set(settingsRef, {
+              ...incomingScalePlanning,
+              updatedAt: now(),
+              updatedBy: adminUser.uid,
+            });
           });
-          try {
-            googleSheetSync = await syncScalePlanningToGoogleSheet(scalePlanning, adminUser.email || adminUser.uid, body.scalePlanningSheetSnapshot);
-          } catch (syncError) {
-            logger.error("Scale Planning Google Sheet sync failed", syncError);
-            googleSheetSync = { ok:false, error:syncError.message || "Google Sheet sync failed", spreadsheetUrl:SCALE_PLANNING_SPREADSHEET_URL };
+          if (!staleScalePlanningWrite) {
+            try {
+              googleSheetSync = await syncScalePlanningToGoogleSheet(scalePlanning, adminUser.email || adminUser.uid, body.scalePlanningSheetSnapshot);
+            } catch (syncError) {
+              logger.error("Scale Planning Google Sheet sync failed", syncError);
+              googleSheetSync = { ok:false, error:syncError.message || "Google Sheet sync failed", spreadsheetUrl:SCALE_PLANNING_SPREADSHEET_URL };
+            }
+          } else {
+            googleSheetSync = { ok:false, error:"A newer Scale Planning revision was already saved; the stale request was ignored.", spreadsheetUrl:SCALE_PLANNING_SPREADSHEET_URL };
           }
         }
 
@@ -12796,6 +12922,28 @@ async function adminBoxNowAction(body = {}, adminUser = {}, req = null) {
       headers: { accept: "application/json" },
     });
     return { ok: response.ok, action, environment: safeEnvironment, result: compactBoxNowResult(response) };
+  }
+
+  if (action === "findDestinationById") {
+    const lockerId = String(body.lockerId || "").trim();
+    if (!lockerId) throw new Error("Enter a BOX NOW locker ID");
+    const response = await fetch("https://boxlockersloadfiles.blob.core.windows.net/lockersallsizes/allgr.json", {
+      headers: { accept: "application/json" },
+    });
+    if (!response.ok) throw new Error(`BOX NOW Locker Finder lookup failed (${response.status})`);
+    const finderData = await response.json();
+    const locker = normalizeBoxNowFinderLocker(finderData?.[lockerId]);
+    if (!locker) {
+      return {
+        ok: true,
+        action,
+        environment: safeEnvironment,
+        found: false,
+        locker: null,
+        message: `BOX NOW locker ${lockerId} was not found in the official Locker Finder`,
+      };
+    }
+    return { ok: true, action, environment: safeEnvironment, found: true, source: "boxnow-locker-finder", locker };
   }
 
   if (action === "checkAddressDelivery") {

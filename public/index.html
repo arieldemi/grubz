@@ -4677,11 +4677,10 @@ async function chatFetch(path, options = {}) {
             if (hasBoxNowLocker(cachedLocker)) __boxNowLocker = cachedLocker;
           } catch { /* Ignore an invalid legacy locker cookie. */ }
         }
-	    if (["acs", "acs_point"].includes(__deliveryMethod)) {
-	      const addressOkay = __deliveryMethod === "acs_point" ? validCourierAddr(__currentReviewAddress) && hasAcsPoint() : validAcsAddr(__currentReviewAddress);
-	          return Boolean(addressOkay && __acsQuote && !__acsQuotePromise && !__reviewSubmitting);
-        }
-        return Boolean(validAddr(__currentReviewAddress) && hasBoxNowLocker() && !__reviewSubmitting);
+        // Keep the action available when checkout details are incomplete so its
+        // click handler can open the relevant address, locker, or ACS Point UI.
+        // It also provides the retry path when an ACS quote request has failed.
+	    return !__reviewSubmitting && !(["acs", "acs_point"].includes(__deliveryMethod) && __acsQuotePromise);
       }
 
       function updateReviewConfirmState(){

@@ -18,7 +18,8 @@
     const scenario = result.planned;
     const costScenario = model.productionCostScenario(values);
     const bottlenecks = model.analyzeBottlenecks({ ...result, affordable:scenario });
-    const investor = model.investorPlanTimeline(scenario, values);
+    const investor = model.integratedScalePlanTimeline(values);
+    const profitGrowth = investor.growthPlan;
     const forecast = investor.financialForecast || [];
     const cash = scenario.cashAnalysis || model.scenarioCaseAnalysis(values,{});
     const generatedAt = new Date().toISOString();
@@ -31,7 +32,12 @@
         ["Frass production cost",scenario.frassProductionCostPerKg,"EUR / kg"],
         ["Total revenue",scenario.revenue,"EUR / month"], ["Estimated EBITDA",scenario.ebitda,"EUR / month"],
         ["Monthly net profit",scenario.netProfit,"EUR / month"], ["Annual net ROI",scenario.annualNetRoi,"%"],
-      ])), ...gap(), ...section("Planned configuration"), ...table(["Metric","Value","Unit"], metricRows([
+      ])), ...gap(), ...section("Product portfolio"), ...table(["Product","Status","Sold output","Unit","Revenue / month","Allocation / launch"],[
+        ["Dried larvae",Number(values.driedLarvaeEnabled)>0?"Included":"Excluded",Number(values.driedLarvaeEnabled)>0?scenario.driedLarvaeKg:0,"kg / month",Number(values.driedLarvaeEnabled)>0?scenario.driedLarvaeRevenue:0,Number(values.driedLarvaeEnabled)>0?`${scenario.allocation.unprocessed*100}% of dried output`:"Enable in Product assumptions"],
+        ["Protein Meal",Number(values.proteinMealEnabled)>0?"Included":"Excluded",Number(values.proteinMealEnabled)>0?scenario.proteinMealSoldKg:0,"kg / month",Number(values.proteinMealEnabled)>0?scenario.proteinMealRevenue:0,Number(values.proteinMealEnabled)>0?`${scenario.allocation.proteinMeal*100}% · starts month ${values.proteinMealStartMonth}`:"Enable in Product assumptions"],
+        ["Insect Oil",Number(values.insectOilEnabled)>0?"Included":"Excluded",Number(values.insectOilEnabled)>0?scenario.insectOilSoldKg:0,"kg / month",Number(values.insectOilEnabled)>0?scenario.insectOilRevenue:0,Number(values.insectOilEnabled)>0?`${scenario.allocation.insectOil*100}% · starts month ${values.insectOilStartMonth}`:"Enable in Product assumptions"],
+        ["Frass",Number(values.frassEnabled)>0?"Included":"Excluded",Number(values.frassEnabled)>0?scenario.frassSoldKg:0,"kg / month",Number(values.frassEnabled)>0?scenario.frassRevenue:0,Number(values.frassEnabled)>0?"By-product":"Physical by-product remains; sales excluded"],
+      ]), ...gap(), ...section("Planned configuration"), ...table(["Metric","Value","Unit"], metricRows([
         ["Breeder units",scenario.containers,"units"], ["Feeding / grow-out rooms",scenario.feedingRooms,"rooms"],
         ["Larvae trays",scenario.traysRequired,"trays"], ["Rack bays",scenario.racksRequired,"racks"],
         ["Sifters",scenario.sifters,"units"], ["Dryers",scenario.dryers,"units"], ["Production FTE",scenario.fte,"FTE"],
@@ -65,16 +71,19 @@
       ...section("Investment summary"),...table(["Metric","Value","Unit"],metricRows([["Investment",result.budget,"EUR"],["Planned production setups",scenario.containers,"setups"],["Affordable production setups",result.affordable.containers,"setups"],["Planned required capital",scenario.fundingRequired,"EUR"],["Funding gap to plan",result.fundingGapToPlan,"EUR"],["Unallocated after planned funding",result.plannedUnallocated,"EUR"]])),...gap(),
       ...section("Selected investment structure"),["Structure",investor.label],["Summary",investor.summary],
       ...table(["Term","Value"],investor.terms || []),...gap(),...section("Funding requirement"),...table(["Component","Basis","EUR"],investmentRows),...gap(),
-      ...section("Production setup scenarios"),...table(["Breeder units","Dryers","FTE","Wet larvae kg / month","Frass kg / month","EBITDA / month","Funding required","Affordable"],result.ladder.map(item=>[item.containers,item.dryers,item.fte,item.wetLarvaeKg,item.frassKg,item.ebitda,item.fundingRequired,yesNo(item.fundingRequired<=result.budget)])),...gap(),
-      ...section("Investor return"),...table(["Metric","Value"],[["Principal",investor.principal],["Ramp payment / month",investor.monthlyRamp],["Steady payment / month",investor.monthlySteady],["Target return",investor.targetReturn],["Contractual months",investor.contractualMonths],["Payback months",investor.paybackMonths]]),
+      ...section("Production setup scenarios"),...table(["Breeder units","Dryers","FTE","Dried larvae kg / month","Frass kg / month","EBITDA / month","Funding required","Affordable"],result.ladder.map(item=>[item.containers,item.dryers,item.fte,item.driedLarvaeCapacityKg,item.frassKg,item.ebitda,item.fundingRequired,yesNo(item.fundingRequired<=result.budget)])),...gap(),
+      ...section("Investor return"),...table(["Metric","Value"],[["Principal",investor.principal],["Ramp payment / month",investor.monthlyRamp],["Steady payment / month",investor.monthlySteady],["Target return",investor.targetReturn],["Contractual months",investor.contractualMonths],["Payback months",investor.paybackMonths]]),...gap(),
+      ...section("Growth funded by retained profits"),...table(["Metric","Value","Unit"],metricRows([["Enabled",profitGrowth.enabled?1:0,"1=yes"],["Monthly net profit reserved",profitGrowth.growthPercent,"%"],["Average monthly reserve through deployment",profitGrowth.averageMonthlyContribution,"EUR / month"],["Deployment month",profitGrowth.deploymentMonth,"month"],["Accumulated at deployment",profitGrowth.accumulatedAtDeployment,"EUR"],["Starting breeding units",profitGrowth.baseUnits,"units"],["Breeding units after deployment",profitGrowth.expandedUnits,"units"],["Expansion funding deployed",profitGrowth.expansionFundingUsed,"EUR"],["Growth fund remaining",profitGrowth.balanceAfterDeployment,"EUR"]])),...gap(),...table(["Month","Forecast net profit","Profit reserved","Accumulated growth fund"],profitGrowth.timeline.map(item=>[item.month,item.monthlyNetProfit,item.monthlyContribution,item.contributed])),
     ];
 
     const sales = [["GRUBZ Scale Planning · Sales plan"],["Last automatic sync",generatedAt],[],
-      ...section("24-month financial growth forecast"),...table(["Month","Phase","Dried demand kg","Frass demand kg","Dried sold kg","Frass sold kg","Revenue","Expenses","EBITDA","Net profit","Investor payment","Retained cash"],forecast.slice(0,24).map(item=>[item.month,item.phase,item.driedLarvaeDemandKg,item.frassDemandKg,item.driedLarvaeSoldKg,item.frassSoldKg,item.revenue,item.expenses,item.ebitda,item.netProfit,item.investorPayment,item.retainedCash])),
+      ...section("5-year financial growth forecast"),...table(["Month","Phase","Dried demand kg","Frass demand kg","Unprocessed dried sold kg","Protein Meal sold kg","Insect Oil sold kg","Frass sold kg","Unprocessed revenue","Protein Meal revenue","Insect Oil revenue","Frass revenue","Revenue","Expenses","EBITDA","Net profit","Investor payment","Growth reserve","Retained cash"],forecast.slice(0,model.PLAN_HORIZON_MONTHS).map(item=>[item.month,item.phase,item.driedLarvaeDemandKg,item.frassDemandKg,item.driedLarvaeSoldKg,item.proteinMealSoldKg,item.insectOilSoldKg,item.frassSoldKg,item.retailRevenue,item.proteinMealRevenue,item.insectOilRevenue,item.frassRevenue,item.revenue,item.expenses,item.ebitda,item.netProfit,item.investorPayment,item.growthReserve||0,item.retainedCash])),
       ...gap(),...section("Commercial requirements"),...table(["Metric","Value","Unit"],metricRows([
-        ["Dried-larvae starting demand",values.driedLarvaeStartingMonthlyDemandKg,"kg / month"],["Frass starting demand",values.frassStartingMonthlyDemandKg,"kg / month"],
+        ["Dried larvae included",values.driedLarvaeEnabled,"1=yes"],["Dried-larvae starting demand",values.driedLarvaeStartingMonthlyDemandKg,"kg / month"],["Frass included",values.frassEnabled,"1=yes"],["Frass starting demand",values.frassStartingMonthlyDemandKg,"kg / month"],
         ["Demand growth",values.retailMonthlyGrowthPercent,"% / month"],["Dried-larvae sale price",values.driedLarvaePricePerKg,"EUR / kg"],["Frass sale price",values.frassSalePricePerKg,"EUR / kg"],
-        ["Dried-larvae capacity",scenario.driedLarvaeCapacityKg,"kg / month"],["Frass capacity",scenario.frassKg,"kg / month"],
+        ["Protein Meal included",values.proteinMealEnabled,"1=yes"],["Protein Meal allocation",scenario.allocation.proteinMeal*100,"% dried larvae"],["Protein Meal start",values.proteinMealStartMonth,"month"],["Protein Meal capacity",scenario.proteinMealCapacityKg,"kg / month"],
+        ["Insect Oil included",values.insectOilEnabled,"1=yes"],["Insect Oil allocation",scenario.allocation.insectOil*100,"% dried larvae"],["Insect Oil start",values.insectOilStartMonth,"month"],["Insect Oil capacity",scenario.insectOilCapacityKg,"kg / month"],
+        ["Unprocessed dried-larvae capacity",scenario.unprocessedDriedLarvaeCapacityKg,"kg / month"],["Total dried-larvae capacity",scenario.driedLarvaeCapacityKg,"kg / month"],["Frass capacity",scenario.frassKg,"kg / month"],
       ])),
     ];
     if (retailActuals?.catalogProducts?.length) {
@@ -101,8 +110,8 @@
     ];
 
     const workforce = [["GRUBZ Scale Planning · Workforce & costs"],["Last automatic sync",generatedAt],[],
-      ...section("Workforce"),...table(["Metric","Value","Unit"],metricRows([["Production FTE",scenario.fte,"FTE"],["Shift-coverage FTE required",scenario.shiftCoverageFte,"FTE"],["Scheduled covered shift-hours",scenario.scheduledShiftHours*(1+values.absenceCoveragePercent/100),"staff-hours / month"],["Loaded monthly cost per production FTE",values.monthlyCostPerAddedFte,"EUR / FTE / month"],["Feed handled per FTE",values.preparedFeedPerStaffHourKg*values.productiveHoursPerFte,"kg / month"],["Prepared feed",scenario.preparedFeedKg,"kg / month"],["Production payroll",scenario.payroll,"EUR / month"]])),
-      ...gap(),...section("Monthly recurring costs"),...table(["Cost","EUR / month"],[["Dry feedstock",scenario.feedCost],["Frass handling and processing",scenario.frassHandlingCost],["Packaging and fulfilment",scenario.retailPackagingCost],["Payment / channel fees",scenario.retailChannelFees],["Marketing",scenario.marketingCost],["Production payroll",scenario.payroll],["Breeding-system operation",scenario.containerOpex],["Feeding-room climate",scenario.feedingRoomOpex],["Facility rent",scenario.facilityRent],["Drying electricity",scenario.electricityCost],["Process water",scenario.waterCost],["Maintenance reserve",scenario.maintenanceReserve],["Insurance",values.insuranceMonthly],["Lab testing and QA",values.labTestingMonthly],["Waste disposal and pest control",values.wasteDisposalMonthly],["Fixed overhead",scenario.overhead],["Total monthly cost",scenario.monthlyCosts]]),
+      ...section("Workforce"),...table(["Metric","Value","Unit"],metricRows([["Production FTE",scenario.fte,"FTE"],["Shift-coverage FTE required",scenario.shiftCoverageFte,"FTE"],["Scheduled covered shift-hours",scenario.scheduledShiftHours*(1+values.absenceCoveragePercent/100),"staff-hours / month"],["Loaded monthly cost per production FTE",values.monthlyCostPerAddedFte,"EUR / FTE / month"],["Owner salary",scenario.ownerSalary,"EUR / month"],["Feed handled per FTE",values.preparedFeedPerStaffHourKg*values.productiveHoursPerFte,"kg / month"],["Prepared feed",scenario.preparedFeedKg,"kg / month"],["Production payroll",scenario.payroll,"EUR / month"]])),
+      ...gap(),...section("Monthly recurring costs"),...table(["Cost","EUR / month"],[["Dry feedstock",scenario.feedCost],["Frass handling and processing",scenario.frassHandlingCost],["Packaging and fulfilment",scenario.retailPackagingCost],["Payment / channel fees",scenario.retailChannelFees],["Marketing",scenario.marketingCost],["Production payroll",scenario.payroll],["Owner salary",scenario.ownerSalary],["Breeding-system operation",scenario.containerOpex],["Feeding-room climate",scenario.feedingRoomOpex],["Facility rent",scenario.facilityRent],["Drying electricity",scenario.electricityCost],["Process water",scenario.waterCost],["Maintenance reserve",scenario.maintenanceReserve],["Insurance",values.insuranceMonthly],["Lab testing and QA",values.labTestingMonthly],["Waste disposal and pest control",values.wasteDisposalMonthly],["Administrative overhead",scenario.overhead],["Total monthly cost",scenario.monthlyCosts]]),
     ];
 
     const support = [["Larvae trays",scenario.traysRequired,values.trayCostEach,scenario.trayCapex],["Rack bays",scenario.racksRequired,values.rackCostEach,scenario.rackCapex],["Feed bins",scenario.feedBinsRequired,values.feedBinCostEach,scenario.feedBinsRequired*values.feedBinCostEach],["Harvest bins",scenario.harvestBinsRequired,values.harvestBinCostEach,scenario.harvestBinsRequired*values.harvestBinCostEach],["Platform scales",values.platformScalesQty,values.platformScaleCostEach,values.platformScalesQty*values.platformScaleCostEach],["Wash stations",values.washStationsQty,values.washStationCostEach,values.washStationsQty*values.washStationCostEach],["Worktables",values.worktablesQty,values.worktableCostEach,values.worktablesQty*values.worktableCostEach],["Pallet jacks",values.palletJacksQty,values.palletJackCostEach,values.palletJacksQty*values.palletJackCostEach],["Startup tools / PPE",1,values.startupToolsPpeAllowance,values.startupToolsPpeAllowance],["Critical spares",values.criticalSparesPctCoreEquipment,"% core equipment",scenario.criticalSparesCapex]];
@@ -124,14 +133,14 @@
       "Funding required €","Funding gap €","Funding status","Revenue / mo €","Costs / mo €",
       "EBITDA / mo €","Net profit / mo €","Primary bottleneck / headroom","Utilization %",
     ];
-    const scaleLadderScenarios = Array.from({ length:11 }, (_, units) => {
+    const scaleLadderScenarios = [0,...model.INVESTMENT_LADDER_STEPS].map(units => {
       const operation=model.scenario(values,units);
       if(!units) return { ...operation,fundingRequired:0 };
       return { ...operation,fundingRequired:model.cashTimelineForOperation(values,operation).requiredCapital };
     });
     const scaleLadderRows = scaleLadderScenarios.map(item => {
       const fundingGap = Math.max(0, item.fundingRequired - values.investment);
-      const runwayReserves = item.payrollReserve + item.containerReserve + item.feedingRoomReserve + item.overheadReserve + item.marketingReserve;
+      const runwayReserves = item.payrollReserve + item.ownerSalaryReserve + item.containerReserve + item.feedingRoomReserve + item.overheadReserve + item.marketingReserve;
       const itemBottlenecks = item.containers
         ? model.analyzeBottlenecks({ ...result, affordable:item })
         : { primary:{ name:"No operation", utilization:0, headroom:0, headroomLabel:"" } };
@@ -186,7 +195,7 @@
       ...model.SCENARIO_CASE_DRIVERS.map(([key,label,unit]) => [label,unit,caseAnalyses[0][1][key],values[key],caseAnalyses[2][1][key]]),
       [],
       ["Month","Phase","Conservative sales €","Conservative collections €","Conservative net cash €","Conservative closing cash €","Base sales €","Base collections €","Base net cash €","Base closing cash €","Upside sales €","Upside collections €","Upside net cash €","Upside closing cash €"],
-      ...Array.from({ length:24 }, (_,index) => {
+      ...Array.from({ length:model.PLAN_HORIZON_MONTHS }, (_,index) => {
         const downside=caseAnalyses[0][2].schedule[index], base=caseAnalyses[1][2].schedule[index], upside=caseAnalyses[2][2].schedule[index];
         return [index+1,base.phase,downside.revenue,downside.collections,downside.netCashFlow,downside.cumulativeCash,base.revenue,base.collections,base.netCashFlow,base.cumulativeCash,upside.revenue,upside.collections,upside.netCashFlow,upside.cumulativeCash];
       }),

@@ -7,9 +7,15 @@
 
   const STORAGE_KEY = "grubz_scale_planning_v1";
   const TAB_KEY = "grubz_scale_planning_tab";
+  const ASSUMPTIONS_TAB_KEY = "grubz_scale_planning_assumptions_tab";
+  const PLAN_HORIZON_MONTHS = 60;
+  const INVESTMENT_LADDER_STEPS = [...Array.from({length:10},(_,index)=>index+1),...Array.from({length:9},(_,index)=>(index+2)*10)];
   const DEFAULTS = {
     investment: 200000,
     plannedProductionSetups: 2,
+    retainedProfitGrowthEnabled: 1,
+    retainedProfitGrowthPercent: 50,
+    retainedProfitDeploymentMonth: 36,
     investmentType: "equity",
     equityOwnershipPercent: 20,
     equityDistributionPercent: 50,
@@ -28,7 +34,18 @@
     survivalToHarvest: 90,
     driedRecovery: 30,
     salesUtilization: 100,
+    driedLarvaeEnabled: 1,
     driedLarvaePricePerKg: 5,
+    proteinMealEnabled: 0,
+    proteinMealAllocationPercent: 0,
+    proteinMealYieldPercent: 65,
+    proteinMealPricePerKg: 4,
+    proteinMealStartMonth: 1,
+    insectOilEnabled: 0,
+    insectOilAllocationPercent: 0,
+    insectOilYieldPercent: 25,
+    insectOilPricePerKg: 8,
+    insectOilStartMonth: 1,
     retailPackSizeG: 3000,
     retailPricePerProduct: 15.90,
     retailPackagingCostPerProduct: 0.45,
@@ -40,6 +57,7 @@
     frassStartingMonthlyDemandKg: 500,
     retailMonthlyGrowthPercent: 8,
     operationalRampMonths: 12,
+    frassEnabled: 1,
     frassYieldPreparedFeed: 15,
     frassSalesUtilization: 100,
     frassSalePricePerKg: 2.5,
@@ -91,7 +109,14 @@
     shiftHours: 8,
     absenceCoveragePercent: 10,
     monthlyCostPerAddedFte: 1500,
-    fixedOverheadMonthly: 1000,
+    ownerSalaryMonthly: 0,
+    accountingBookkeepingMonthly: 300,
+    legalProfessionalFeesMonthly: 200,
+    softwareSubscriptionsMonthly: 150,
+    telephoneInternetMonthly: 100,
+    bankingAdminFeesMonthly: 100,
+    officeSuppliesMonthly: 50,
+    otherAdministrationMonthly: 100,
     marketingMonthlyBudget: 0,
     marketingRevenuePercent: 0,
     operatingRunwayMonths: 3,
@@ -144,17 +169,33 @@
       ["dryFeedPerGramEggsKg","Dry feedstock per gram eggs","dry kg / g eggs"], ["waterLitersPer25Kg","Water added per 25 kg dry feed","litres"],
       ["theoreticalWetLarvaePerGramEggsKg","Wet-larvae yield per gram eggs","kg / g eggs"], ["hatchSuccess","Hatch success","%"],
       ["survivalToHarvest","Survival to harvest","%"], ["driedRecovery","Dried recovery from wet larvae","%"],
+      ["feedstockCostPerKg","Dry feedstock cost","€ / kg"],
     ]},
-    { title:"Sales & co-products", icon:"sales-coproducts.png", iconClass:"bg-emerald-50 ring-emerald-100", fields:[
-      ["salesUtilization","Dried-larvae sales utilization","%"],["driedLarvaePricePerKg","Dried-larvae sale price","€ / kg"],
+    { title:"Dried larvae", description:"Assumptions for dried larvae sold without further processing. Any share not allocated to Protein Meal or Insect Oil remains here.", icon:"sales-coproducts.png", iconClass:"bg-emerald-50 ring-emerald-100", fields:[
+      ["driedLarvaeEnabled","Include Dried larvae","on / off","checkbox"],["driedLarvaePricePerKg","Sale price","€ / kg"],["driedLarvaeStartingMonthlyDemandKg","Starting monthly demand","kg / month"],
       ["retailPackSizeG","Reference retail pack size","g / product"],["retailPricePerProduct","Reference retail price","€ / product"],
       ["retailPackagingCostPerProduct","Reference packaging cost","€ / product"],["retailStartingMonthlyOrders","Starting retail orders","orders / month"],
+    ]},
+    { title:"Protein Meal", description:"Enable the product, choose the share of dried larvae sent to meal processing, define the conversion yield and select its launch month.", icon:"sales-coproducts.png", iconClass:"bg-violet-50 ring-violet-100", fields:[
+      ["proteinMealEnabled","Include Protein Meal","on / off","checkbox"],["proteinMealAllocationPercent","Dried larvae allocated to Protein Meal","%"],
+      ["proteinMealYieldPercent","Protein Meal yield from allocated larvae","%"],["proteinMealPricePerKg","Protein Meal sale price","€ / kg"],
+      ["proteinMealStartMonth","Protein Meal production and sales start","month"],
+    ]},
+    { title:"Insect Oil", description:"Enable the product, choose the share of dried larvae sent to oil processing, define the extraction yield and select its launch month.", icon:"sales-coproducts.png", iconClass:"bg-orange-50 ring-orange-100", fields:[
+      ["insectOilEnabled","Include Insect Oil","on / off","checkbox"],["insectOilAllocationPercent","Dried larvae allocated to Insect Oil","%"],
+      ["insectOilYieldPercent","Insect Oil yield from allocated larvae","%"],["insectOilPricePerKg","Insect Oil sale price","€ / kg"],
+      ["insectOilStartMonth","Insect Oil production and sales start","month"],
+    ]},
+    { title:"Frass", description:"Production yield, starting demand, sell-through, pricing and direct handling assumptions for the frass co-product.", icon:"sales-coproducts.png", iconClass:"bg-lime-50 ring-lime-100", fields:[
+      ["frassEnabled","Include Frass sales","on / off","checkbox"],["frassYieldPreparedFeed","Frass yield from prepared feed","%"],["frassStartingMonthlyDemandKg","Starting monthly demand","kg / month"],
+      ["frassSalesUtilization","Frass sales utilization","%"],["frassSalePricePerKg","Frass sale price","€ / kg"],
+      ["frassHandlingCostPerKg","Frass handling cost","€ / kg produced"],
+    ]},
+    { title:"Shared sales assumptions", description:"Settings applied across the product portfolio, including sell-through, fulfilment costs, channel fees, returns and the commercial ramp.", icon:"sales-coproducts.png", iconClass:"bg-sky-50 ring-sky-100", fields:[
+      ["salesUtilization","Product sales utilization","%"],
       ["retailPackagingCostPerKg","Packaging and fulfilment","€ / kg sold"],["retailChannelFeePercent","Payment / channel fees","% of sales"],
-      ["retailReturnRatePercent","Returns, refunds and losses","% of fulfilled kg"],["driedLarvaeStartingMonthlyDemandKg","Starting dried-larvae demand","kg / month"],
-      ["frassStartingMonthlyDemandKg","Starting frass demand","kg / month"],["retailMonthlyGrowthPercent","Expected monthly demand growth","% / month"],["operationalRampMonths","Forecast ramp to full sales & output","months"],
-      ["frassYieldPreparedFeed","Frass yield from prepared feed","%"],["frassSalesUtilization","Frass sales utilization","%"],
-      ["frassSalePricePerKg","Frass sale price","€ / kg"],["frassHandlingCostPerKg","Frass handling cost","€ / kg produced"],
-      ["feedstockCostPerKg","Dry feedstock cost","€ / kg"],
+      ["retailReturnRatePercent","Returns, refunds and losses","% of fulfilled kg"],["retailMonthlyGrowthPercent","Expected monthly demand growth","% / month"],
+      ["operationalRampMonths","Forecast ramp to full sales & output","months"],
     ]},
     { title:"Equipment & facilities", icon:"equipment-facilities.png", iconClass:"bg-cyan-50 ring-cyan-100", fields:[
       ["containerCapex","Breeding unit capex","€ / unit"],["containerOpexMonthly","Breeding unit operating cost","€ / month"],
@@ -179,18 +220,36 @@
       ["palletJacksQty","Pallet jacks / handling aids","units"],["palletJackCostEach","Pallet jack cost","€ / unit"],
       ["startupToolsPpeAllowance","Startup tools, PPE and cleaning kit","€"],["criticalSparesPctCoreEquipment","Critical spares allowance","% of core equipment"],
     ]},
-    { title:"Workforce & funding", icon:"workforce-funding.png", iconClass:"bg-violet-50 ring-violet-100", fields:[
-      ["plannedProductionSetups","Planned production setups","breeding units"],
+    { title:"Workforce", description:"Staffing levels, labor cost, productive capacity, shift coverage and absence relief.", icon:"workforce-funding.png", iconClass:"bg-violet-50 ring-violet-100", fields:[
       ["minimumProductionFte","Funded production FTE","minimum FTE"],["monthlyCostPerAddedFte","Loaded cost per production FTE","€ / FTE / month"],
       ["productiveHoursPerFte","Productive hours per FTE","hours / month"],["preparedFeedPerStaffHourKg","Prepared feed handled","kg / staff-hour"],
       ["minimumOperatorsPerShift","Minimum operators per production shift","operators"],["productionShiftsPerDay","Production shifts per day","shifts / day"],
       ["productionDaysPerMonth","Production days per month","days / month"],["shiftHours","Hours per shift","hours"],
       ["absenceCoveragePercent","Leave and absence coverage","%"],
-      ["fixedOverheadMonthly","Fixed overhead","€ / month"],["operatingRunwayMonths","Operating runway funded","months"],
-      ["marketingMonthlyBudget","Fixed marketing budget","€ / month"],["marketingRevenuePercent","Variable marketing spend","% of revenue"],
-      ["workingCapitalMonths","Feed working capital","months"],["contingency","Deployment contingency","%"],
     ]},
-    { title:"Finance & investment return", icon:"workforce-funding.png", iconClass:"bg-emerald-50 ring-emerald-100", fields:[
+    { title:"Overhead & administration", icon:"workforce-funding.png", iconClass:"bg-fuchsia-50 ring-fuchsia-100", fields:[
+      ["ownerSalaryMonthly","Owner salary","€ / month"],
+      ["accountingBookkeepingMonthly","Accounting and bookkeeping","€ / month"],
+      ["legalProfessionalFeesMonthly","Legal and professional fees","€ / month"],
+      ["softwareSubscriptionsMonthly","Software subscriptions","€ / month"],
+      ["telephoneInternetMonthly","Telephone and internet","€ / month"],
+      ["bankingAdminFeesMonthly","Banking and administrative fees","€ / month"],
+      ["officeSuppliesMonthly","Office supplies","€ / month"],
+      ["otherAdministrationMonthly","Other administration","€ / month"],
+      ["marketingMonthlyBudget","Fixed marketing budget","€ / month"],["marketingRevenuePercent","Variable marketing spend","% of revenue"],
+    ]},
+    { title:"Funding, finance & investment return", description:"Planned scale, funded reserves, self-funded growth, financing structure, tax and investor-return assumptions in one place.", icon:"workforce-funding.png", iconClass:"bg-emerald-50 ring-emerald-100", fields:[
+      ["plannedProductionSetups","Planned production setups","breeding units"],
+      ["retainedProfitGrowthEnabled","Include retained-profit growth plan","on / off","checkbox"],
+      ["retainedProfitGrowthPercent","Monthly net profit reserved for growth","%"],
+      ["retainedProfitDeploymentMonth","Deploy accumulated growth fund","month"],
+      ["operatingRunwayMonths","Operating runway funded","months"],
+      ["workingCapitalMonths","Feed working capital","months"],
+      ["contingency","Deployment contingency","%"],
+      ["equipmentDepositPercent","Equipment deposit at order","%"],
+      ["equipmentPreDeliveryPercent","Equipment payment before delivery","%"],
+      ["preOpeningOperatingCostPercent","Pre-opening operating-cost level","% of steady fixed costs"],
+      ["minimumCashBuffer","Minimum cash buffer","€"],
       ["depreciationYears","Equipment, fit-out and compliance depreciation life","years"],
       ["debtFundingPercent","Share of required funding financed with debt","%"],
       ["annualInterestRate","Annual interest rate on debt","%"],
@@ -224,8 +283,6 @@
       ["commissioningWeeks","Commissioning and validation","weeks"],["rampUpMonths","Commissioning ramp period","months"],
       ["rampUpOutputPercent","Average output during ramp-up","%"],["safetyStockDays","Feed and packaging safety stock","days"],
       ["supplierLeadDays","Critical supplier lead time","days"],["receivableDays","Customer payment / receivable days","days"],
-      ["equipmentDepositPercent","Equipment deposit at order","%"],["equipmentPreDeliveryPercent","Equipment payment before delivery","%"],
-      ["preOpeningOperatingCostPercent","Pre-opening operating-cost level","% of steady fixed costs"],["minimumCashBuffer","Minimum cash buffer","€"],
     ]},
   ];
 
@@ -233,7 +290,21 @@
   const positive = value => Math.max(0, n(value));
   const wholeEuro = value => Math.round(positive(value));
   const rate = value => Math.min(100, positive(value)) / 100;
+  const productAllocation = assumptions => {
+    const requestedMeal = positive(assumptions.proteinMealEnabled) ? rate(assumptions.proteinMealAllocationPercent) : 0;
+    const requestedOil = positive(assumptions.insectOilEnabled) ? rate(assumptions.insectOilAllocationPercent) : 0;
+    const scale = requestedMeal + requestedOil > 1 ? 1 / (requestedMeal + requestedOil) : 1;
+    const proteinMeal = requestedMeal * scale;
+    const insectOil = requestedOil * scale;
+    return { proteinMeal, insectOil, unprocessed:Math.max(0,1-proteinMeal-insectOil), normalized:scale < 1 };
+  };
   const ceil = value => Math.max(0, Math.ceil(value));
+  const shouldKeepLocalAssumptions = (localValues = {}, remoteValues = {}, editedDuringLoad = false) => editedDuringLoad || positive(localValues.clientUpdatedAt) > positive(remoteValues.clientUpdatedAt);
+  const assumptionPersistenceIssues = (sent = {}, saved = {}) => Object.keys(DEFAULTS).filter(key => {
+    if (!Object.prototype.hasOwnProperty.call(saved,key)) return true;
+    if (key === "investmentType") return String(saved[key]) !== String(sent[key]);
+    return Number(saved[key]) !== Number(sent[key]);
+  });
   function productComponents(product = {}) {
     const explicitDried = positive(product.components?.driedLarvaeGrams ?? product.driedLarvaeGrams);
     const explicitFrass = positive(product.components?.frassGrams ?? product.frassGrams);
@@ -259,12 +330,21 @@
     const postHarvestYield = 1-rate(a.postHarvestRejectPercent);
     const driedLarvaeBeforeRejectsKg = wetLarvaeKg * rate(a.driedRecovery);
     const driedLarvaeCapacityKg = driedLarvaeBeforeRejectsKg * postHarvestYield;
-    const retailProductCapacity = positive(a.retailPackSizeG) ? Math.floor(driedLarvaeCapacityKg * 1000 / positive(a.retailPackSizeG)) : 0;
+    const allocation = productAllocation(a);
+    const unprocessedDriedLarvaeCapacityKg = driedLarvaeCapacityKg * allocation.unprocessed;
+    const proteinMealInputKg = driedLarvaeCapacityKg * allocation.proteinMeal;
+    const insectOilInputKg = driedLarvaeCapacityKg * allocation.insectOil;
+    const proteinMealCapacityKg = proteinMealInputKg * rate(a.proteinMealYieldPercent);
+    const insectOilCapacityKg = insectOilInputKg * rate(a.insectOilYieldPercent);
+    const netSaleRate = 1-rate(a.retailReturnRatePercent);
+    const retailProductCapacity = positive(a.retailPackSizeG) ? Math.floor(unprocessedDriedLarvaeCapacityKg * 1000 / positive(a.retailPackSizeG)) : 0;
     const retailUnitsOrdered = Math.floor(retailProductCapacity * rate(a.salesUtilization));
-    const driedLarvaeKg = driedLarvaeCapacityKg * rate(a.salesUtilization) * (1-rate(a.retailReturnRatePercent));
+    const driedLarvaeKg = positive(a.driedLarvaeEnabled) ? unprocessedDriedLarvaeCapacityKg * rate(a.salesUtilization) * netSaleRate : 0;
+    const proteinMealSoldKg = proteinMealCapacityKg * rate(a.salesUtilization) * netSaleRate;
+    const insectOilSoldKg = insectOilCapacityKg * rate(a.salesUtilization) * netSaleRate;
     const retailUnitsSold = positive(a.retailPackSizeG) ? Math.floor(driedLarvaeKg*1000/positive(a.retailPackSizeG)) : 0;
     const frassKg = preparedFeedKg * rate(a.frassYieldPreparedFeed);
-    const frassSoldKg = frassKg * rate(a.frassSalesUtilization) * (1-rate(a.retailReturnRatePercent));
+    const frassSoldKg = positive(a.frassEnabled) ? frassKg * rate(a.frassSalesUtilization) * (1-rate(a.retailReturnRatePercent)) : 0;
     const consecutiveMonthFactor = rate(a.consecutiveMonthThroughputPercent);
     const dryerProductiveHoursMonth = Math.max(0,positive(a.dryerHoursMonth)-positive(a.dryerCleaningMaintenanceHoursMonth));
     const dryerNameplateMonthlyCapacityKg = positive(a.dryerWetThroughputKgHour) * positive(a.dryerHoursMonth);
@@ -304,28 +384,32 @@
     const fitOutCapex = facilityAreaM2 * positive(a.fitOutCapexPerM2);
     const complianceCapex = containers ? positive(a.complianceCapex) : 0;
     const payrollReserve = fte * positive(a.monthlyCostPerAddedFte) * positive(a.operatingRunwayMonths);
+    const ownerSalaryReserve = containers ? positive(a.ownerSalaryMonthly) * positive(a.operatingRunwayMonths) : 0;
     const containerReserve = containers * positive(a.containerOpexMonthly) * positive(a.operatingRunwayMonths);
     const feedingRoomReserve = feedingRooms * positive(a.feedingRoomOpexPerUnitMonthly) * positive(a.operatingRunwayMonths);
-    const overheadReserve = containers ? positive(a.fixedOverheadMonthly) * positive(a.operatingRunwayMonths) : 0;
+    const overhead = containers ? positive(a.accountingBookkeepingMonthly) + positive(a.legalProfessionalFeesMonthly) + positive(a.softwareSubscriptionsMonthly) + positive(a.telephoneInternetMonthly) + positive(a.bankingAdminFeesMonthly) + positive(a.officeSuppliesMonthly) + positive(a.otherAdministrationMonthly) : 0;
+    const overheadReserve = overhead * positive(a.operatingRunwayMonths);
     const marketingReserve = containers ? positive(a.marketingMonthlyBudget) * positive(a.operatingRunwayMonths) : 0;
     const inventoryMonths = Math.max(positive(a.workingCapitalMonths), positive(a.safetyStockDays) / 30);
     const workingCapital = dryFeedKg * positive(a.feedstockCostPerKg) * inventoryMonths;
-    const receivablesReserve = revenueEstimate(driedLarvaeKg, frassSoldKg, a) * positive(a.receivableDays) / 30;
+    const receivablesReserve = revenueEstimate(driedLarvaeKg, frassSoldKg, a, proteinMealSoldKg, insectOilSoldKg) * positive(a.receivableDays) / 30;
     // Receivables are sales-driven cash-flow exposure, not production assets.
     // Keep them visible without letting price changes resize the operation.
-    const subtotal = equipmentCapex + fitOutCapex + complianceCapex + payrollReserve + containerReserve + feedingRoomReserve + overheadReserve + marketingReserve + workingCapital;
+    const subtotal = equipmentCapex + fitOutCapex + complianceCapex + payrollReserve + ownerSalaryReserve + containerReserve + feedingRoomReserve + overheadReserve + marketingReserve + workingCapital;
     const contingencyAmount = subtotal * rate(a.contingency);
     const totalFunding = subtotal + contingencyAmount;
     const totalCapitalExposure = totalFunding + receivablesReserve;
     const driedLarvaeRevenue = driedLarvaeKg * positive(a.driedLarvaePricePerKg);
+    const proteinMealRevenue = proteinMealSoldKg * positive(a.proteinMealPricePerKg);
+    const insectOilRevenue = insectOilSoldKg * positive(a.insectOilPricePerKg);
     const frassRevenue = frassSoldKg * positive(a.frassSalePricePerKg);
-    const revenue = driedLarvaeRevenue + frassRevenue;
+    const revenue = driedLarvaeRevenue + proteinMealRevenue + insectOilRevenue + frassRevenue;
     const feedCost = dryFeedKg * positive(a.feedstockCostPerKg);
     const frassHandlingCost = frassKg * positive(a.frassHandlingCostPerKg);
     const payroll = fte * positive(a.monthlyCostPerAddedFte);
+    const ownerSalary = containers ? positive(a.ownerSalaryMonthly) : 0;
     const containerOpex = containers * positive(a.containerOpexMonthly);
     const feedingRoomOpex = feedingRooms * positive(a.feedingRoomOpexPerUnitMonthly);
-    const overhead = containers ? positive(a.fixedOverheadMonthly) : 0;
     const facilityRent = facilityAreaM2 * positive(a.rentPerM2Monthly);
     const dryingProcessKwh = driedLarvaeBeforeRejectsKg * positive(a.powerKwhPerDryKg);
     const dryerRuntimeKwh = dryerOperatingHours * positive(a.dryerPowerKw);
@@ -336,12 +420,12 @@
     const waterCost = processWaterM3 * positive(a.waterCostPerM3);
     const maintenanceReserve = equipmentCapex * rate(a.maintenancePctEquipmentAnnual) / 12;
     const reliabilityCosts = containers ? positive(a.insuranceMonthly) + positive(a.labTestingMonthly) + positive(a.wasteDisposalMonthly) : 0;
-    const retailPackagingCost = (driedLarvaeKg+frassSoldKg) * positive(a.retailPackagingCostPerKg);
+    const retailPackagingCost = (driedLarvaeKg+proteinMealSoldKg+insectOilSoldKg+frassSoldKg) * positive(a.retailPackagingCostPerKg);
     const retailChannelFees = revenue * rate(a.retailChannelFeePercent);
     const marketingFixedCost = containers ? positive(a.marketingMonthlyBudget) : 0;
     const marketingVariableCost = revenue * rate(a.marketingRevenuePercent);
     const marketingCost = marketingFixedCost + marketingVariableCost;
-    const monthlyCosts = feedCost + frassHandlingCost + retailPackagingCost + retailChannelFees + marketingCost + payroll + containerOpex + feedingRoomOpex + overhead + facilityRent + electricityCost + waterCost + maintenanceReserve + reliabilityCosts;
+    const monthlyCosts = feedCost + frassHandlingCost + retailPackagingCost + retailChannelFees + marketingCost + payroll + ownerSalary + containerOpex + feedingRoomOpex + overhead + facilityRent + electricityCost + waterCost + maintenanceReserve + reliabilityCosts;
     const ebitda = revenue - monthlyCosts;
     const depreciableInvestment = equipmentCapex + fitOutCapex + complianceCapex;
     const monthlyDepreciation = positive(a.depreciationYears) ? depreciableInvestment / (positive(a.depreciationYears) * 12) : 0;
@@ -376,11 +460,11 @@
     const criticalPathWeeks = Math.max(positive(a.permitsLeadWeeks), positive(a.equipmentLeadWeeks), positive(a.fitOutWeeks)) + positive(a.commissioningWeeks);
     const rampRevenue = revenue * rate(a.rampUpOutputPercent);
     const rampEbitda = rampRevenue - monthlyCosts;
-    return { containers, feedingRooms, traysRequired, racksRequired, feedBinsRequired, harvestBinsRequired, sifters, sifterLoadKg, sifterRatedMonthlyCapacityKg, sifterPlannedCapacityKg, totalEggsPerBatchG, batchDryFeedKg, dryFeedKg, preparedFeedKg, wetLarvaeKg, postHarvestYield, driedLarvaeBeforeRejectsKg, driedLarvaeCapacityKg, retailProductCapacity, retailUnitsOrdered, retailUnitsSold, driedLarvaeKg, frassKg, frassSoldKg, consecutiveMonthFactor, dryerProductiveHoursMonth, dryerNameplateMonthlyCapacityKg, dryerMonthlyCapacityKg, backupDryingCapacityKg, dryerOperatingHours, dryers, feedingRoomNameplateCapacity, feedingRoomEffectiveCapacityKg:feedingRoomCapacity, scheduledShiftHours, shiftCoverageFte, fte, addedFte, feedingSystemCapex, coreEquipmentCapex, trayCapex, rackCapex, binCapex, sharedSupportCapex, criticalSparesCapex, productionSupportCapex, equipmentCapex, feedingGrowOutAreaM2, sharedBiologyAreaM2, facilityAreaM2, fitOutCapex, complianceCapex, payrollReserve, containerReserve, feedingRoomReserve, overheadReserve, marketingReserve, inventoryMonths, workingCapital, receivablesReserve, subtotal, contingencyAmount, totalFunding, totalCapitalExposure, driedLarvaeRevenue, frassRevenue, revenue, feedCost, frassHandlingCost, retailPackagingCost, retailChannelFees, marketingFixedCost, marketingVariableCost, marketingCost, payroll, containerOpex, feedingRoomOpex, overhead, facilityRent, dryingProcessKwh, dryerRuntimeKwh, feedingRoomElectricityKwh, electricityKwh, electricityCost, processWaterM3, waterCost, maintenanceReserve, reliabilityCosts, monthlyCosts, ebitda, depreciableInvestment, monthlyDepreciation, cashDriedLarvaeProductionCost, cashDriedLarvaeProductionCostPerKg, sharedProductionCosts, driedLarvaeProductionValue, frassProductionValue, driedLarvaeCostAllocationPercent, frassCostAllocationPercent, frassByproductCredit, excessFrassByproductContribution, driedLarvaeProductionCostBeforeByproductCredit, driedLarvaeProductionCost, frassProductionCost, grossDriedLarvaeProductionCostPerKg, driedLarvaeProductionCostPerKg, frassProductionCostPerKg, excessFrassContributionPerDriedKg, debtAmount, monthlyInterest, profitBeforeTax, taxableProfitAfter5c, article5cTaxBenefit, incomeTax, netProfit, annualNetRoi, criticalPathWeeks, rampRevenue, rampEbitda, paybackMonths:ebitda > 0 ? totalFunding / ebitda : null };
+    return { containers, feedingRooms, traysRequired, racksRequired, feedBinsRequired, harvestBinsRequired, sifters, sifterLoadKg, sifterRatedMonthlyCapacityKg, sifterPlannedCapacityKg, totalEggsPerBatchG, batchDryFeedKg, dryFeedKg, preparedFeedKg, wetLarvaeKg, postHarvestYield, driedLarvaeBeforeRejectsKg, driedLarvaeCapacityKg, allocation, unprocessedDriedLarvaeCapacityKg, proteinMealInputKg, insectOilInputKg, proteinMealCapacityKg, insectOilCapacityKg, proteinMealSoldKg, insectOilSoldKg, retailProductCapacity, retailUnitsOrdered, retailUnitsSold, driedLarvaeKg, frassKg, frassSoldKg, consecutiveMonthFactor, dryerProductiveHoursMonth, dryerNameplateMonthlyCapacityKg, dryerMonthlyCapacityKg, backupDryingCapacityKg, dryerOperatingHours, dryers, feedingRoomNameplateCapacity, feedingRoomEffectiveCapacityKg:feedingRoomCapacity, scheduledShiftHours, shiftCoverageFte, fte, addedFte, feedingSystemCapex, coreEquipmentCapex, trayCapex, rackCapex, binCapex, sharedSupportCapex, criticalSparesCapex, productionSupportCapex, equipmentCapex, feedingGrowOutAreaM2, sharedBiologyAreaM2, facilityAreaM2, fitOutCapex, complianceCapex, payrollReserve, ownerSalaryReserve, containerReserve, feedingRoomReserve, overheadReserve, marketingReserve, inventoryMonths, workingCapital, receivablesReserve, subtotal, contingencyAmount, totalFunding, totalCapitalExposure, driedLarvaeRevenue, proteinMealRevenue, insectOilRevenue, frassRevenue, revenue, feedCost, frassHandlingCost, retailPackagingCost, retailChannelFees, marketingFixedCost, marketingVariableCost, marketingCost, payroll, ownerSalary, containerOpex, feedingRoomOpex, overhead, facilityRent, dryingProcessKwh, dryerRuntimeKwh, feedingRoomElectricityKwh, electricityKwh, electricityCost, processWaterM3, waterCost, maintenanceReserve, reliabilityCosts, monthlyCosts, ebitda, depreciableInvestment, monthlyDepreciation, cashDriedLarvaeProductionCost, cashDriedLarvaeProductionCostPerKg, sharedProductionCosts, driedLarvaeProductionValue, frassProductionValue, driedLarvaeCostAllocationPercent, frassCostAllocationPercent, frassByproductCredit, excessFrassByproductContribution, driedLarvaeProductionCostBeforeByproductCredit, driedLarvaeProductionCost, frassProductionCost, grossDriedLarvaeProductionCostPerKg, driedLarvaeProductionCostPerKg, frassProductionCostPerKg, excessFrassContributionPerDriedKg, debtAmount, monthlyInterest, profitBeforeTax, taxableProfitAfter5c, article5cTaxBenefit, incomeTax, netProfit, annualNetRoi, criticalPathWeeks, rampRevenue, rampEbitda, paybackMonths:ebitda > 0 ? totalFunding / ebitda : null };
   }
 
-  function revenueEstimate(driedLarvaeKg, frassSoldKg, assumptions) {
-    return driedLarvaeKg * positive(assumptions.driedLarvaePricePerKg) + frassSoldKg * positive(assumptions.frassSalePricePerKg);
+  function revenueEstimate(driedLarvaeKg, frassSoldKg, assumptions, proteinMealKg = 0, insectOilKg = 0) {
+    return driedLarvaeKg * positive(assumptions.driedLarvaePricePerKg) + proteinMealKg * positive(assumptions.proteinMealPricePerKg) + insectOilKg * positive(assumptions.insectOilPricePerKg) + frassSoldKg * positive(assumptions.frassSalePricePerKg);
   }
 
   function cashTimelineForOperation(raw, operation, months = 24) {
@@ -436,7 +520,7 @@
       const baseItem = scenario(assumptions, setups);
       const cashAnalysis = cashTimelineForOperation(assumptions,baseItem);
       const item = { ...baseItem, fundingRequired:cashAnalysis.requiredCapital, cashAnalysis };
-      if (setups <= 10) ladder.push(item);
+      if (INVESTMENT_LADDER_STEPS.includes(setups)) ladder.push(item);
       if (item.fundingRequired <= budget) affordable = item;
     }
     const nextBase = scenario(assumptions, affordable.containers + 1);
@@ -447,6 +531,46 @@
     const plannedCashAnalysis=cashTimelineForOperation(assumptions,plannedBase);
     const planned={ ...plannedBase,fundingRequired:plannedCashAnalysis.requiredCapital,cashAnalysis:plannedCashAnalysis };
     return { assumptions, budget, affordable, next, planned, ladder, unallocated:Math.max(0,budget-(affordable.fundingRequired||0)), plannedUnallocated:Math.max(0,budget-planned.fundingRequired), fundingGapToPlan:Math.max(0,Math.ceil(planned.fundingRequired)-budget), gapToNext:Math.max(0,Math.ceil(next.fundingRequired)-budget) };
+  }
+
+  function retainedProfitGrowthPlan(raw = {}) {
+    const assumptions={ ...DEFAULTS,...raw };
+    const result=calculate(assumptions);
+    const base=result.planned;
+    const enabled=positive(assumptions.retainedProfitGrowthEnabled)>0;
+    const deploymentMonth=Math.max(1,Math.min(PLAN_HORIZON_MONTHS,Math.round(positive(assumptions.retainedProfitDeploymentMonth))||36));
+    const growthPercent=enabled?Math.min(100,positive(assumptions.retainedProfitGrowthPercent)):0;
+    const profitForecast=investorPlanTimeline(base,assumptions).financialForecast;
+    const monthlyContributions=profitForecast.map(item=>Math.max(0,item.netProfit)*growthPercent/100);
+    const accumulatedThroughMonth=[];
+    monthlyContributions.reduce((total,value,index)=>(accumulatedThroughMonth[index]=total+value,total+value),0);
+    const accumulatedAtDeployment=accumulatedThroughMonth[deploymentMonth-1]||0;
+    const averageMonthlyContribution=deploymentMonth?accumulatedAtDeployment/deploymentMonth:0;
+    const totalCapitalAtDeployment=base.fundingRequired+accumulatedAtDeployment;
+    let expanded=base;
+    if(enabled) for(let setups=base.containers+1;setups<=100;setups+=1){
+      const operation=scenario(assumptions,setups);
+      const cashAnalysis=cashTimelineForOperation(assumptions,operation);
+      const candidate={ ...operation,fundingRequired:cashAnalysis.requiredCapital,cashAnalysis };
+      if(candidate.fundingRequired<=totalCapitalAtDeployment)expanded=candidate;
+    }
+    const expansionFundingUsed=Math.max(0,expanded.fundingRequired-base.fundingRequired);
+    const balanceAfterDeployment=Math.max(0,accumulatedAtDeployment-expansionFundingUsed);
+    const timeline=Array.from({length:PLAN_HORIZON_MONTHS},(_,index)=>{
+      const month=index+1;
+      const monthlyContribution=monthlyContributions[index]||0;
+      const contributed=accumulatedThroughMonth[index]||0;
+      const deployed=month>=deploymentMonth?expansionFundingUsed:0;
+      return { month,monthlyNetProfit:profitForecast[index]?.netProfit||0,monthlyContribution,balance:Math.max(0,contributed-deployed),contributed,deployed,units:month>=deploymentMonth?expanded.containers:base.containers };
+    });
+    return { enabled,baseUnits:base.containers,expandedUnits:expanded.containers,addedUnits:Math.max(0,expanded.containers-base.containers),deploymentMonth,growthPercent,averageMonthlyContribution,monthlyContributions,accumulatedAtDeployment,totalCapitalAtDeployment,expansionFundingUsed,balanceAfterDeployment,baseMonthlyNetProfit:base.netProfit,expandedMonthlyNetProfit:expanded.netProfit,expandedScenario:expanded,timeline };
+  }
+
+  function investmentForLadderStep(raw = {}, setups = 1) {
+    const assumptions={ ...DEFAULTS,...raw };
+    const units=Math.max(1,Math.floor(positive(setups))||1);
+    const operation=scenario(assumptions,units);
+    return wholeEuro(Math.ceil(cashTimelineForOperation(assumptions,operation).requiredCapital));
   }
 
   function productionCostScenario(raw = {}) {
@@ -492,7 +616,7 @@
     };
   }
 
-  function scenarioCaseAnalysis(raw = {}, overrides = {}, months = 24) {
+  function scenarioCaseAnalysis(raw = {}, overrides = {}, months = PLAN_HORIZON_MONTHS) {
     const base = { ...DEFAULTS, ...raw };
     const assumptions = { ...base, ...overrides };
     const baseResult = calculate(base);
@@ -521,8 +645,9 @@
     return { rampMonths, rampCashReturn, steadyCashReturn, paybackMonths, horizonYears, horizonMonths, points, cumulativeAt };
   }
 
-  function financialGrowthForecast(s,a,months=24) {
+  function financialGrowthForecast(s,a,months=PLAN_HORIZON_MONTHS) {
     const netSaleRate=1-rate(a.retailReturnRatePercent);
+    const allocation=productAllocation(a);
     const growthRate=Math.max(-0.99,n(a.retailMonthlyGrowthPercent)/100);
     const committedMonthlyCosts=s.facilityRent+s.overhead+s.reliabilityCosts+positive(a.marketingMonthlyBudget);
     const rampableMonthlyCosts=s.payroll+s.containerOpex+s.feedingRoomOpex+s.maintenanceReserve;
@@ -541,26 +666,40 @@
       const demandProgress=demandRampEnd===0 ? 1 : compoundedProgressDenominator
         ? (Math.pow(1+growthRate,demandRampIndex)-1)/compoundedProgressDenominator
         : demandRampIndex/demandRampEnd;
-      const driedLarvaeStartingDemandKg=positive(a.driedLarvaeStartingMonthlyDemandKg);
-      const frassStartingDemandKg=positive(a.frassStartingMonthlyDemandKg);
-      const driedLarvaeTargetDemandKg=Math.max(driedLarvaeStartingDemandKg,s.driedLarvaeCapacityKg*rate(a.salesUtilization));
-      const frassTargetDemandKg=Math.max(frassStartingDemandKg,s.frassKg*rate(a.frassSalesUtilization));
+      const driedLarvaeActive=positive(a.driedLarvaeEnabled)>0;
+      const frassActive=positive(a.frassEnabled)>0;
+      const driedLarvaeStartingDemandKg=driedLarvaeActive?positive(a.driedLarvaeStartingMonthlyDemandKg):0;
+      const frassStartingDemandKg=frassActive?positive(a.frassStartingMonthlyDemandKg):0;
+      const proteinMealActive=positive(a.proteinMealEnabled)&&index+1>=Math.max(1,Math.round(positive(a.proteinMealStartMonth)));
+      const insectOilActive=positive(a.insectOilEnabled)&&index+1>=Math.max(1,Math.round(positive(a.insectOilStartMonth)));
+      const unprocessedShare=allocation.unprocessed+(proteinMealActive?0:allocation.proteinMeal)+(insectOilActive?0:allocation.insectOil);
+      const unprocessedCapacityKg=s.driedLarvaeCapacityKg*unprocessedShare;
+      const driedLarvaeTargetDemandKg=driedLarvaeActive?Math.max(driedLarvaeStartingDemandKg,unprocessedCapacityKg*rate(a.salesUtilization)):0;
+      const frassTargetDemandKg=frassActive?Math.max(frassStartingDemandKg,s.frassKg*rate(a.frassSalesUtilization)):0;
       const driedLarvaeDemandKg=productionMonth?driedLarvaeStartingDemandKg+(driedLarvaeTargetDemandKg-driedLarvaeStartingDemandKg)*demandProgress:0;
       const frassDemandKg=productionMonth?frassStartingDemandKg+(frassTargetDemandKg-frassStartingDemandKg)*demandProgress:0;
       const operationalRamp=productionMonth?Math.min(1,productionMonth/rampMonths):0;
-      const availableDriedLarvaeKg=s.driedLarvaeCapacityKg*operationalRamp;
+      const availableDriedLarvaeKg=unprocessedCapacityKg*operationalRamp;
       const availableFrassKg=s.frassKg*operationalRamp;
-      const driedLarvaeFulfilledKg=Math.min(driedLarvaeDemandKg,availableDriedLarvaeKg*rate(a.salesUtilization));
-      const frassFulfilledKg=Math.min(frassDemandKg,availableFrassKg*rate(a.frassSalesUtilization));
+      const driedLarvaeFulfilledKg=driedLarvaeActive?Math.min(driedLarvaeDemandKg,availableDriedLarvaeKg*rate(a.salesUtilization)):0;
+      const frassFulfilledKg=frassActive?Math.min(frassDemandKg,availableFrassKg*rate(a.frassSalesUtilization)):0;
       const driedLarvaeSoldKg=driedLarvaeFulfilledKg*netSaleRate;
       const frassSoldKg=frassFulfilledKg*netSaleRate;
-      const driedUtilization=s.driedLarvaeCapacityKg?driedLarvaeFulfilledKg/(s.driedLarvaeCapacityKg*rate(a.salesUtilization)||1):0;
+      const proteinMealInputKg=proteinMealActive?s.driedLarvaeCapacityKg*allocation.proteinMeal*operationalRamp:0;
+      const insectOilInputKg=insectOilActive?s.driedLarvaeCapacityKg*allocation.insectOil*operationalRamp:0;
+      const proteinMealProducedKg=proteinMealInputKg*rate(a.proteinMealYieldPercent);
+      const insectOilProducedKg=insectOilInputKg*rate(a.insectOilYieldPercent);
+      const proteinMealSoldKg=proteinMealProducedKg*rate(a.salesUtilization)*netSaleRate;
+      const insectOilSoldKg=insectOilProducedKg*rate(a.salesUtilization)*netSaleRate;
+      const driedUtilization=unprocessedCapacityKg?driedLarvaeFulfilledKg/(unprocessedCapacityKg*rate(a.salesUtilization)||1):0;
       const frassUtilization=s.frassKg?frassFulfilledKg/(s.frassKg*rate(a.frassSalesUtilization)||1):0;
       const utilization=Math.max(driedUtilization,frassUtilization);
       let retailRevenue=driedLarvaeSoldKg*positive(a.driedLarvaePricePerKg);
+      let proteinMealRevenue=proteinMealSoldKg*positive(a.proteinMealPricePerKg);
+      let insectOilRevenue=insectOilSoldKg*positive(a.insectOilPricePerKg);
       let frassRevenue=frassSoldKg*positive(a.frassSalePricePerKg);
-      let revenue=retailRevenue+frassRevenue;
-      let expenses=productionMonth?committedMonthlyCosts+rampableMonthlyCosts*operationalRamp+s.feedCost*utilization+s.frassHandlingCost*utilization+(driedLarvaeSoldKg+frassSoldKg)*positive(a.retailPackagingCostPerKg)+revenue*(rate(a.retailChannelFeePercent)+rate(a.marketingRevenuePercent))+s.electricityCost*utilization+s.waterCost*utilization:preOpeningMonthlyExpenses;
+      let revenue=retailRevenue+proteinMealRevenue+insectOilRevenue+frassRevenue;
+      let expenses=productionMonth?committedMonthlyCosts+rampableMonthlyCosts*operationalRamp+s.feedCost*utilization+s.frassHandlingCost*utilization+(driedLarvaeSoldKg+proteinMealSoldKg+insectOilSoldKg+frassSoldKg)*positive(a.retailPackagingCostPerKg)+revenue*(rate(a.retailChannelFeePercent)+rate(a.marketingRevenuePercent))+s.electricityCost*utilization+s.waterCost*utilization:preOpeningMonthlyExpenses;
       let ebitda=revenue-expenses;
       // Financing is applied by investorPlanTimeline so the selected structure is
       // the single source of truth for interest and investor cash outflows.
@@ -568,14 +707,14 @@
       let taxableProfit=Math.max(0,profitBeforeTax)*(1-rate(a.article5cIncomeExemption));
       let tax=taxableProfit*rate(a.incomeTaxRate);
       let netProfit=profitBeforeTax-tax;
-      return {month:index+1,phase,productionMonth,driedLarvaeDemandKg,frassDemandKg,availableDriedLarvaeKg,availableFrassKg,driedLarvaeFulfilledKg,frassFulfilledKg,driedLarvaeSoldKg,frassSoldKg,operationalRamp,retailRevenue,frassRevenue,revenue,expenses,ebitda,profitBeforeTax,taxableProfit,tax,netProfit,availableCash:Math.max(0,netProfit+(productionMonth?s.monthlyDepreciation:0)),driedLarvaeShortfallKg:Math.max(0,driedLarvaeDemandKg-driedLarvaeFulfilledKg),frassShortfallKg:Math.max(0,frassDemandKg-frassFulfilledKg)};
+      return {month:index+1,phase,productionMonth,driedLarvaeDemandKg,frassDemandKg,availableDriedLarvaeKg,availableFrassKg,driedLarvaeFulfilledKg,frassFulfilledKg,driedLarvaeSoldKg,proteinMealInputKg,proteinMealProducedKg,proteinMealSoldKg,insectOilInputKg,insectOilProducedKg,insectOilSoldKg,frassSoldKg,operationalRamp,retailRevenue,proteinMealRevenue,insectOilRevenue,frassRevenue,revenue,expenses,ebitda,profitBeforeTax,taxableProfit,tax,netProfit,availableCash:Math.max(0,netProfit+(productionMonth?s.monthlyDepreciation:0)),driedLarvaeShortfallKg:Math.max(0,driedLarvaeDemandKg-driedLarvaeFulfilledKg),frassShortfallKg:Math.max(0,frassDemandKg-frassFulfilledKg)};
     });
   }
 
-  function investorPlanTimeline(s,a) {
+  function investorPlanTimeline(s,a,options = {}) {
     const format = value => new Intl.NumberFormat(undefined,{maximumFractionDigits:1}).format(positive(value));
     const type = ["equity","loan","revenueShare"].includes(a.investmentType) ? a.investmentType : "equity";
-    const principal = positive(s.fundingRequired||cashTimelineForOperation(a,s).requiredCapital);
+    const principal = options.principal == null ? positive(s.fundingRequired||cashTimelineForOperation(a,s).requiredCapital) : positive(options.principal);
     const rampMonths = Math.max(1,Math.round(positive(a.operationalRampMonths)));
     let label, summary, terms, monthlyRamp = 0, monthlySteady = 0, contractualMonths = null, targetReturn = null;
     const cashFlows = [];
@@ -583,7 +722,9 @@
     if (type === "loan") contractualMonths=Math.max(1,Math.round(positive(a.investmentLoanTermYears)*12));
     else if (type === "equity") contractualMonths=Math.max(1,Math.round(positive(a.equityExitYear)*12));
     const financialMonths=Math.max(360,contractualMonths||0);
-    const financialForecast=financialGrowthForecast(s,a,financialMonths);
+    const financialForecast=options.financialForecast || financialGrowthForecast(s,a,financialMonths);
+    const steadyOperation=options.steadyOperation || s;
+    const operationAt=typeof options.operationAt === "function" ? options.operationAt : (()=>s);
     const financingInterest = Array(financialForecast.length).fill(0);
     if (type === "loan") {
       label = "Term loan";
@@ -605,7 +746,7 @@
       label = "Revenue-share financing";
       targetReturn = principal*positive(a.revenueShareCapMultiple);
       monthlyRamp = financialForecast[0].revenue*rate(a.revenueSharePercent);
-      monthlySteady = s.revenue*rate(a.revenueSharePercent);
+      monthlySteady = steadyOperation.revenue*rate(a.revenueSharePercent);
       summary = `The investor receives ${format(a.revenueSharePercent)}% of monthly revenue until total payments reach ${format(a.revenueShareCapMultiple)}× the original investment.`;
       terms = [["Capital advanced",principal],["Revenue share",`${format(a.revenueSharePercent)}%`],["Repayment cap",targetReturn],["Ramp payment / month",monthlyRamp],["Steady payment / month",monthlySteady]];
       let paid=0;
@@ -615,7 +756,7 @@
       label = "Equity investment";
       const ownership = rate(a.equityOwnershipPercent), distribution = rate(a.equityDistributionPercent);
       monthlyRamp = financialForecast[0].availableCash*distribution*ownership;
-      monthlySteady = Math.max(0,s.netProfit+s.monthlyDepreciation)*distribution*ownership;
+      monthlySteady = Math.max(0,steadyOperation.netProfit+steadyOperation.monthlyDepreciation)*distribution*ownership;
       const exitMonth=financialForecast[contractualMonths-1];
       const exitBusinessValue = Math.max(0,exitMonth.ebitda*12*positive(a.equityExitEbitdaMultiple));
       investorExitValue = exitBusinessValue*ownership;
@@ -626,7 +767,8 @@
     }
     financialForecast.forEach((item,index)=>{
       item.financingInterest=financingInterest[index]||0;
-      const depreciation=item.productionMonth?s.monthlyDepreciation:0;
+      const monthlyOperation=operationAt(index)||s;
+      const depreciation=item.productionMonth?monthlyOperation.monthlyDepreciation:0;
       item.depreciation=depreciation;
       item.profitBeforeTax=item.ebitda-depreciation-item.financingInterest;
       item.taxableProfit=Math.max(0,item.profitBeforeTax)*(1-rate(a.article5cIncomeExemption));
@@ -644,7 +786,44 @@
     const horizonYears=Math.max(5,Math.min(30,Math.ceil(Math.max(contractualMonths || 0,paybackMonths || 0)/12)+1));
     const horizonMonths=horizonYears*12;
     while (points.length<=horizonMonths) points.push({month:points.length,value:cumulative});
-    return { type,label,summary,terms,principal,monthlyRamp,monthlySteady,targetReturn,contractualMonths,paybackMonths,horizonYears,horizonMonths,points:points.slice(0,horizonMonths+1),cashFlows,financialForecast:financialForecast.slice(0,24) };
+    return { type,label,summary,terms,principal,monthlyRamp,monthlySteady,targetReturn,contractualMonths,paybackMonths,horizonYears,horizonMonths,points:points.slice(0,horizonMonths+1),cashFlows,financialForecast:financialForecast.slice(0,PLAN_HORIZON_MONTHS) };
+  }
+
+  function integratedScalePlanTimeline(raw = {}) {
+    const assumptions={ ...DEFAULTS,...raw };
+    const result=calculate(assumptions);
+    const base=result.planned;
+    const baseTimeline=investorPlanTimeline(base,assumptions);
+    const growthPlan=retainedProfitGrowthPlan(assumptions);
+    if(!growthPlan.enabled) return { ...baseTimeline,growthPlan };
+    const expanded=growthPlan.expandedScenario||base;
+    let timeline=baseTimeline;
+    if(growthPlan.addedUnits){
+      const contractualMonths=Math.max(360,Math.round(positive(assumptions.equityExitYear)*12),Math.round(positive(assumptions.investmentLoanTermYears)*12));
+      const baseForecast=financialGrowthForecast(base,assumptions,contractualMonths);
+      const expandedForecast=financialGrowthForecast(expanded,assumptions,contractualMonths);
+      const combinedForecast=baseForecast.map((item,index)=>index+1>growthPlan.deploymentMonth?{ ...expandedForecast[index],phase:`Self-funded expansion · ${expandedForecast[index].phase}`,growthPhase:"Self-funded expansion",productionUnits:expanded.containers }:{ ...item,growthPhase:"Original scale",productionUnits:base.containers });
+      timeline=investorPlanTimeline(base,assumptions,{
+        principal:base.fundingRequired,
+        financialForecast:combinedForecast,
+        steadyOperation:expanded,
+        operationAt:index=>index+1>growthPlan.deploymentMonth?expanded:base,
+      });
+    }
+    const monthlyContributions=timeline.financialForecast.map(item=>Math.max(0,item.netProfit)*growthPlan.growthPercent/100);
+    timeline.financialForecast.forEach((item,index)=>{
+      item.growthReserve=monthlyContributions[index]||0;
+      item.retainedCashBeforeGrowthReserve=item.retainedCash;
+      item.retainedCash-=item.growthReserve;
+    });
+    const accumulatedThroughMonth=[];
+    monthlyContributions.reduce((total,value,index)=>(accumulatedThroughMonth[index]=total+value,total+value),0);
+    const integratedGrowthPlan={ ...growthPlan,monthlyContributions,timeline:growthPlan.timeline.map((item,index)=>{
+      const contributed=accumulatedThroughMonth[index]||0;
+      const deployed=item.month>=growthPlan.deploymentMonth?growthPlan.expansionFundingUsed:0;
+      return { ...item,monthlyNetProfit:timeline.financialForecast[index]?.netProfit||0,monthlyContribution:monthlyContributions[index]||0,contributed,balance:Math.max(0,contributed-deployed),units:item.month>growthPlan.deploymentMonth?expanded.containers:base.containers };
+    }) };
+    return { ...timeline,growthPlan:integratedGrowthPlan };
   }
 
   function analyzeBottlenecks(result) {
@@ -795,7 +974,13 @@
     let retailActuals = window.grubzScalePlanningRetailActuals || null;
     let saveTimer = null;
     let saveRevision = 0;
+    let saveInFlight = false;
+    let saveQueued = false;
     let locallyEditedSinceLoadStarted = false;
+    const markLocalEdit = () => {
+      locallyEditedSinceLoadStarted = true;
+      values.clientUpdatedAt = Date.now();
+    };
     let salesOutputMode = "revenue";
     const SCENARIO_STORAGE_KEY = "grubz-scale-planning-scenario-cases";
     let selectedScenarioCase = "base";
@@ -813,13 +998,25 @@
         status("Saved in this browser; waiting for Firebase connection.");
         return;
       }
+      if (saveInFlight) {
+        saveQueued = true;
+        return;
+      }
+      saveInFlight = true;
+      saveQueued = false;
       const revision = ++saveRevision;
+      const assumptionsToSave = { ...values, scenarioCases:JSON.parse(JSON.stringify(scenarioOverrides || {})) };
       status("Saving to Firebase…");
       try {
-        const data = await window.grubzScalePlanningApi({ method:"PATCH", body:JSON.stringify({ scalePlanning:{ ...values, scenarioCases:scenarioOverrides }, scalePlanningSheetSnapshot:googleSheetSnapshot() }) });
-        if (revision === saveRevision) status(data.googleSheetSync?.ok === false ? `Saved to Firebase, but Google Sheet sync failed: ${data.googleSheetSync.error}` : "Saved to Firebase and synced to Google Sheets.", data.googleSheetSync?.ok !== false);
+        const data = await window.grubzScalePlanningApi({ method:"PATCH", body:JSON.stringify({ scalePlanning:assumptionsToSave, scalePlanningSheetSnapshot:googleSheetSnapshot() }) });
+        const persistenceIssues = assumptionPersistenceIssues(assumptionsToSave,data.scalePlanning || {});
+        if (persistenceIssues.length) throw new Error(`Firebase did not confirm ${persistenceIssues.length} assumption${persistenceIssues.length===1?"":"s"}: ${persistenceIssues.join(", ")}`);
+        if (revision === saveRevision) status(data.googleSheetSync?.ok === false ? `Saved all assumptions to Firebase, but Google Sheet sync failed: ${data.googleSheetSync.error}` : "Saved all assumptions to Firebase and synced to Google Sheets.", data.googleSheetSync?.ok !== false);
       } catch (error) {
         if (revision === saveRevision) status(`Saved in this browser, but Firebase sync failed: ${error.message || "Unknown error"}`, false);
+      } finally {
+        saveInFlight = false;
+        if (saveQueued) saveToFirebase();
       }
     };
     const scheduleFirebaseSave = () => {
@@ -834,7 +1031,7 @@
       try {
         const data = await window.grubzScalePlanningApi();
         if (data.scalePlanning && typeof data.scalePlanning === "object") {
-          if (locallyEditedSinceLoadStarted) {
+          if (shouldKeepLocalAssumptions(values, data.scalePlanning, locallyEditedSinceLoadStarted)) {
             status("Kept newer browser changes; syncing them to Firebase.");
             scheduleFirebaseSave();
             return;
@@ -868,8 +1065,9 @@
       const valueStyle = selected ? ` style="color:${selected.color}"` : "";
       return `<div class="panel p-4"${panelStyle}><div class="text-xs font-bold uppercase tracking-wide text-zinc-500">${escape(label)}</div><div class="mt-1 text-2xl font-extrabold"${valueStyle}>${escape(value)}</div>${hint ? `<div class="mt-1 text-xs text-zinc-500">${escape(hint)}</div>` : ""}</div>`;
     };
-    const productCostCard = (label,value,hint,product,imageUrl) => `<div class="panel flex min-h-36 items-center gap-4 overflow-hidden p-4"><img src="${escape(imageUrl)}" alt="${escape(product)}" class="h-28 w-28 shrink-0 rounded-xl bg-white object-contain p-1"><div class="min-w-0"><div class="text-xs font-bold uppercase tracking-wide text-zinc-500">${escape(label)}</div><div class="mt-1 text-sm font-extrabold text-zinc-700">${escape(product)}</div><div class="mt-1 text-2xl font-extrabold">${escape(value)}</div><div class="mt-1 text-xs text-zinc-500">${escape(hint)}</div></div></div>`;
+    const productOverviewCard = ({ product,name,imageUrl,enabled,sold,revenue,share,capacity,detail="" }) => `<div class="rounded-xl border border-zinc-200 bg-white p-4"><div class="flex items-start gap-3"><img src="${escape(imageUrl)}" alt="${escape(product)}" class="h-20 w-20 shrink-0 rounded-xl bg-zinc-50 object-contain p-1"><div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><div class="font-extrabold">${escape(product)}</div><span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${enabled?"bg-emerald-100 text-emerald-800":"bg-zinc-100 text-zinc-600"}">${enabled?"Included":"Excluded"}</span></div><div class="mt-1 text-xs font-bold uppercase tracking-wide text-zinc-500">${escape(name)}</div></div></div><div class="mt-4 grid gap-2 text-sm"><div class="flex items-center justify-between gap-3"><span class="text-zinc-500">Sold</span><strong class="text-right tabular-nums">${escape(enabled?`${fmtKg(sold)} sold`:"Excluded")}</strong></div><div class="flex items-center justify-between gap-3"><span class="text-zinc-500">Revenue</span><strong class="text-right tabular-nums">${escape(`${fmtMoney(enabled?revenue:0)} / month`)}</strong></div><div class="flex items-center justify-between gap-3"><span class="text-zinc-500">Share</span><strong class="text-right tabular-nums">${escape(share)}</strong></div><div class="flex items-center justify-between gap-3"><span class="text-zinc-500">Capacity</span><strong class="text-right tabular-nums">${escape(`${fmtKg(capacity)} capacity`)}</strong></div></div>${detail?`<div class="mt-3 border-t pt-3 text-xs text-zinc-500">${escape(detail)}</div>`:""}</div>`;
     const line = (label,value,strong=false) => `<div class="flex items-center justify-between gap-4 px-4 py-2.5 ${strong ? "bg-zinc-50 font-extrabold" : ""}"><span>${escape(label)}</span><span class="tabular-nums text-right">${escape(value)}</span></div>`;
+    const sharedCostLine = (label,value) => `<div class="flex items-center justify-between gap-4 bg-violet-50/60 px-4 py-2.5"><span class="flex flex-wrap items-center gap-2"><span>${escape(label)}</span><span class="rounded-full border border-violet-200 bg-violet-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-violet-800">Shared cost</span></span><span class="tabular-nums text-right">${escape(value)}</span></div>`;
     const formulaLine = (label,formula,result) => `<div class="rounded-lg border border-zinc-200 p-3"><div class="font-bold">${escape(label)}</div><div class="mt-1 text-xs text-zinc-500">${escape(formula)}</div><div class="mt-1 text-lg font-extrabold">${escape(result)}</div></div>`;
 
     async function downloadScenarioPdf(setups) {
@@ -879,7 +1077,7 @@
       const reportCashPlan = cashTimelineForOperation(values, s);
       const reportResult = calculate(values);
       const reportBottlenecks = analyzeBottlenecks({ ...reportResult, affordable:s });
-      const reportReturnTimeline = investorPlanTimeline(s,values);
+      const reportReturnTimeline = integratedScalePlanTimeline(values);
       s.fundingRequired = reportCashPlan.requiredCapital;
       s.totalFunding = reportCashPlan.requiredCapital;
       const doc = new JsPdf({ unit:"mm", format:"a4" });
@@ -1060,7 +1258,7 @@
             { title:"BIOLOGICAL INPUTS", lines:[`${number.format(s.totalEggsPerBatchG)} g eggs / batch`,`${fmtKg(s.preparedFeedKg)} prepared feed`], color:[37,99,235] },
             { title:"BREEDING + INCUBATION", lines:[`${s.containers} breeder units`,`${number.format(s.sharedBiologyAreaM2)} m² shared biology`], color:[8,145,178] },
             { title:"FEEDING + GROW-OUT", lines:[`${s.feedingRooms} rooms · ${s.traysRequired} trays`,`${fmtKg(s.wetLarvaeKg)} wet harvest`], color:[79,70,229] },
-            { title:"SALEABLE OUTPUTS", lines:[`${fmtKg(s.driedLarvaeKg)} dried larvae`,`${fmtKg(s.frassSoldKg)} frass sold`], color:[13,148,136] },
+            { title:"SALEABLE OUTPUTS", lines:[positive(values.driedLarvaeEnabled)?`${fmtKg(s.driedLarvaeKg)} dried larvae`:"Dried larvae excluded",positive(values.frassEnabled)?`${fmtKg(s.frassSoldKg)} frass sold`:"Frass sales excluded"], color:[13,148,136] },
           ],
           [
             { title:"PROCESS EQUIPMENT", lines:[`${s.sifters} sifters · ${s.dryers} dryers`,`${number.format(s.sifterLoadKg)} kg sifter load`], color:[2,132,199] },
@@ -1232,7 +1430,7 @@
         { label:"Equipment", value:s.equipmentCapex, color:brand.brown },
         { label:"Facility fit-out", value:s.fitOutCapex, color:brand.amber },
         { label:"Compliance", value:s.complianceCapex, color:[14,165,233] },
-        { label:"Operating reserves", value:s.payrollReserve+s.containerReserve+s.feedingRoomReserve+s.overheadReserve+s.marketingReserve, color:[139,92,246] },
+        { label:"Operating reserves", value:s.payrollReserve+s.ownerSalaryReserve+s.containerReserve+s.feedingRoomReserve+s.overheadReserve+s.marketingReserve, color:[139,92,246] },
         { label:"Working capital", value:s.workingCapital, color:brand.green },
         { label:"Contingency", value:s.contingencyAmount, color:[244,63,94] },
       ],s.totalFunding);
@@ -1260,6 +1458,8 @@
       row("Wet larvae", fmtKg(s.wetLarvaeKg));
       row("Dried-larvae production capacity", fmtKg(s.driedLarvaeCapacityKg));
       row("Dried larvae sold", fmtKg(s.driedLarvaeKg));
+      row("Protein Meal sold", fmtKg(s.proteinMealSoldKg));
+      row("Insect Oil sold", fmtKg(s.insectOilSoldKg));
       row("Frass produced", fmtKg(s.frassKg));
       row("Frass sold", fmtKg(s.frassSoldKg));
 
@@ -1282,6 +1482,7 @@
       row("Core equipment capex", fmtMoney(s.coreEquipmentCapex));
       row("Trays, shelving, bins, support equipment and spares", fmtMoney(s.productionSupportCapex));
       row("Added-FTE runway", fmtMoney(s.payrollReserve));
+      row("Owner-salary runway", fmtMoney(s.ownerSalaryReserve));
       row("Breeding-unit operating runway", fmtMoney(s.containerReserve));
       row("Feeding-room operating runway", fmtMoney(s.feedingRoomReserve));
       row("Fixed-overhead runway", fmtMoney(s.overheadReserve));
@@ -1295,15 +1496,18 @@
 
       section("Monthly operating result");
       row("Dried-larvae revenue", fmtMoney(s.driedLarvaeRevenue));
+      row("Protein Meal revenue", fmtMoney(s.proteinMealRevenue));
+      row("Insect Oil revenue", fmtMoney(s.insectOilRevenue));
       row("Frass revenue", fmtMoney(s.frassRevenue));
       row("Total revenue", fmtMoney(s.revenue));
       row("Marketing expense", `-${fmtMoney(s.marketingCost)}`);
       row("Dry feedstock", `-${fmtMoney(s.feedCost)}`);
       row("Frass handling", `-${fmtMoney(s.frassHandlingCost)}`);
       row("Added payroll", `-${fmtMoney(s.payroll)}`);
+      row("Owner salary", `-${fmtMoney(s.ownerSalary)}`);
       row("Breeding-unit operating cost", `-${fmtMoney(s.containerOpex)}`);
       row("Feeding-room climate and ventilation", `-${fmtMoney(s.feedingRoomOpex)}`);
-      row("Fixed overhead", `-${fmtMoney(s.overhead)}`);
+      row("Administrative overhead", `-${fmtMoney(s.overhead)}`);
       row("Total monthly cost", fmtMoney(s.monthlyCosts));
       row("Estimated EBITDA", fmtMoney(s.ebitda));
       row("Depreciation", `-${fmtMoney(s.monthlyDepreciation)}`);
@@ -1404,7 +1608,7 @@
       ].forEach(([risk,control]) => row(risk, control));
 
       section("Assumptions");
-      GROUPS.forEach(group => group.fields.forEach(([key,label,unit]) => row(`${group.title} · ${label}`, `${number.format(values[key])} ${unit}`)));
+      GROUPS.forEach(group => group.fields.forEach(([key,label,unit,type]) => row(`${group.title} · ${label}`, type === "checkbox" ? (positive(values[key]) ? "Included" : "Excluded") : `${number.format(values[key])} ${unit}`)));
       ensureSpace(15);
       y += 3;
       doc.setFillColor(...brand.cream);
@@ -1428,17 +1632,26 @@
       doc.save(`grubz-investor-scale-plan-${setups}-breeding-units.pdf`);
     }
 
-    const assumptionInput = (key,unit) => {
+    const assumptionInput = (key,unit,type) => {
+      if (type === "checkbox") return `<div class="mt-2 flex items-center gap-3 rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2"><input class="h-5 w-5 accent-emerald-600" name="${key}" type="checkbox" value="1"><span class="text-sm text-zinc-600">Include in production, sales and revenue</span></div>`;
       const currency = /^€\s*(.*)$/.exec(unit);
       const minimum = key === "retailMonthlyGrowthPercent" ? -99 : 0;
       if (!currency) return `<div class="mt-1 flex"><input class="input" style="border-radius:0" name="${key}" type="number" min="${minimum}" step="any"><span class="inline-flex min-w-fit items-center border border-l-0 border-zinc-300 bg-zinc-50 px-2 text-xs text-zinc-500">${escape(unit)}</span></div>`;
       const qualifier = currency[1].trim();
       return `<div class="mt-1 flex"><span class="inline-flex items-center border border-r-0 border-zinc-300 bg-zinc-50 px-3 font-bold text-zinc-700">€</span><input class="input" style="border-radius:0" name="${key}" type="number" min="0" step="any">${qualifier ? `<span class="inline-flex min-w-fit items-center border border-l-0 border-zinc-300 bg-zinc-50 px-2 text-xs text-zinc-500">${escape(qualifier)}</span>` : ""}</div>`;
     };
-    form.innerHTML = GROUPS.map(group => `<fieldset class="panel overflow-hidden"><legend class="sr-only">${escape(group.title)}</legend><div class="flex items-center gap-3 border-b border-zinc-200 bg-zinc-50 px-4 py-3"><span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl p-1 ring-2 ${escape(group.iconClass)}"><img src="/images/console/scale-planning/${escape(group.icon)}" width="192" height="192" alt="" class="h-full w-full object-contain"></span><span class="font-extrabold">${escape(group.title)}</span></div><div class="grid gap-3 p-4 sm:grid-cols-2">${group.fields.map(([key,label,unit]) => `<label><span class="label">${escape(label)}</span>${assumptionInput(key,unit)}</label>`).join("")}</div></fieldset>`).join("");
+    form.innerHTML = `<div class="panel overflow-hidden"><div class="grid grid-cols-2 gap-2 p-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" role="tablist" aria-label="Assumption categories">${GROUPS.map((group,index)=>`<button class="${index===0?"btn":"btn-soft"} min-h-11 w-full whitespace-normal px-3 py-2 text-center leading-tight" type="button" role="tab" aria-selected="${index===0}" aria-controls="scaleAssumptionPanel${index}" data-scale-assumption-tab="${index}">${escape(group.title)}</button>`).join("")}</div></div>${GROUPS.map((group,index) => `<fieldset id="scaleAssumptionPanel${index}" class="panel overflow-hidden${index===0?"":" hidden"}" role="tabpanel" data-scale-assumption-panel="${index}"><legend class="sr-only">${escape(group.title)}</legend><div class="flex items-center gap-3 border-b border-zinc-200 bg-zinc-50 px-4 py-3"><span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl p-1 ring-2 ${escape(group.iconClass)}"><img src="/images/console/scale-planning/${escape(group.icon)}" width="192" height="192" alt="" class="h-full w-full object-contain"></span><span><span class="block font-extrabold">${escape(group.title)}</span>${group.description?`<span class="mt-1 block max-w-2xl text-sm leading-5 text-zinc-600">${escape(group.description)}</span>`:""}</span></div><div class="grid gap-3 p-4 sm:grid-cols-2">${group.fields.map(([key,label,unit,type]) => `<label><span class="label">${escape(label)}</span>${assumptionInput(key,unit,type)}</label>`).join("")}</div></fieldset>`).join("")}`;
+    const showAssumptionTab = rawIndex => {
+      const index=Math.max(0,Math.min(GROUPS.length-1,Math.floor(n(rawIndex))));
+      form.querySelectorAll("[data-scale-assumption-tab]").forEach(button=>{ const active=n(button.dataset.scaleAssumptionTab)===index; button.classList.toggle("btn",active); button.classList.toggle("btn-soft",!active); button.setAttribute("aria-selected",String(active)); });
+      form.querySelectorAll("[data-scale-assumption-panel]").forEach(panel=>panel.classList.toggle("hidden",n(panel.dataset.scaleAssumptionPanel)!==index));
+      localStorage.setItem(ASSUMPTIONS_TAB_KEY,String(index));
+    };
+    form.addEventListener("click",event=>{ const button=event.target.closest("[data-scale-assumption-tab]"); if(button)showAssumptionTab(button.dataset.scaleAssumptionTab); });
+    showAssumptionTab(localStorage.getItem(ASSUMPTIONS_TAB_KEY)||0);
     const investmentInput = document.getElementById("scaleInvestmentInput");
     const investmentTypeInput = document.getElementById("scaleInvestmentType");
-    const syncInputs = () => { investmentInput.value = wholeEuro(values.investment); investmentTypeInput.value = values.investmentType || "equity"; Object.entries(values).forEach(([key,value]) => { if (form.elements[key]) form.elements[key].value = value; }); };
+    const syncInputs = () => { investmentInput.value = wholeEuro(values.investment); investmentTypeInput.value = values.investmentType || "equity"; Object.entries(values).forEach(([key,value]) => { const input=form.elements[key]; if (!input) return; if (input.type === "checkbox") input.checked=positive(value)>0; else input.value=value; }); };
     const applyRetailActuals = actuals => {
       if (!actuals) return;
       retailActuals = actuals;
@@ -1466,9 +1679,9 @@
       }).join("");
       const chart=document.getElementById("scaleScenarioCashChart");
       const all=[...Object.values(cases).flatMap(item=>item.analysis.schedule.map(month=>month.cumulativeCash)),0];
-      const min=Math.min(...all),max=Math.max(...all),range=Math.max(1,max-min); const x=i=>70+i/23*920; const y=v=>35+(max-v)/range*240;
+      const min=Math.min(...all),max=Math.max(...all),range=Math.max(1,max-min); const x=i=>70+i/(PLAN_HORIZON_MONTHS-1)*920; const y=v=>35+(max-v)/range*240;
       const colors={conservative:"#d97706",base:"#2563eb",upside:"#059669"};
-      chart.innerHTML=`<svg viewBox="0 0 1050 330" class="min-w-[760px] w-full" role="img" aria-label="Cumulative cash comparison over 24 months"><rect width="1050" height="330" fill="#fff"/><line x1="70" y1="${y(0)}" x2="990" y2="${y(0)}" stroke="#334155"/><text x="60" y="${y(0)+4}" text-anchor="end" font-size="10" fill="#64748b">€0</text>${Object.entries(cases).map(([key,item])=>`<polyline points="${item.analysis.schedule.map((m,i)=>`${x(i)},${y(m.cumulativeCash)}`).join(" ")}" fill="none" stroke="${colors[key]}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}${[0,5,11,17,23].map(i=>`<text x="${x(i)}" y="300" text-anchor="middle" font-size="10" fill="#64748b">M${i+1}</text>`).join("")}<g transform="translate(320 320)">${Object.entries(cases).map(([key,item],i)=>`<g transform="translate(${i*155} 0)"><line x1="0" y1="-4" x2="24" y2="-4" stroke="${colors[key]}" stroke-width="4"/><text x="30" y="0" font-size="10" font-weight="700" fill="#334155">${item.label}</text></g>`).join("")}</g></svg>`;
+      chart.innerHTML=`<svg viewBox="0 0 1050 330" class="min-w-[760px] w-full" role="img" aria-label="Cumulative cash comparison over 5 years"><rect width="1050" height="330" fill="#fff"/><line x1="70" y1="${y(0)}" x2="990" y2="${y(0)}" stroke="#334155"/><text x="60" y="${y(0)+4}" text-anchor="end" font-size="10" fill="#64748b">€0</text>${Object.entries(cases).map(([key,item])=>`<polyline points="${item.analysis.schedule.map((m,i)=>`${x(i)},${y(m.cumulativeCash)}`).join(" ")}" fill="none" stroke="${colors[key]}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}${[0,11,23,35,47,59].map(i=>`<text x="${x(i)}" y="300" text-anchor="middle" font-size="10" fill="#64748b">${i===0?"Start":`Y${(i+1)/12}`}</text>`).join("")}<g transform="translate(320 320)">${Object.entries(cases).map(([key,item],i)=>`<g transform="translate(${i*155} 0)"><line x1="0" y1="-4" x2="24" y2="-4" stroke="${colors[key]}" stroke-width="4"/><text x="30" y="0" font-size="10" font-weight="700" fill="#334155">${item.label}</text></g>`).join("")}</g></svg>`;
       document.querySelectorAll("[data-scenario-case]").forEach(button=>{ const active=button.dataset.scenarioCase===selectedScenarioCase; button.classList.toggle("btn",active); button.classList.toggle("btn-soft",!active); });
       const selected=cases[selectedScenarioCase];
       const editor=document.getElementById("scaleScenarioDriverEditor");
@@ -1479,6 +1692,8 @@
 
     function render() {
       const r = calculate(values); const s = { ...r.planned, totalFunding:r.planned.fundingRequired || r.planned.totalFunding }; const bottlenecks = analyzeBottlenecks({ ...r,affordable:s });
+      const largeScaleTimeline=integratedScalePlanTimeline(values);
+      const profitGrowth=largeScaleTimeline.growthPlan;
       const fundingRequired = positive(s.fundingRequired);
       const cashPlan = s.cashAnalysis;
       const unitCostScenario = productionCostScenario(values);
@@ -1488,12 +1703,21 @@
       banner.className = `rounded-lg border p-4 ${r.fundingGapToPlan ? "border-amber-200 bg-amber-50 text-amber-950" : "border-emerald-200 bg-emerald-50 text-emerald-950"}`;
       banner.innerHTML = `<div class="font-extrabold">Planned operation · ${s.containers} production setup${s.containers === 1 ? "" : "s"}</div><p class="mt-1 text-sm">${fmtMoney(fundingRequired)} required through setup, commissioning, the commercial ramp, customer collections, and contingency.${r.fundingGapToPlan ? ` Current investment leaves a ${fmtMoney(r.fundingGapToPlan)} funding gap; ${r.affordable.containers} setup${r.affordable.containers===1?" is":"s are"} currently affordable.` : " The planned operation is fully funded."}</p>`;
       document.getElementById("scaleOverviewKpis").innerHTML = [card("Total revenue",fmtMoney(s.revenue),"Estimated monthly revenue at the selected production scale","revenue"),card("Estimated EBITDA",fmtMoney(s.ebitda),"Monthly earnings before interest, tax, depreciation and amortization","ebitda"),card("Net profit",fmtMoney(s.netProfit),"Estimated monthly profit after depreciation, interest and tax","profit")].join("");
-      document.getElementById("scaleOverviewCostKpis").innerHTML = [productCostCard("Dried larvae production cost",`${fmtUnitMoney(unitCostScenario.grossDriedLarvaeProductionCostPerKg)} / kg`,`${unitCostBasis} · gross manufacturing cost before frass revenue`,"Happy Chicken","/images/products/happy-chicken-3kg.jpg"),productCostCard("Frass production cost",`${fmtUnitMoney(unitCostScenario.frassProductionCostPerKg)} / kg`,`${unitCostBasis} · direct handling cost`,"TerraGrub","/images/products/terragrub-3kg.jpg")].join("");
+      const proteinMealEnabled = positive(values.proteinMealEnabled) > 0;
+      const insectOilEnabled = positive(values.insectOilEnabled) > 0;
+      const driedLarvaeEnabled = positive(values.driedLarvaeEnabled) > 0;
+      const frassEnabled = positive(values.frassEnabled) > 0;
+      document.getElementById("scaleOverviewCostKpis").innerHTML = [
+        productOverviewCard({ product:"Happy Chicken",name:"Dried larvae",imageUrl:"/images/products/happy-chicken-3kg.jpg",enabled:driedLarvaeEnabled,sold:s.driedLarvaeKg,revenue:s.driedLarvaeRevenue,share:`${number.format(s.allocation.unprocessed*100)}% of dried output`,capacity:s.unprocessedDriedLarvaeCapacityKg,detail:`${fmtUnitMoney(unitCostScenario.grossDriedLarvaeProductionCostPerKg)} / kg production cost` }),
+        productOverviewCard({ product:"Protein Meal",name:"Processed larvae product",imageUrl:"/images/console/scale-planning/sales-coproducts.png",enabled:proteinMealEnabled,sold:s.proteinMealSoldKg,revenue:s.proteinMealRevenue,share:`${number.format(s.allocation.proteinMeal*100)}% of dried output`,capacity:s.proteinMealCapacityKg,detail:proteinMealEnabled?`Production and sales start in month ${Math.max(1,Math.round(positive(values.proteinMealStartMonth)))}`:"Enable in Product assumptions" }),
+        productOverviewCard({ product:"Insect Oil",name:"Processed larvae product",imageUrl:"/images/console/scale-planning/sales-coproducts.png",enabled:insectOilEnabled,sold:s.insectOilSoldKg,revenue:s.insectOilRevenue,share:`${number.format(s.allocation.insectOil*100)}% of dried output`,capacity:s.insectOilCapacityKg,detail:insectOilEnabled?`Production and sales start in month ${Math.max(1,Math.round(positive(values.insectOilStartMonth)))}`:"Enable in Product assumptions" }),
+        productOverviewCard({ product:"TerraGrub",name:"Frass",imageUrl:"/images/products/terragrub-3kg.jpg",enabled:frassEnabled,sold:s.frassSoldKg,revenue:s.frassRevenue,share:`${number.format(values.frassYieldPreparedFeed)}% of prepared feed`,capacity:s.frassKg,detail:`${fmtUnitMoney(unitCostScenario.frassProductionCostPerKg)} / kg production cost` }),
+      ].join("");
       const fullyLoadedSupportCost = Math.max(0, unitCostScenario.driedLarvaeProductionCostBeforeByproductCredit - unitCostScenario.cashDriedLarvaeProductionCost);
-      document.getElementById("scaleDriedCostBreakdown").innerHTML = [line("Cash production cost",`${fmtUnitMoney(unitCostScenario.cashDriedLarvaeProductionCostPerKg)} / kg`,true),line("Feedstock",fmtMoney(unitCostScenario.feedCost)),line("Added production payroll",fmtMoney(unitCostScenario.payroll)),line("Breeding-system operation",fmtMoney(unitCostScenario.containerOpex)),line("Feeding-room operation",fmtMoney(unitCostScenario.feedingRoomOpex)),line("Drying electricity",fmtMoney(unitCostScenario.electricityCost)),line("Process water",fmtMoney(unitCostScenario.waterCost)),line("Fully loaded support costs",fmtMoney(fullyLoadedSupportCost)),line("Rent, overhead, maintenance, QA, insurance, waste and depreciation","Included above"),line("Fully loaded production cost",`${fmtUnitMoney(unitCostScenario.grossDriedLarvaeProductionCostPerKg)} / kg`,true)].join("");
+      document.getElementById("scaleDriedCostBreakdown").innerHTML = [line("Cash production cost",`${fmtUnitMoney(unitCostScenario.cashDriedLarvaeProductionCostPerKg)} / kg`,true),line("Feedstock",fmtMoney(unitCostScenario.feedCost)),line("Added production payroll",fmtMoney(unitCostScenario.payroll)),line("Breeding-system operation",fmtMoney(unitCostScenario.containerOpex)),line("Feeding-room operation",fmtMoney(unitCostScenario.feedingRoomOpex)),line("Drying electricity",fmtMoney(unitCostScenario.electricityCost)),line("Process water",fmtMoney(unitCostScenario.waterCost)),sharedCostLine("Fully loaded shared/support costs",fmtMoney(fullyLoadedSupportCost)),line("Rent, owner salary, overhead, maintenance, QA, insurance, waste and depreciation","Included above"),line("Fully loaded production cost",`${fmtUnitMoney(unitCostScenario.grossDriedLarvaeProductionCostPerKg)} / kg`,true)].join("");
       const optimizationSetups = Math.max(1, unitCostScenario.containers);
       const credibleAssumptions = { ...values, driedRecovery:Math.max(positive(values.driedRecovery),40), hatchSuccess:Math.max(positive(values.hatchSuccess),95), survivalToHarvest:Math.max(positive(values.survivalToHarvest),95), theoreticalWetLarvaePerGramEggsKg:Math.max(positive(values.theoreticalWetLarvaePerGramEggsKg),3.5), batchesPerMonth:Math.max(positive(values.batchesPerMonth),12), feedstockCostPerKg:Math.min(positive(values.feedstockCostPerKg),0.10), preparedFeedPerStaffHourKg:Math.max(positive(values.preparedFeedPerStaffHourKg),400), productiveHoursPerFte:Math.max(positive(values.productiveHoursPerFte),140), rentPerM2Monthly:Math.min(positive(values.rentPerM2Monthly),6), containerOpexMonthly:Math.min(positive(values.containerOpexMonthly),350), feedingRoomOpexPerUnitMonthly:Math.min(positive(values.feedingRoomOpexPerUnitMonthly),250), powerKwhPerDryKg:Math.min(positive(values.powerKwhPerDryKg),1.2), electricityCostPerKwh:Math.min(positive(values.electricityCostPerKwh),0.18), maintenancePctEquipmentAnnual:Math.min(positive(values.maintenancePctEquipmentAnnual),3), depreciationYears:Math.max(positive(values.depreciationYears),10) };
-      const stretchAssumptions = { ...credibleAssumptions, driedRecovery:Math.max(positive(values.driedRecovery),45), hatchSuccess:Math.max(positive(values.hatchSuccess),97), survivalToHarvest:Math.max(positive(values.survivalToHarvest),97), theoreticalWetLarvaePerGramEggsKg:Math.max(positive(values.theoreticalWetLarvaePerGramEggsKg),4), feedstockCostPerKg:Math.min(positive(values.feedstockCostPerKg),0.05), preparedFeedPerStaffHourKg:Math.max(positive(values.preparedFeedPerStaffHourKg),500), productiveHoursPerFte:Math.max(positive(values.productiveHoursPerFte),150), rentPerM2Monthly:Math.min(positive(values.rentPerM2Monthly),5), containerOpexMonthly:Math.min(positive(values.containerOpexMonthly),300), feedingRoomOpexPerUnitMonthly:Math.min(positive(values.feedingRoomOpexPerUnitMonthly),200), fixedOverheadMonthly:Math.min(positive(values.fixedOverheadMonthly),750), powerKwhPerDryKg:Math.min(positive(values.powerKwhPerDryKg),1.1), electricityCostPerKwh:Math.min(positive(values.electricityCostPerKwh),0.16), maintenancePctEquipmentAnnual:Math.min(positive(values.maintenancePctEquipmentAnnual),2.5), insuranceMonthly:Math.min(positive(values.insuranceMonthly),200), labTestingMonthly:Math.min(positive(values.labTestingMonthly),200), wasteDisposalMonthly:Math.min(positive(values.wasteDisposalMonthly),100), depreciationYears:Math.max(positive(values.depreciationYears),12) };
+      const stretchAssumptions = { ...credibleAssumptions, driedRecovery:Math.max(positive(values.driedRecovery),45), hatchSuccess:Math.max(positive(values.hatchSuccess),97), survivalToHarvest:Math.max(positive(values.survivalToHarvest),97), theoreticalWetLarvaePerGramEggsKg:Math.max(positive(values.theoreticalWetLarvaePerGramEggsKg),4), feedstockCostPerKg:Math.min(positive(values.feedstockCostPerKg),0.05), preparedFeedPerStaffHourKg:Math.max(positive(values.preparedFeedPerStaffHourKg),500), productiveHoursPerFte:Math.max(positive(values.productiveHoursPerFte),150), rentPerM2Monthly:Math.min(positive(values.rentPerM2Monthly),5), containerOpexMonthly:Math.min(positive(values.containerOpexMonthly),300), feedingRoomOpexPerUnitMonthly:Math.min(positive(values.feedingRoomOpexPerUnitMonthly),200), powerKwhPerDryKg:Math.min(positive(values.powerKwhPerDryKg),1.1), electricityCostPerKwh:Math.min(positive(values.electricityCostPerKwh),0.16), maintenancePctEquipmentAnnual:Math.min(positive(values.maintenancePctEquipmentAnnual),2.5), insuranceMonthly:Math.min(positive(values.insuranceMonthly),200), labTestingMonthly:Math.min(positive(values.labTestingMonthly),200), wasteDisposalMonthly:Math.min(positive(values.wasteDisposalMonthly),100), depreciationYears:Math.max(positive(values.depreciationYears),12) };
       let minimumTargetScenario = null;
       for (let setups=optimizationSetups; setups<=100; setups+=1) { const candidate=scenario(stretchAssumptions,setups); if (candidate.grossDriedLarvaeProductionCostPerKg<=2.5) { minimumTargetScenario=candidate; break; } }
       const optimizationRows = [["Current plan",unitCostScenario,"Saved assumptions"],["Small-scale benchmark",null,"Your proven target"],["Credible efficiency case",scenario(credibleAssumptions,optimizationSetups),"Requires validation trials"],["Stretch · current scale",scenario(stretchAssumptions,optimizationSetups),"Aggressive target assumptions"],...(minimumTargetScenario ? [[`Stretch · ${minimumTargetScenario.containers} setups`,minimumTargetScenario,`${fmtMoney(minimumTargetScenario.totalFunding)} required funding · first modeled scale below €2.50/kg`]] : [])];
@@ -1502,7 +1726,7 @@
       const schematicNode = ({ x,y,w,h,fill,stroke,title,lines,accent="" }) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="2"/><rect x="${x}" y="${y}" width="7" height="${h}" rx="3.5" fill="${accent || stroke}"/><text x="${x+20}" y="${y+26}" font-size="15" font-weight="800" fill="#18181b">${escape(title)}</text>${lines.map((item,index)=>`<text x="${x+20}" y="${y+50+index*19}" font-size="12" fill="${index === 0 ? "#3f3f46" : "#71717a"}"${index === 0 ? ' font-weight="700"' : ""}>${escape(item)}</text>`).join("")}</g>`;
       const schematicArrow = (x1,y1,x2,y2,label="") => `<g><path d="M ${x1} ${y1} L ${x2} ${y2}" fill="none" stroke="#a1a1aa" stroke-width="2.5" marker-end="url(#scaleArrow)"/>${label ? `<text x="${(x1+x2)/2}" y="${(y1+y2)/2-7}" text-anchor="middle" font-size="11" font-weight="700" fill="#71717a">${escape(label)}</text>` : ""}</g>`;
       const bottleneckText = bottlenecks.resources.length ? `${number.format(primary.utilization)}% utilized · ${fmtKg(primary.headroom)} headroom` : primary.detail;
-      document.getElementById("scaleOverviewSchematic").innerHTML = `<svg viewBox="0 0 1200 710" class="min-w-[980px] w-full" role="img" aria-labelledby="scaleSchematicTitle scaleSchematicDescription"><title id="scaleSchematicTitle">Dynamic GRUBZ scale plan</title><desc id="scaleSchematicDescription">A live schematic showing investment, biological inputs, breeder and incubation rooms, feeding and grow-out rooms, drying, outputs, facility, workforce, utilities, economics and the primary bottleneck.</desc><defs><marker id="scaleArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a1a1aa"/></marker><filter id="scaleShadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#18181b" flood-opacity="0.08"/></filter></defs><g filter="url(#scaleShadow)">${schematicNode({x:25,y:25,w:250,h:105,fill:"#faf5ff",stroke:"#a78bfa",accent:"#7c3aed",title:"Investment envelope",lines:[`${fmtMoney(r.budget)} available`,`${fmtMoney(s.totalFunding)} required`,`${fmtMoney(r.gapToNext)} gap to next setup`]})}${schematicNode({x:25,y:195,w:250,h:125,fill:"#fffbeb",stroke:"#fbbf24",accent:"#d97706",title:"Biological & feed inputs",lines:[`${number.format(s.totalEggsPerBatchG)} g eggs / batch`,`${number.format(values.batchesPerMonth)} batches / month`,`${fmtKg(s.dryFeedKg)} dry feed`,`${fmtKg(s.preparedFeedKg)} hydrated feed`]})}${schematicNode({x:340,y:180,w:245,h:150,fill:"#ecfeff",stroke:"#22d3ee",accent:"#0891b2",title:"Breeding & incubation",lines:[`${number.format(values.breederRoomAreaM2)} m² breeder colony room`,`${number.format(values.incubationNurseryAreaM2)} m² incubation / nursery`,`${number.format(s.totalEggsPerBatchG)} g eggs / batch`,`Hatch success ${number.format(values.hatchSuccess)}%`,`Controlled breeder and egg environment`]})}${schematicNode({x:650,y:180,w:245,h:150,fill:"#ecfeff",stroke:"#22d3ee",accent:"#0891b2",title:"Feeding rooms & grow-out",lines:[`${s.containers} feeding / grow-out room${s.containers===1?"":"s"}`,`${number.format(s.feedingGrowOutAreaM2)} m² grow-out area`,`${number.format(s.containers*values.traysPerUnit)} trays · ${number.format(s.containers*values.racksPerUnit)} racks`,`${fmtKg(s.preparedFeedKg)} prepared feed / month`,`${fmtKg(s.wetLarvaeKg)} wet harvest / month`]})}${schematicNode({x:960,y:105,w:215,h:125,fill:"#ecfdf5",stroke:"#34d399",accent:"#059669",title:"Harvest & dried larvae",lines:[`${s.dryers} dryer${s.dryers===1?"":"s"} · ${number.format(values.dryerWetThroughputKgHour)} kg/h`,`${fmtKg(s.driedLarvaeKg)} sold / month`,`${number.format(values.driedRecovery)}% recovery`,`${fmtMoney(s.driedLarvaeRevenue)} revenue`]})}${schematicNode({x:960,y:275,w:215,h:125,fill:"#ecfdf5",stroke:"#34d399",accent:"#059669",title:"Frass co-product",lines:[`${fmtKg(s.frassKg)} produced`,`${fmtKg(s.frassSoldKg)} sold`,`${fmtMoney(values.frassSalePricePerKg)} / kg`,`${fmtMoney(s.frassRevenue)} revenue`]})}${schematicNode({x:25,y:430,w:250,h:135,fill:"#faf5ff",stroke:"#a78bfa",accent:"#7c3aed",title:"Site & utilities",lines:[`${number.format(s.facilityAreaM2)} m² total facility`,`${number.format(s.sharedBiologyAreaM2)} m² shared biology / feed prep`,`${fmtMoney(s.facilityRent)} rent / month`,`${fmtMoney(s.fitOutCapex)} fit-out`,`${fmtMoney(s.feedingRoomOpex)} feeding-room climate / month`]})}${schematicNode({x:340,y:430,w:245,h:135,fill:"#faf5ff",stroke:"#a78bfa",accent:"#7c3aed",title:"People & support equipment",lines:[`${s.fte} production FTE · ${s.addedFte} added`,`${fmtMoney(s.payroll)} added payroll / month`,`${fmtMoney(s.productionSupportCapex)} trays / racks / bins / tools`,`${fmtMoney(s.feedingSystemCapex)} feed-prep + room climate capex`,`Handling capacity ${fmtKg(s.fte*values.preparedFeedPerStaffHourKg*values.productiveHoursPerFte)}`]})}${schematicNode({x:650,y:430,w:245,h:135,fill:"#f0fdf4",stroke:"#4ade80",accent:"#16a34a",title:"Monthly economics",lines:[`${fmtMoney(s.revenue)} revenue`,`${fmtMoney(s.monthlyCosts)} operating cost`,`${fmtMoney(s.ebitda)} EBITDA`,`${fmtMoney(s.netProfit)} net profit`,`${number.format(s.annualNetRoi)}% annual net ROI`]})}${schematicNode({x:960,y:445,w:215,h:105,fill:"#fff7ed",stroke:"#fb923c",accent:"#ea580c",title:"Delivery timeline",lines:[`${number.format(s.criticalPathWeeks)} week critical path`,`${number.format(values.rampUpMonths)} month ramp-up`,`${number.format(values.rampUpOutputPercent)}% average ramp output`]})}${schematicNode({x:340,y:620,w:555,h:70,fill:"#fffbeb",stroke:"#f59e0b",accent:"#d97706",title:`Primary constraint · ${primary.name}`,lines:[bottleneckText]})}${schematicArrow(275,78,340,215,"funds")}${schematicArrow(275,255,340,255,"eggs")}${schematicArrow(585,255,650,255,"young larvae")}${schematicArrow(895,225,960,170,"harvest")}${schematicArrow(895,285,960,335,"residue")}${schematicArrow(462,330,462,430,"biology team")}${schematicArrow(772,330,772,430,"grow-out labor")}${schematicArrow(275,497,340,497,"site support")}${schematicArrow(585,497,650,497,"operations")}${schematicArrow(895,497,960,497,"delivery")}${schematicArrow(772,565,772,620,"constraint")}</g></svg>`;
+      document.getElementById("scaleOverviewSchematic").innerHTML = `<svg viewBox="0 0 1200 710" class="min-w-[980px] w-full" role="img" aria-labelledby="scaleSchematicTitle scaleSchematicDescription"><title id="scaleSchematicTitle">Dynamic GRUBZ scale plan</title><desc id="scaleSchematicDescription">A live schematic showing investment, biological inputs, breeder and incubation rooms, feeding and grow-out rooms, drying, outputs, facility, workforce, utilities, economics and the primary bottleneck.</desc><defs><marker id="scaleArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a1a1aa"/></marker><filter id="scaleShadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#18181b" flood-opacity="0.08"/></filter></defs><g filter="url(#scaleShadow)">${schematicNode({x:25,y:25,w:250,h:105,fill:"#faf5ff",stroke:"#a78bfa",accent:"#7c3aed",title:"Investment envelope",lines:[`${fmtMoney(r.budget)} available`,`${fmtMoney(s.totalFunding)} required`,`${fmtMoney(r.gapToNext)} gap to next setup`]})}${schematicNode({x:25,y:195,w:250,h:125,fill:"#fffbeb",stroke:"#fbbf24",accent:"#d97706",title:"Biological & feed inputs",lines:[`${number.format(s.totalEggsPerBatchG)} g eggs / batch`,`${number.format(values.batchesPerMonth)} batches / month`,`${fmtKg(s.dryFeedKg)} dry feed`,`${fmtKg(s.preparedFeedKg)} hydrated feed`]})}${schematicNode({x:340,y:180,w:245,h:150,fill:"#ecfeff",stroke:"#22d3ee",accent:"#0891b2",title:"Breeding & incubation",lines:[`${number.format(values.breederRoomAreaM2)} m² breeder colony room`,`${number.format(values.incubationNurseryAreaM2)} m² incubation / nursery`,`${number.format(s.totalEggsPerBatchG)} g eggs / batch`,`Hatch success ${number.format(values.hatchSuccess)}%`,`Controlled breeder and egg environment`]})}${schematicNode({x:650,y:180,w:245,h:150,fill:"#ecfeff",stroke:"#22d3ee",accent:"#0891b2",title:"Feeding rooms & grow-out",lines:[`${s.containers} feeding / grow-out room${s.containers===1?"":"s"}`,`${number.format(s.feedingGrowOutAreaM2)} m² grow-out area`,`${number.format(s.containers*values.traysPerUnit)} trays · ${number.format(s.containers*values.racksPerUnit)} racks`,`${fmtKg(s.preparedFeedKg)} prepared feed / month`,`${fmtKg(s.wetLarvaeKg)} wet harvest / month`]})}${schematicNode({x:960,y:105,w:215,h:125,fill:"#ecfdf5",stroke:"#34d399",accent:"#059669",title:"Harvest & dried larvae",lines:[`${s.dryers} dryer${s.dryers===1?"":"s"} · ${number.format(values.dryerWetThroughputKgHour)} kg/h`,driedLarvaeEnabled?`${fmtKg(s.driedLarvaeKg)} sold / month`:"Sales excluded",`${number.format(values.driedRecovery)}% recovery`,driedLarvaeEnabled?`${fmtMoney(s.driedLarvaeRevenue)} revenue`:"€0 revenue"]})}${schematicNode({x:960,y:275,w:215,h:125,fill:"#ecfdf5",stroke:"#34d399",accent:"#059669",title:"Frass co-product",lines:[`${fmtKg(s.frassKg)} produced`,frassEnabled?`${fmtKg(s.frassSoldKg)} sold`:"Sales excluded",`${fmtMoney(values.frassSalePricePerKg)} / kg`,frassEnabled?`${fmtMoney(s.frassRevenue)} revenue`:"€0 revenue"]})}${schematicNode({x:25,y:430,w:250,h:135,fill:"#faf5ff",stroke:"#a78bfa",accent:"#7c3aed",title:"Site & utilities",lines:[`${number.format(s.facilityAreaM2)} m² total facility`,`${number.format(s.sharedBiologyAreaM2)} m² shared biology / feed prep`,`${fmtMoney(s.facilityRent)} rent / month`,`${fmtMoney(s.fitOutCapex)} fit-out`,`${fmtMoney(s.feedingRoomOpex)} feeding-room climate / month`]})}${schematicNode({x:340,y:430,w:245,h:135,fill:"#faf5ff",stroke:"#a78bfa",accent:"#7c3aed",title:"People & support equipment",lines:[`${s.fte} production FTE · ${s.addedFte} added`,`${fmtMoney(s.payroll)} added payroll / month`,`${fmtMoney(s.productionSupportCapex)} trays / racks / bins / tools`,`${fmtMoney(s.feedingSystemCapex)} feed-prep + room climate capex`,`Handling capacity ${fmtKg(s.fte*values.preparedFeedPerStaffHourKg*values.productiveHoursPerFte)}`]})}${schematicNode({x:650,y:430,w:245,h:135,fill:"#f0fdf4",stroke:"#4ade80",accent:"#16a34a",title:"Monthly economics",lines:[`${fmtMoney(s.revenue)} revenue`,`${fmtMoney(s.monthlyCosts)} operating cost`,`${fmtMoney(s.ebitda)} EBITDA`,`${fmtMoney(s.netProfit)} net profit`,`${number.format(s.annualNetRoi)}% annual net ROI`]})}${schematicNode({x:960,y:445,w:215,h:105,fill:"#fff7ed",stroke:"#fb923c",accent:"#ea580c",title:"Delivery timeline",lines:[`${number.format(s.criticalPathWeeks)} week critical path`,`${number.format(values.rampUpMonths)} month ramp-up`,`${number.format(values.rampUpOutputPercent)}% average ramp output`]})}${schematicNode({x:340,y:620,w:555,h:70,fill:"#fffbeb",stroke:"#f59e0b",accent:"#d97706",title:`Primary constraint · ${primary.name}`,lines:[bottleneckText]})}${schematicArrow(275,78,340,215,"funds")}${schematicArrow(275,255,340,255,"eggs")}${schematicArrow(585,255,650,255,"young larvae")}${schematicArrow(895,225,960,170,"harvest")}${schematicArrow(895,285,960,335,"residue")}${schematicArrow(462,330,462,430,"biology team")}${schematicArrow(772,330,772,430,"grow-out labor")}${schematicArrow(275,497,340,497,"site support")}${schematicArrow(585,497,650,497,"operations")}${schematicArrow(895,497,960,497,"delivery")}${schematicArrow(772,565,772,620,"constraint")}</g></svg>`;
       document.getElementById("scaleOverviewSchematic").querySelectorAll("text").forEach(textNode => {
         if (/feeding \/ grow-out room/.test(textNode.textContent)) textNode.textContent = `${s.feedingRooms} feeding / grow-out room${s.feedingRooms === 1 ? "" : "s"}`;
         if (/ trays · .* racks$/.test(textNode.textContent)) textNode.textContent = `${number.format(s.traysRequired)} trays · ${number.format(s.racksRequired)} racks`;
@@ -1512,13 +1736,20 @@
       primaryElement.className = "rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950";
       const actionButton = action => action ? `<button class="btn mt-3" type="button" data-scale-resolve="${escape(action.key)}" data-scale-value="${escape(action.value)}">${escape(action.label)}</button>` : "";
       primaryElement.innerHTML = `<div class="text-xs font-bold uppercase tracking-wide">Primary production bottleneck</div><div class="mt-1 text-xl font-extrabold">${escape(primary.name)}</div><p class="mt-1 text-sm">${escape(primary.why || primary.detail)}${bottlenecks.resources.length ? ` ${number.format(primary.utilization)}% is utilized, leaving ${fmtKg(primary.headroom)} of ${escape(primary.headroomLabel)} capacity.` : ""}</p>${primary.resolutions?.[0] ? `<p class="mt-2 text-sm font-bold">First resolution: ${escape(primary.resolutions[0])}</p>` : ""}${actionButton(primary.action)}`;
-      document.getElementById("scaleConfiguration").innerHTML = [line("Breeder units",s.containers),line("Egg production",`${number.format(s.totalEggsPerBatchG*values.batchesPerMonth)} g / month`),line("Feeding / grow-out rooms",s.feedingRooms),line("Larvae trays",s.traysRequired),line("Rack bays",s.racksRequired),line("Breeder colony room",s.containers ? "1 shared" : 0),line("Incubation / nursery",s.containers ? "1 shared" : 0),line("Feed-preparation area",s.containers ? "1 shared" : 0),line("Sifters",s.sifters),line("Sifter load",fmtKg(s.sifterLoadKg)),line("Dryers",s.dryers),line("Total production FTE",s.fte),line("Added FTE funded",s.addedFte),line("Wet-larvae capacity",fmtKg(s.wetLarvaeKg),true),line("Dried-larvae output sold",fmtKg(s.driedLarvaeKg),true),line("Frass produced",fmtKg(s.frassKg),true)].join("");
-      document.getElementById("scaleFinancialSummary").innerHTML = [line(`Dried larvae production cost${s.containers ? "" : " (indicative first setup)"}`,`${fmtUnitMoney(unitCostScenario.grossDriedLarvaeProductionCostPerKg)} / kg`),line(`Frass production cost${s.containers ? "" : " (indicative first setup)"}`,`${fmtUnitMoney(unitCostScenario.frassProductionCostPerKg)} / kg`),line("Net joint cost after frass credit",`${fmtUnitMoney(unitCostScenario.driedLarvaeProductionCostPerKg)} / kg dried larvae`),line("Excess frass contribution",`${fmtUnitMoney(unitCostScenario.excessFrassContributionPerDriedKg)} / kg dried larvae`),line("Retail product revenue",fmtMoney(s.driedLarvaeRevenue)),line("Frass revenue",fmtMoney(s.frassRevenue)),line("Total revenue",fmtMoney(s.revenue),true),line("Feedstock",`(${fmtMoney(s.feedCost)})`),line("Retail packaging and fulfilment",`(${fmtMoney(s.retailPackagingCost)})`),line("Payment / channel fees",`(${fmtMoney(s.retailChannelFees)})`),line("Marketing",`(${fmtMoney(s.marketingCost)})`),line("Frass handling",`(${fmtMoney(s.frassHandlingCost)})`),line("Added payroll",`(${fmtMoney(s.payroll)})`),line("Breeding-system operating cost",`(${fmtMoney(s.containerOpex)})`),line("Feeding-room climate and ventilation",`(${fmtMoney(s.feedingRoomOpex)})`),line("Facility rent",`(${fmtMoney(s.facilityRent)})`),line("Energy, water & maintenance",`(${fmtMoney(s.electricityCost+s.waterCost+s.maintenanceReserve)})`),line("Insurance, QA & waste",`(${fmtMoney(s.reliabilityCosts)})`),line("Fixed overhead",`(${fmtMoney(s.overhead)})`),line("Estimated EBITDA",fmtMoney(s.ebitda),true),line("Depreciation",`(${fmtMoney(s.monthlyDepreciation)})`),line("Interest",`(${fmtMoney(s.monthlyInterest)})`),line("Profit before tax",fmtMoney(s.profitBeforeTax)),line(`Article 5C exempt income (${number.format(values.article5cIncomeExemption)}%)`,fmtMoney(Math.max(0,s.profitBeforeTax)-s.taxableProfitAfter5c)),line("Article 5C tax benefit",fmtMoney(s.article5cTaxBenefit)),line("Taxable profit after Article 5C",fmtMoney(s.taxableProfitAfter5c)),line(`Income tax (${number.format(values.incomeTaxRate)}%)`,`(${fmtMoney(s.incomeTax)})`),line("Net profit",fmtMoney(s.netProfit),true),line("Annual net ROI",`${number.format(s.annualNetRoi)}%`,true),line("EBITDA payback",s.paybackMonths == null ? "No payback" : `${number.format(s.paybackMonths)} months`,true)].join("");
-      const returnTimeline = investorPlanTimeline(s,values);
+      document.getElementById("scaleConfiguration").innerHTML = [line("Breeder units",s.containers),line("Egg production",`${number.format(s.totalEggsPerBatchG*values.batchesPerMonth)} g / month`),line("Feeding / grow-out rooms",s.feedingRooms),line("Larvae trays",s.traysRequired),line("Rack bays",s.racksRequired),line("Breeder colony room",s.containers ? "1 shared" : 0),line("Incubation / nursery",s.containers ? "1 shared" : 0),line("Feed-preparation area",s.containers ? "1 shared" : 0),line("Sifters",s.sifters),line("Sifter load",fmtKg(s.sifterLoadKg)),line("Dryers",s.dryers),line("Total production FTE",s.fte),line("Added FTE funded",s.addedFte),line("Wet-larvae capacity",fmtKg(s.wetLarvaeKg),true),line("Dried larvae",driedLarvaeEnabled?`${fmtKg(s.driedLarvaeKg)} sold`:"Excluded",true),line(`Protein Meal (${number.format(s.allocation.proteinMeal*100)}% allocation)`,positive(values.proteinMealEnabled)?`${fmtKg(s.proteinMealSoldKg)} sold · starts M${Math.max(1,Math.round(positive(values.proteinMealStartMonth)))}`:"Excluded"),line(`Insect Oil (${number.format(s.allocation.insectOil*100)}% allocation)`,positive(values.insectOilEnabled)?`${fmtKg(s.insectOilSoldKg)} sold · starts M${Math.max(1,Math.round(positive(values.insectOilStartMonth)))}`:"Excluded"),line("Frass",frassEnabled?`${fmtKg(s.frassKg)} produced · ${fmtKg(s.frassSoldKg)} sold`:`${fmtKg(s.frassKg)} produced · sales excluded`,true),s.allocation.normalized?line("Allocation adjustment","Protein Meal + Insect Oil normalized to 100%",true):""].join("");
+      document.getElementById("scaleFinancialSummary").innerHTML = [line(`Dried larvae production cost${s.containers ? "" : " (indicative first setup)"}`,`${fmtUnitMoney(unitCostScenario.grossDriedLarvaeProductionCostPerKg)} / kg`),line(`Frass production cost${s.containers ? "" : " (indicative first setup)"}`,`${fmtUnitMoney(unitCostScenario.frassProductionCostPerKg)} / kg`),line("Net joint cost after frass credit",`${fmtUnitMoney(unitCostScenario.driedLarvaeProductionCostPerKg)} / kg dried larvae`),line("Excess frass contribution",`${fmtUnitMoney(unitCostScenario.excessFrassContributionPerDriedKg)} / kg dried larvae`),line("Unprocessed dried-larvae revenue",fmtMoney(s.driedLarvaeRevenue)),line("Protein Meal revenue",fmtMoney(s.proteinMealRevenue)),line("Insect Oil revenue",fmtMoney(s.insectOilRevenue)),line("Frass revenue",fmtMoney(s.frassRevenue)),line("Total revenue",fmtMoney(s.revenue),true),line("Feedstock",`(${fmtMoney(s.feedCost)})`),line("Retail packaging and fulfilment",`(${fmtMoney(s.retailPackagingCost)})`),line("Payment / channel fees",`(${fmtMoney(s.retailChannelFees)})`),line("Marketing",`(${fmtMoney(s.marketingCost)})`),line("Frass handling",`(${fmtMoney(s.frassHandlingCost)})`),line("Production payroll",`(${fmtMoney(s.payroll)})`),sharedCostLine("Owner salary",`(${fmtMoney(s.ownerSalary)})`),line("Breeding-system operating cost",`(${fmtMoney(s.containerOpex)})`),line("Feeding-room climate and ventilation",`(${fmtMoney(s.feedingRoomOpex)})`),line("Facility rent",`(${fmtMoney(s.facilityRent)})`),line("Energy, water & maintenance",`(${fmtMoney(s.electricityCost+s.waterCost+s.maintenanceReserve)})`),sharedCostLine("Insurance, QA & waste",`(${fmtMoney(s.reliabilityCosts)})`),sharedCostLine("Administrative overhead",`(${fmtMoney(s.overhead)})`),line("Estimated EBITDA",fmtMoney(s.ebitda),true),line("Depreciation",`(${fmtMoney(s.monthlyDepreciation)})`),line("Interest",`(${fmtMoney(s.monthlyInterest)})`),line("Profit before tax",fmtMoney(s.profitBeforeTax)),line(`Article 5C exempt income (${number.format(values.article5cIncomeExemption)}%)`,fmtMoney(Math.max(0,s.profitBeforeTax)-s.taxableProfitAfter5c)),line("Article 5C tax benefit",fmtMoney(s.article5cTaxBenefit)),line("Taxable profit after Article 5C",fmtMoney(s.taxableProfitAfter5c)),line(`Income tax (${number.format(values.incomeTaxRate)}%)`,`(${fmtMoney(s.incomeTax)})`),line("Net profit",fmtMoney(s.netProfit),true),line("Annual net ROI",`${number.format(s.annualNetRoi)}%`,true),line("EBITDA payback",s.paybackMonths == null ? "No payback" : `${number.format(s.paybackMonths)} months`,true)].join("");
+      const returnTimeline = largeScaleTimeline;
       const termValue = value => typeof value === "number" ? fmtMoney(value) : value;
       const equityEditor = returnTimeline.type === "equity" ? `<div class="border-b border-emerald-200 bg-emerald-50 p-4"><h4 class="font-extrabold text-emerald-950">Edit equity investment assumptions</h4><div class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><label><span class="label">Equity offered</span><div class="mt-1 flex"><input class="input" style="border-radius:0" data-scale-investment-assumption="equityOwnershipPercent" type="number" min="0" max="100" step="0.1" value="${escape(values.equityOwnershipPercent)}"><span class="inline-flex items-center border border-l-0 border-zinc-300 bg-white px-3 text-xs">%</span></div></label><label><span class="label">Cash distributed</span><div class="mt-1 flex"><input class="input" style="border-radius:0" data-scale-investment-assumption="equityDistributionPercent" type="number" min="0" max="100" step="0.1" value="${escape(values.equityDistributionPercent)}"><span class="inline-flex items-center border border-l-0 border-zinc-300 bg-white px-3 text-xs">%</span></div></label><label><span class="label">Illustrative exit</span><div class="mt-1 flex"><input class="input" style="border-radius:0" data-scale-investment-assumption="equityExitYear" type="number" min="1" step="0.5" value="${escape(values.equityExitYear)}"><span class="inline-flex items-center border border-l-0 border-zinc-300 bg-white px-3 text-xs">years</span></div></label><label><span class="label">Exit valuation</span><div class="mt-1 flex"><input class="input" style="border-radius:0" data-scale-investment-assumption="equityExitEbitdaMultiple" type="number" min="0" step="0.1" value="${escape(values.equityExitEbitdaMultiple)}"><span class="inline-flex items-center border border-l-0 border-zinc-300 bg-white px-3 text-xs">× EBITDA</span></div></label></div></div>` : "";
       document.getElementById("scaleInvestmentTermsPlan").innerHTML = `<div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">${escape(returnTimeline.label)} plan</h3><p class="mt-1 text-xs text-zinc-500">${escape(returnTimeline.summary)}</p></div>${equityEditor}<div class="grid gap-x-6 sm:grid-cols-2">${returnTimeline.terms.map(([label,value])=>`<div class="flex items-center justify-between gap-4 border-b px-4 py-3 text-sm"><span class="text-zinc-600">${escape(label)}</span><strong class="text-right tabular-nums">${escape(termValue(value))}</strong></div>`).join("")}</div><p class="p-4 text-xs text-zinc-500">Illustrative planning terms only. Legal rights, security, seniority, voting, dilution, default remedies, and tax treatment require formal agreements and professional advice.</p>`;
       document.getElementById("scaleInvestmentKpis").innerHTML = [card("Investment",fmtMoney(r.budget)),card("Planned required capital",fmtMoney(fundingRequired)),card("Funding gap to plan",fmtMoney(r.fundingGapToPlan)),card("Affordable setups",r.affordable.containers),card("Structure",returnTimeline.label),card("Investor capital",fmtMoney(returnTimeline.principal)),card("Expected total receipts",fmtMoney(returnTimeline.targetReturn)),card("Investor break-even",returnTimeline.paybackMonths == null ? "Not reached" : `${number.format(returnTimeline.paybackMonths)} months`)].join("");
+      const profitGrowthPlot={x:80,y:30,width:940,height:180};
+      const profitGrowthMax=Math.max(1,...profitGrowth.timeline.map(item=>item.balance),profitGrowth.accumulatedAtDeployment);
+      const growthFundX=month=>profitGrowthPlot.x+(month-1)/(PLAN_HORIZON_MONTHS-1)*profitGrowthPlot.width;
+      const growthFundY=value=>profitGrowthPlot.y+(profitGrowthMax-value)/profitGrowthMax*profitGrowthPlot.height;
+      const deploymentX=growthFundX(profitGrowth.deploymentMonth);
+      const growthPolyline=profitGrowth.timeline.map(item=>`${growthFundX(item.month)},${growthFundY(item.balance)}`).join(" ");
+      document.getElementById("scaleRetainedProfitGrowth").innerHTML = profitGrowth.enabled ? `<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">${card("Average monthly growth reserve",fmtMoney(profitGrowth.averageMonthlyContribution),`${number.format(profitGrowth.growthPercent)}% of each month’s actual forecast net profit through deployment`)}${card(`Accumulated by month ${profitGrowth.deploymentMonth}`,fmtMoney(profitGrowth.accumulatedAtDeployment),"Setup and loss-making months contribute €0")}${card("Funded expansion",`${profitGrowth.baseUnits} → ${profitGrowth.expandedUnits} units`,`${profitGrowth.addedUnits} additional breeding units`)}${card("Growth fund after deployment",fmtMoney(profitGrowth.balanceAfterDeployment),`${fmtMoney(profitGrowth.expansionFundingUsed)} deployed`)}</div><div class="mt-4 overflow-x-auto"><svg viewBox="0 0 1100 270" class="min-w-[900px] w-full" role="img" aria-label="Five-year retained-profit growth fund"><rect width="1100" height="270" fill="#fff"/>${[0,0.5,1].map(factor=>`<line x1="${profitGrowthPlot.x}" y1="${growthFundY(profitGrowthMax*factor)}" x2="${profitGrowthPlot.x+profitGrowthPlot.width}" y2="${growthFundY(profitGrowthMax*factor)}" stroke="#e2e8f0"/>`).join("")}<polyline points="${growthPolyline}" fill="none" stroke="#059669" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><line x1="${deploymentX}" y1="${profitGrowthPlot.y}" x2="${deploymentX}" y2="${profitGrowthPlot.y+profitGrowthPlot.height}" stroke="#7c3aed" stroke-width="3" stroke-dasharray="7 5"/><text x="${Math.min(profitGrowthPlot.x+profitGrowthPlot.width-8,deploymentX+8)}" y="${profitGrowthPlot.y+14}" font-size="11" font-weight="800" fill="#6d28d9">Deploy in month ${profitGrowth.deploymentMonth}</text>${profitGrowth.timeline.map(item=>`<circle cx="${growthFundX(item.month)}" cy="${growthFundY(item.balance)}" r="3" fill="#059669"><title>Month ${item.month} · Net profit ${escape(fmtMoney(item.monthlyNetProfit))} · Reserved ${escape(fmtMoney(item.monthlyContribution))} · Fund ${escape(fmtMoney(item.balance))}</title></circle>`).join("")}${[1,12,24,36,48,60].map(month=>`<text x="${growthFundX(month)}" y="235" text-anchor="middle" font-size="10" fill="#64748b">${month===1?"Start":`Y${month/12}`}</text>`).join("")}<text x="${profitGrowthPlot.x}" y="260" font-size="11" font-weight="800" fill="#065f46">Retained-profit growth fund · ${number.format(profitGrowth.growthPercent)}% of each month’s forecast net profit</text></svg></div>` : `<p class="text-sm text-zinc-500">The retained-profit growth plan is excluded. Enable it under Funding, finance & investment return assumptions.</p>`;
       const returnPlot = { x:105, y:55, width:940, height:265 };
       const returnValues = returnTimeline.points.map(point=>point.value);
       const returnMin = Math.min(-1,...returnValues);
@@ -1553,11 +1784,12 @@
       const forecast = returnTimeline.financialForecast;
       const yearDriedLarvaeKg = forecast.slice(0,12).reduce((sum,item)=>sum+item.driedLarvaeSoldKg,0);
       const yearFrassKg = forecast.slice(0,12).reduce((sum,item)=>sum+item.frassSoldKg,0);
-      const yearRevenue = forecast.slice(0,12).reduce((sum,item)=>sum+item.retailRevenue,0);
+      const yearRevenue = forecast.slice(0,12).reduce((sum,item)=>sum+item.revenue,0);
       const firstCapacityMonth = forecast.find(item=>item.driedLarvaeShortfallKg>0||item.frassShortfallKg>0)?.month || null;
-      document.getElementById("scaleSalesKpis").innerHTML = [card("Dried larvae production cost",`${fmtUnitMoney(unitCostScenario.grossDriedLarvaeProductionCostPerKg)} / kg`,`${unitCostBasis} · gross manufacturing cost before frass revenue`),card("Frass production cost",`${fmtUnitMoney(unitCostScenario.frassProductionCostPerKg)} / kg`,`${unitCostBasis} · direct by-product cost`),card("Production capacity",`${fmtKg(s.driedLarvaeCapacityKg)} dried larvae`,`${fmtKg(s.frassKg)} frass / month`),card("Combined break-even",operationsBreakEven?`${fmtKg(operationsBreakEven.driedKg)} dried larvae`:"Unavailable",operationsBreakEven?`${fmtKg(operationsBreakEven.frassKg)} frass / month · current demand mix`:"Sales contribution is not positive"),card("Year 1 sold output",`${fmtKg(yearDriedLarvaeKg)} dried larvae`,`${fmtKg(yearFrassKg)} frass · ${fmtMoney(yearRevenue+forecast.slice(0,12).reduce((sum,item)=>sum+item.frassRevenue,0))} revenue`),card("Operational ramp",`${rampMonths} months`,firstCapacityMonth?`Demand exceeds an output capacity from month ${firstCapacityMonth}`:"Demand stays within both output capacities")].join("");
+      document.getElementById("scaleSalesKpis").innerHTML = [card("Dried larvae production cost",`${fmtUnitMoney(unitCostScenario.grossDriedLarvaeProductionCostPerKg)} / kg`,`${unitCostBasis} · gross manufacturing cost before frass revenue`),card("Frass production cost",`${fmtUnitMoney(unitCostScenario.frassProductionCostPerKg)} / kg`,`${unitCostBasis} · direct by-product cost`),card("Production capacity",`${fmtKg(s.driedLarvaeCapacityKg)} dried larvae`,`${fmtKg(s.frassKg)} frass / month`),card("Combined break-even",operationsBreakEven?`${fmtKg(operationsBreakEven.driedKg)} dried larvae`:"Unavailable",operationsBreakEven?`${fmtKg(operationsBreakEven.frassKg)} frass / month · current demand mix`:"Sales contribution is not positive"),card("Year 1 sold output",`${fmtKg(yearDriedLarvaeKg)} unprocessed larvae`,`${fmtKg(yearFrassKg)} frass · ${fmtMoney(yearRevenue)} total revenue`),card("Operational ramp",`${rampMonths} months`,firstCapacityMonth?`Demand exceeds an output capacity from month ${firstCapacityMonth}`:"Demand stays within both output capacities")].join("");
+      document.getElementById("scaleProductAllocation").innerHTML = [line("Total dried-larvae capacity",`${fmtKg(s.driedLarvaeCapacityKg)} / month`,true),line("Dried larvae",driedLarvaeEnabled?`${number.format(s.allocation.unprocessed*100)}% · ${fmtKg(s.unprocessedDriedLarvaeCapacityKg)} capacity`:"Excluded from sales"),line("Protein Meal",positive(values.proteinMealEnabled)?`${number.format(s.allocation.proteinMeal*100)}% input · ${fmtKg(s.proteinMealCapacityKg)} output · starts month ${Math.max(1,Math.round(positive(values.proteinMealStartMonth)))}`:"Excluded"),line("Insect Oil",positive(values.insectOilEnabled)?`${number.format(s.allocation.insectOil*100)}% input · ${fmtKg(s.insectOilCapacityKg)} output · starts month ${Math.max(1,Math.round(positive(values.insectOilStartMonth)))}`:"Excluded"),line("Frass sales",frassEnabled?`${fmtKg(s.frassSoldKg)} sold from ${fmtKg(s.frassKg)} produced`:"Excluded; physical by-product remains"),s.allocation.normalized?line("Allocation validation","Requested processed shares exceeded 100%; both were proportionally normalized.",true):line("Allocation validation",`${number.format((s.allocation.proteinMeal+s.allocation.insectOil)*100)}% processed · ${number.format(s.allocation.unprocessed*100)}% remaining`,true)].join("");
       document.getElementById("scaleSalesRequirements").innerHTML = [line("Dried-larvae production capacity",`${fmtKg(s.driedLarvaeCapacityKg)} / month`,true),line("Frass production capacity",`${fmtKg(s.frassKg)} / month`,true),line("Starting dried-larvae demand",`${fmtKg(startingDriedDemand)} / month`),line("Starting frass demand",`${fmtKg(startingFrassDemand)} / month`),line("Dried-larvae contribution",`${fmtMoney(driedContributionPerKg)} / fulfilled kg`),line("Frass contribution",`${fmtMoney(frassContributionPerKg)} / fulfilled kg`),line("Combined break-even mix",operationsBreakEven?`${fmtKg(operationsBreakEven.driedKg)} dried larvae + ${fmtKg(operationsBreakEven.frassKg)} frass / month`:"Sales contribution is not positive",true),line(`Break-even mix + ${returnTimeline.label}`,investorBreakEven?`${fmtKg(investorBreakEven.driedKg)} dried larvae + ${fmtKg(investorBreakEven.frassKg)} frass / month`:"Sales contribution is not positive",true)].join("");
-      document.getElementById("scaleSalesForecast").innerHTML = `<div class="border-b bg-amber-50 px-4 py-3 text-sm text-amber-950">Month 1 starts setup. Commercial production begins in month ${setupMonths+1}, followed by the ${rampMonths}-month operating ramp.</div><table class="w-full min-w-[1820px] text-sm"><thead class="bg-zinc-50"><tr><th class="p-3 text-left">Month</th><th class="p-3 text-left">Phase</th><th class="p-3 text-right">Ramp</th><th class="p-3 text-right">Dried demand</th><th class="p-3 text-right">Dried available</th><th class="p-3 text-right">Dried sold</th><th class="p-3 text-right">Dried unmet</th><th class="p-3 text-right">Frass demand</th><th class="p-3 text-right">Frass available</th><th class="p-3 text-right">Frass sold</th><th class="p-3 text-right">Frass unmet</th><th class="p-3 text-right">Revenue</th><th class="p-3 text-right">Expenses</th><th class="p-3 text-right">EBITDA</th><th class="p-3 text-right">Financing interest</th><th class="p-3 text-right">Net profit</th><th class="p-3 text-right">Investor payment</th><th class="p-3 text-right">Cash retained</th></tr></thead><tbody>${forecast.map(item=>`<tr class="border-t"><td class="p-3">Month ${item.month}</td><td class="p-3">${item.phase}</td><td class="p-3 text-right">${number.format(item.operationalRamp*100)}%</td><td class="p-3 text-right">${fmtKg(item.driedLarvaeDemandKg)}</td><td class="p-3 text-right">${fmtKg(item.availableDriedLarvaeKg)}</td><td class="p-3 text-right font-bold">${fmtKg(item.driedLarvaeSoldKg)}</td><td class="p-3 text-right ${item.driedLarvaeShortfallKg?"font-bold text-red-700":"text-zinc-500"}">${fmtKg(item.driedLarvaeShortfallKg)}</td><td class="p-3 text-right">${fmtKg(item.frassDemandKg)}</td><td class="p-3 text-right">${fmtKg(item.availableFrassKg)}</td><td class="p-3 text-right font-bold">${fmtKg(item.frassSoldKg)}</td><td class="p-3 text-right ${item.frassShortfallKg?"font-bold text-red-700":"text-zinc-500"}">${fmtKg(item.frassShortfallKg)}</td><td class="p-3 text-right font-bold">${fmtMoney(item.revenue)}</td><td class="p-3 text-right">${fmtMoney(item.expenses)}</td><td class="p-3 text-right font-bold ${item.ebitda>=0?"text-emerald-700":"text-red-700"}">${fmtMoney(item.ebitda)}</td><td class="p-3 text-right">${fmtMoney(item.financingInterest)}</td><td class="p-3 text-right font-bold ${item.netProfit>=0?"text-violet-700":"text-red-700"}">${fmtMoney(item.netProfit)}</td><td class="p-3 text-right font-bold text-amber-700">${fmtMoney(item.investorPayment)}</td><td class="p-3 text-right font-bold ${item.retainedCash>=0?"text-cyan-700":"text-red-700"}">${fmtMoney(item.retainedCash)}</td></tr>`).join("")}</tbody></table>`;
+      document.getElementById("scaleSalesForecast").innerHTML = `<div class="border-b bg-amber-50 px-4 py-3 text-sm text-amber-950">Month 1 starts setup. Commercial production begins in month ${setupMonths+1}, followed by the ${rampMonths}-month operating ramp.${profitGrowth.enabled?` The growth reserve is deducted monthly, and funded capacity enters the master plan after month ${profitGrowth.deploymentMonth}.`:""}</div><table class="w-full min-w-[1940px] text-sm"><thead class="bg-zinc-50"><tr><th class="p-3 text-left">Month</th><th class="p-3 text-left">Phase</th><th class="p-3 text-right">Ramp</th><th class="p-3 text-right">Dried demand</th><th class="p-3 text-right">Dried available</th><th class="p-3 text-right">Dried sold</th><th class="p-3 text-right">Dried unmet</th><th class="p-3 text-right">Frass demand</th><th class="p-3 text-right">Frass available</th><th class="p-3 text-right">Frass sold</th><th class="p-3 text-right">Frass unmet</th><th class="p-3 text-right">Revenue</th><th class="p-3 text-right">Expenses</th><th class="p-3 text-right">EBITDA</th><th class="p-3 text-right">Financing interest</th><th class="p-3 text-right">Net profit</th><th class="p-3 text-right">Investor payment</th><th class="p-3 text-right">Growth reserve</th><th class="p-3 text-right">Cash retained</th></tr></thead><tbody>${forecast.map(item=>`<tr class="border-t"><td class="p-3">Month ${item.month}</td><td class="p-3">${item.phase}</td><td class="p-3 text-right">${number.format(item.operationalRamp*100)}%</td><td class="p-3 text-right">${fmtKg(item.driedLarvaeDemandKg)}</td><td class="p-3 text-right">${fmtKg(item.availableDriedLarvaeKg)}</td><td class="p-3 text-right font-bold">${fmtKg(item.driedLarvaeSoldKg)}</td><td class="p-3 text-right ${item.driedLarvaeShortfallKg?"font-bold text-red-700":"text-zinc-500"}">${fmtKg(item.driedLarvaeShortfallKg)}</td><td class="p-3 text-right">${fmtKg(item.frassDemandKg)}</td><td class="p-3 text-right">${fmtKg(item.availableFrassKg)}</td><td class="p-3 text-right font-bold">${fmtKg(item.frassSoldKg)}</td><td class="p-3 text-right ${item.frassShortfallKg?"font-bold text-red-700":"text-zinc-500"}">${fmtKg(item.frassShortfallKg)}</td><td class="p-3 text-right font-bold">${fmtMoney(item.revenue)}</td><td class="p-3 text-right">${fmtMoney(item.expenses)}</td><td class="p-3 text-right font-bold ${item.ebitda>=0?"text-emerald-700":"text-red-700"}">${fmtMoney(item.ebitda)}</td><td class="p-3 text-right">${fmtMoney(item.financingInterest)}</td><td class="p-3 text-right font-bold ${item.netProfit>=0?"text-violet-700":"text-red-700"}">${fmtMoney(item.netProfit)}</td><td class="p-3 text-right font-bold text-amber-700">${fmtMoney(item.investorPayment)}</td><td class="p-3 text-right font-bold text-emerald-700">${fmtMoney(item.growthReserve||0)}</td><td class="p-3 text-right font-bold ${item.retainedCash>=0?"text-cyan-700":"text-red-700"}">${fmtMoney(item.retainedCash)}</td></tr>`).join("")}</tbody></table>`;
       const growthPlot={x:90,y:55,width:920,height:260};
       const growthSeries=[{key:"revenue",label:"Revenue",color:"#16a34a"},{key:"expenses",label:"Expenses",color:"#dc2626"},{key:"ebitda",label:"EBITDA",color:"#2563eb"},{key:"netProfit",label:"Net profit after interest",color:"#7c3aed"},{key:"investorPayment",label:"Investor payment",color:"#d97706"},{key:"retainedCash",label:"Cash retained",color:"#0891b2"}];
       const growthValues=[s.ebitda,...forecast.flatMap(item=>growthSeries.map(series=>item[series.key]))];
@@ -1565,13 +1797,14 @@
       const growthX=index=>growthPlot.x+(index/(forecast.length-1))*growthPlot.width;
       const growthY=value=>growthPlot.y+(growthMax-value)/growthRange*growthPlot.height;
       const growthTicks=Array.from({length:5},(_,index)=>growthMin+(growthRange*index/4));
+      const forecastYearTicks=forecast.map((item,index)=>({item,index})).filter(({item})=>item.month===1||item.month%12===0);
       const planEbitdaY=growthY(s.ebitda);
       const planEbitdaMonth=forecast.find(item=>Math.abs(item.ebitda-s.ebitda)<0.01)?.month||null;
-      const growthChart=`<svg viewBox="0 0 1120 400" class="min-w-[1100px] w-full" role="img" aria-labelledby="salesGrowthTitle salesGrowthDesc"><title id="salesGrowthTitle">Retail financial growth timeline</title><desc id="salesGrowthDesc">Twenty-four-month forecast of revenue, phased expenses, EBITDA, net profit after financing interest, investor payments and cash retained. Hover over a point to see its value.</desc><rect width="1120" height="400" fill="#fff"/><text x="25" y="25" font-size="16" font-weight="800" fill="#0f172a">Financial growth driven by predicted product sales · 24 months</text><text x="25" y="43" font-size="11" fill="#64748b">${escape(returnTimeline.label)} terms drive interest, investor payments and retained cash; hover over a dot to see its value.</text>${growthTicks.map(value=>`<g><line x1="${growthPlot.x}" y1="${growthY(value)}" x2="${growthPlot.x+growthPlot.width}" y2="${growthY(value)}" stroke="#e2e8f0"/><text x="${growthPlot.x-10}" y="${growthY(value)+4}" text-anchor="end" font-size="10" fill="#64748b">${escape(fmtMoney(value))}</text></g>`).join("")}${forecast.map((item,index)=>`<g><line x1="${growthX(index)}" y1="${growthPlot.y}" x2="${growthX(index)}" y2="${growthPlot.y+growthPlot.height}" stroke="#f8fafc"/><text x="${growthX(index)}" y="${growthPlot.y+growthPlot.height+20}" text-anchor="middle" font-size="8" fill="#64748b">M${item.month}</text></g>`).join("")}<line x1="${growthPlot.x}" y1="${growthY(0)}" x2="${growthPlot.x+growthPlot.width}" y2="${growthY(0)}" stroke="#334155" stroke-width="1.5"/><line x1="${growthPlot.x}" y1="${planEbitdaY}" x2="${growthPlot.x+growthPlot.width}" y2="${planEbitdaY}" stroke="#0f172a" stroke-width="2" stroke-dasharray="8 5"/><text x="${growthPlot.x+growthPlot.width-4}" y="${planEbitdaY-7}" text-anchor="end" font-size="10" font-weight="800" fill="#0f172a">Current plan EBITDA ${escape(fmtMoney(s.ebitda))}${planEbitdaMonth?` · reached M${planEbitdaMonth}`:" · not reached in 24 months"}</text>${growthSeries.map(series=>`<polyline points="${forecast.map((item,index)=>`${growthX(index)},${growthY(item[series.key])}`).join(" ")}" fill="none" stroke="${series.color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${forecast.map((item,index)=>`<circle cx="${growthX(index)}" cy="${growthY(item[series.key])}" r="5" fill="${series.color}" stroke="#fff" stroke-width="1.5" style="cursor:help"><title>Month ${item.month} · ${series.label}: ${escape(fmtMoney(item[series.key]))}</title></circle>`).join("")}`).join("")}<g transform="translate(30 365)">${growthSeries.map((series,index)=>`<g transform="translate(${index*180} 0)"><line x1="0" y1="0" x2="24" y2="0" stroke="${series.color}" stroke-width="4"/><text x="30" y="4" font-size="9" font-weight="800" fill="#334155">${series.label}</text></g>`).join("")}</g></svg>`;
+      const growthChart=`<svg viewBox="0 0 1120 400" class="min-w-[1100px] w-full" role="img" aria-labelledby="salesGrowthTitle salesGrowthDesc"><title id="salesGrowthTitle">Retail financial growth timeline</title><desc id="salesGrowthDesc">Five-year forecast of revenue, phased expenses, EBITDA, net profit after financing interest, investor payments and cash retained. Hover over a point to see its value.</desc><rect width="1120" height="400" fill="#fff"/><text x="25" y="25" font-size="16" font-weight="800" fill="#0f172a">Financial growth driven by predicted product sales · 5 years</text><text x="25" y="43" font-size="11" fill="#64748b">${escape(returnTimeline.label)} terms drive interest, investor payments and retained cash; hover over a dot to see its value.</text>${growthTicks.map(value=>`<g><line x1="${growthPlot.x}" y1="${growthY(value)}" x2="${growthPlot.x+growthPlot.width}" y2="${growthY(value)}" stroke="#e2e8f0"/><text x="${growthPlot.x-10}" y="${growthY(value)+4}" text-anchor="end" font-size="10" fill="#64748b">${escape(fmtMoney(value))}</text></g>`).join("")}${forecastYearTicks.map(({item,index})=>`<g><line x1="${growthX(index)}" y1="${growthPlot.y}" x2="${growthX(index)}" y2="${growthPlot.y+growthPlot.height}" stroke="#f1f5f9"/><text x="${growthX(index)}" y="${growthPlot.y+growthPlot.height+20}" text-anchor="middle" font-size="9" fill="#64748b">${item.month===1?"Start":`Y${item.month/12}`}</text></g>`).join("")}<line x1="${growthPlot.x}" y1="${growthY(0)}" x2="${growthPlot.x+growthPlot.width}" y2="${growthY(0)}" stroke="#334155" stroke-width="1.5"/><line x1="${growthPlot.x}" y1="${planEbitdaY}" x2="${growthPlot.x+growthPlot.width}" y2="${planEbitdaY}" stroke="#0f172a" stroke-width="2" stroke-dasharray="8 5"/><text x="${growthPlot.x+growthPlot.width-4}" y="${planEbitdaY-7}" text-anchor="end" font-size="10" font-weight="800" fill="#0f172a">Current plan EBITDA ${escape(fmtMoney(s.ebitda))}${planEbitdaMonth?` · reached M${planEbitdaMonth}`:" · not reached in 5 years"}</text>${growthSeries.map(series=>`<polyline points="${forecast.map((item,index)=>`${growthX(index)},${growthY(item[series.key])}`).join(" ")}" fill="none" stroke="${series.color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${forecast.map((item,index)=>`<circle cx="${growthX(index)}" cy="${growthY(item[series.key])}" r="4" fill="${series.color}" stroke="#fff" stroke-width="1.5" style="cursor:help"><title>Month ${item.month} · ${series.label}: ${escape(fmtMoney(item[series.key]))}</title></circle>`).join("")}`).join("")}<g transform="translate(30 365)">${growthSeries.map((series,index)=>`<g transform="translate(${index*180} 0)"><line x1="0" y1="0" x2="24" y2="0" stroke="${series.color}" stroke-width="4"/><text x="30" y="4" font-size="9" font-weight="800" fill="#334155">${series.label}</text></g>`).join("")}</g></svg>`;
       document.getElementById("scaleSalesGrowthChart").innerHTML=growthChart;
       const outputPlot={x:90,y:55,width:920,height:260};
-      const outputSeries=[{key:"availableDriedLarvaeKg",label:"Dried larvae available",color:"#2563eb",dash:"8 5"},{key:"driedLarvaeSoldKg",label:"Dried larvae sold",color:"#0f766e",dash:""},{key:"availableFrassKg",label:"Frass available",color:"#a16207",dash:"8 5"},{key:"frassSoldKg",label:"Frass sold",color:"#65a30d",dash:""}];
-      const outputRevenueSeries=[{key:"retailRevenue",label:"Dried-larvae revenue",color:"#7c3aed"},{key:"frassRevenue",label:"Frass revenue",color:"#dc2626"}];
+      const outputSeries=[{key:"availableDriedLarvaeKg",label:"Dried larvae available",color:"#2563eb",dash:"8 5"},{key:"driedLarvaeSoldKg",label:"Dried larvae sold",color:"#0f766e",dash:""},{key:"proteinMealSoldKg",label:"Protein Meal sold",color:"#9333ea",dash:""},{key:"insectOilSoldKg",label:"Insect Oil sold",color:"#ea580c",dash:""},{key:"availableFrassKg",label:"Frass produced",color:"#a16207",dash:"8 5"},{key:"frassSoldKg",label:"Frass sold",color:"#65a30d",dash:""}].filter(series=>!((series.key==="driedLarvaeSoldKg"&&!driedLarvaeEnabled)||(series.key.startsWith("proteinMeal")&&!positive(values.proteinMealEnabled))||(series.key.startsWith("insectOil")&&!positive(values.insectOilEnabled))||(series.key==="frassSoldKg"&&!frassEnabled)));
+      const outputRevenueSeries=[{key:"retailRevenue",label:"Dried-larvae revenue",color:"#7c3aed"},{key:"proteinMealRevenue",label:"Protein Meal revenue",color:"#9333ea"},{key:"insectOilRevenue",label:"Insect Oil revenue",color:"#ea580c"},{key:"frassRevenue",label:"Frass revenue",color:"#dc2626"}].filter(series=>!((series.key==="retailRevenue"&&!driedLarvaeEnabled)||(series.key.startsWith("proteinMeal")&&!positive(values.proteinMealEnabled))||(series.key.startsWith("insectOil")&&!positive(values.insectOilEnabled))||(series.key==="frassRevenue"&&!frassEnabled)));
       const showingRevenue=salesOutputMode==="revenue";
       const activeOutputSeries=showingRevenue?outputRevenueSeries:outputSeries;
       const outputMax=Math.max(1,...forecast.flatMap(item=>activeOutputSeries.map(series=>item[series.key])));
@@ -1579,7 +1812,11 @@
       const outputY=value=>outputPlot.y+(outputMax-value)/outputMax*outputPlot.height;
       const outputTicks=Array.from({length:5},(_,index)=>outputMax*index/4);
       const outputValue=value=>showingRevenue?fmtMoney(value):fmtKg(value);
-      const outputChart=`<svg viewBox="0 0 1120 400" class="min-w-[1100px] w-full" role="img" aria-labelledby="salesOutputTitle salesOutputDesc"><title id="salesOutputTitle">Dried larvae and frass ${showingRevenue?"revenue":"sold output"} timeline</title><desc id="salesOutputDesc">Twenty-four-month forecast with a twelve-month operating ramp, showing ${showingRevenue?"separate dried-larvae and frass revenue":"available and sold kilograms of dried larvae and frass"}. Hover over a point to see its value.</desc><rect width="1120" height="400" fill="#fff"/><text x="25" y="25" font-size="16" font-weight="800" fill="#0f172a">Dried larvae and frass · ${showingRevenue?"revenue":"sold output"} · 24 months</text><text x="25" y="43" font-size="11" fill="#64748b">12-month ramp · ${showingRevenue?"Revenue is separated by output and follows predicted sales.":"Dashed lines show available physical output; solid lines show forecast sold output."} Hover over a dot to see its value.</text>${outputTicks.map(value=>`<g><line x1="${outputPlot.x}" y1="${outputY(value)}" x2="${outputPlot.x+outputPlot.width}" y2="${outputY(value)}" stroke="#e2e8f0"/><text x="${outputPlot.x-10}" y="${outputY(value)+4}" text-anchor="end" font-size="10" fill="#64748b">${escape(outputValue(value))}</text></g>`).join("")}${forecast.map((item,index)=>`<g><line x1="${outputX(index)}" y1="${outputPlot.y}" x2="${outputX(index)}" y2="${outputPlot.y+outputPlot.height}" stroke="#f8fafc"/><text x="${outputX(index)}" y="${outputPlot.y+outputPlot.height+20}" text-anchor="middle" font-size="8" fill="#64748b">M${item.month}</text></g>`).join("")}${activeOutputSeries.map(series=>`<polyline points="${forecast.map((item,index)=>`${outputX(index)},${outputY(item[series.key])}`).join(" ")}" fill="none" stroke="${series.color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"${series.dash?` stroke-dasharray="${series.dash}"`:""}/>${forecast.map((item,index)=>`<circle cx="${outputX(index)}" cy="${outputY(item[series.key])}" r="5" fill="${series.color}" stroke="#fff" stroke-width="1.5" style="cursor:help"><title>Month ${item.month} · ${series.label}: ${escape(outputValue(item[series.key]))}</title></circle>`).join("")}`).join("")}<g transform="translate(${showingRevenue?300:45} 365)">${activeOutputSeries.map((series,index)=>`<g transform="translate(${index*(showingRevenue?300:255)} 0)"><line x1="0" y1="0" x2="24" y2="0" stroke="${series.color}" stroke-width="4"${series.dash?` stroke-dasharray="${series.dash}"`:""}/><text x="30" y="4" font-size="10" font-weight="800" fill="#334155">${series.label}</text></g>`).join("")}</g></svg>`;
+      const productLaunchMarkers=[
+        ...(proteinMealEnabled?[{month:Math.max(1,Math.min(PLAN_HORIZON_MONTHS,Math.round(positive(values.proteinMealStartMonth))||1)),label:"Protein Meal launch",color:"#9333ea"}]:[]),
+        ...(insectOilEnabled?[{month:Math.max(1,Math.min(PLAN_HORIZON_MONTHS,Math.round(positive(values.insectOilStartMonth))||1)),label:"Insect Oil launch",color:"#ea580c"}]:[]),
+      ];
+      const outputChart=`<svg viewBox="0 0 1120 400" class="min-w-[1100px] w-full" role="img" aria-labelledby="salesOutputTitle salesOutputDesc"><title id="salesOutputTitle">Product portfolio ${showingRevenue?"revenue":"sold output"} timeline</title><desc id="salesOutputDesc">Five-year forecast for Dried larvae, Protein Meal, Insect Oil and Frass, including enabled-product launch months. Hover over a point to see its value.</desc><rect width="1120" height="400" fill="#fff"/><text x="25" y="25" font-size="16" font-weight="800" fill="#0f172a">Product portfolio · ${showingRevenue?"revenue":"sold output"} · 5 years</text><text x="25" y="43" font-size="11" fill="#64748b">${rampMonths}-month ramp · ${showingRevenue?"Revenue is separated across Dried larvae, Protein Meal, Insect Oil and Frass.":"Dashed lines show physical availability; solid lines show sold output for each enabled product."} Hover over a dot to see its value.</text>${outputTicks.map(value=>`<g><line x1="${outputPlot.x}" y1="${outputY(value)}" x2="${outputPlot.x+outputPlot.width}" y2="${outputY(value)}" stroke="#e2e8f0"/><text x="${outputPlot.x-10}" y="${outputY(value)+4}" text-anchor="end" font-size="10" fill="#64748b">${escape(outputValue(value))}</text></g>`).join("")}${forecastYearTicks.map(({item,index})=>`<g><line x1="${outputX(index)}" y1="${outputPlot.y}" x2="${outputX(index)}" y2="${outputPlot.y+outputPlot.height}" stroke="#f1f5f9"/><text x="${outputX(index)}" y="${outputPlot.y+outputPlot.height+20}" text-anchor="middle" font-size="9" fill="#64748b">${item.month===1?"Start":`Y${item.month/12}`}</text></g>`).join("")}${productLaunchMarkers.map((marker,index)=>{const markerX=outputX(marker.month-1);return `<g><line x1="${markerX}" y1="${outputPlot.y}" x2="${markerX}" y2="${outputPlot.y+outputPlot.height}" stroke="${marker.color}" stroke-width="2" stroke-dasharray="5 4"/><text x="${Math.min(outputPlot.x+outputPlot.width-5,markerX+5)}" y="${outputPlot.y+14+index*14}" font-size="9" font-weight="800" fill="${marker.color}">${marker.label} · M${marker.month}</text></g>`;}).join("")}${activeOutputSeries.map(series=>`<polyline points="${forecast.map((item,index)=>`${outputX(index)},${outputY(item[series.key])}`).join(" ")}" fill="none" stroke="${series.color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"${series.dash?` stroke-dasharray="${series.dash}"`:""}/>${forecast.map((item,index)=>`<circle cx="${outputX(index)}" cy="${outputY(item[series.key])}" r="4" fill="${series.color}" stroke="#fff" stroke-width="1.5" style="cursor:help"><title>Month ${item.month} · ${series.label}: ${escape(outputValue(item[series.key]))}</title></circle>`).join("")}`).join("")}<g transform="translate(${showingRevenue?155:20} 365)">${activeOutputSeries.map((series,index)=>`<g transform="translate(${index*(showingRevenue?230:180)} 0)"><line x1="0" y1="0" x2="24" y2="0" stroke="${series.color}" stroke-width="4"${series.dash?` stroke-dasharray="${series.dash}"`:""}/><text x="30" y="4" font-size="9" font-weight="800" fill="#334155">${series.label}</text></g>`).join("")}</g></svg>`;
       document.getElementById("scaleSalesOutputChart").innerHTML=outputChart;
       const outputToggle=document.getElementById("scaleSalesOutputToggle");
       outputToggle.textContent=showingRevenue?"Show sold output":"Show revenue";
@@ -1606,8 +1843,8 @@
       document.getElementById("scaleInvestmentTable").innerHTML = investmentRows.map((row,index)=>`<tr class="border-t ${index === investmentRows.length-1 ? "bg-zinc-50 font-extrabold" : ""}"><td class="p-3">${escape(row[0])}</td><td class="p-3 text-right text-zinc-500">${escape(row[1])}</td><td class="p-3 text-right tabular-nums">${escape(fmtMoney(row[2]))}</td></tr>`).join("");
       const affordableScenarios = r.ladder.filter(item => item.fundingRequired <= r.budget);
       const bestAffordableEbitda = affordableScenarios.length ? Math.max(...affordableScenarios.map(item => item.ebitda)) : null;
-      document.getElementById("scaleScenarioLadder").innerHTML = `<table class="w-full min-w-[880px] text-sm"><thead><tr class="bg-zinc-50"><th class="p-2 text-left">Breeding units</th><th class="p-2 text-right">Dryers</th><th class="p-2 text-right">FTE</th><th class="p-2 text-right">Wet larvae / month</th><th class="p-2 text-right">Frass / month</th><th class="p-2 text-right">Monthly EBITDA</th><th class="p-2 text-right">Funding required</th><th class="p-2 text-right">Status / action</th></tr></thead><tbody>${r.ladder.map(item=>{ const requiredInvestment=Math.ceil(item.fundingRequired); const affordable=requiredInvestment<=r.budget; const best=affordable && item.ebitda===bestAffordableEbitda; const gap=Math.max(0,requiredInvestment-r.budget); return `<tr class="border-t ${best ? "bg-amber-50" : ""}"><td class="p-2">${item.containers}</td><td class="p-2 text-right">${item.dryers}</td><td class="p-2 text-right">${item.fte}</td><td class="p-2 text-right">${escape(fmtKg(item.wetLarvaeKg))}</td><td class="p-2 text-right">${escape(fmtKg(item.frassKg))}</td><td class="p-2 text-right font-extrabold tabular-nums ${item.ebitda >= 0 ? "text-emerald-700" : "text-red-700"}">${escape(fmtMoney(item.ebitda))}${best ? `<span class="ml-2 inline-flex bg-amber-200 px-2 py-0.5 text-xs font-extrabold uppercase tracking-wide text-amber-950">Best</span>` : ""}</td><td class="p-2 text-right">${escape(fmtMoney(item.fundingRequired))}</td><td class="p-2 text-right">${affordable ? `<span class="inline-flex items-center justify-end gap-2"><span class="font-bold text-emerald-700">Affordable</span><button class="btn-soft whitespace-nowrap" type="button" data-scale-pdf="${item.containers}">Download PDF</button></span>` : `<button class="btn-soft whitespace-nowrap text-red-700" type="button" data-scale-resolve="investment" data-scale-value="${requiredInvestment}" data-scale-planned-setups="${item.containers}" title="Increase investment by ${escape(fmtMoney(gap))} and select the ${item.containers}-unit plan">Fund ${item.containers} breeding unit${item.containers === 1 ? "" : "s"} (+${escape(fmtMoney(gap))})</button>`}</td></tr>`; }).join("")}</tbody></table>`;
-      document.getElementById("scaleCapacityKpis").innerHTML = [card("Egg capacity / breeder unit",`${number.format(values.eggsPerBatchG)} g / batch`),card("Total eggs / batch",`${number.format(s.totalEggsPerBatchG)} g`),card("Prepared feed / month",fmtKg(s.preparedFeedKg)),card("Wet larvae / month",fmtKg(s.wetLarvaeKg)),card("Dried larvae capacity",fmtKg(s.driedLarvaeCapacityKg),`${number.format(values.postHarvestRejectPercent)}% post-harvest losses`),card("Dryers required",s.dryers,`${number.format(values.dryerAvailabilityPercent)}% availability`),card("Effective drying capacity",fmtKg(s.dryers*s.dryerMonthlyCapacityKg+s.backupDryingCapacityKg),`${number.format(s.dryerOperatingHours)} equipment-hours/month`),card("Feeding rooms",s.feedingRooms,`${number.format(values.feedingRoomTargetUtilization)}% planning ceiling`),card("Effective room capacity",fmtKg(s.feedingRooms*s.feedingRoomEffectiveCapacityKg),`${number.format(values.consecutiveMonthThroughputPercent)}% consecutive-month factor`),card("Production FTE",s.fte,`${s.shiftCoverageFte} required for shift cover`),card("Sifters required",s.sifters,`${number.format(s.sifterLoadKg)} kg/month separation load`),card("Sifter planned capacity",fmtKg(s.sifters*s.sifterPlannedCapacityKg),`${number.format(values.sifterTargetUtilization)}% maximum planned utilization`)].join("");
+      document.getElementById("scaleScenarioLadder").innerHTML = `<table class="w-full min-w-[880px] text-sm"><thead><tr class="bg-zinc-50"><th class="p-2 text-left">Breeding units</th><th class="p-2 text-right">Dryers</th><th class="p-2 text-right">FTE</th><th class="p-2 text-right">Dried larvae / month</th><th class="p-2 text-right">Frass / month</th><th class="p-2 text-right">Monthly EBITDA</th><th class="p-2 text-right">Funding required</th><th class="p-2 text-right">Status / action</th></tr></thead><tbody>${r.ladder.map(item=>{ const requiredInvestment=Math.ceil(item.fundingRequired); const affordable=requiredInvestment<=r.budget; const selected=item.containers===s.containers; const best=affordable && item.ebitda===bestAffordableEbitda; const gap=Math.max(0,requiredInvestment-r.budget); const action=selected ? `<span class="inline-flex items-center gap-2"><span class="font-extrabold text-blue-700">Selected plan</span><button class="btn-soft whitespace-nowrap" type="button" data-scale-pdf="${item.containers}">Download PDF</button></span>` : affordable ? `<span class="inline-flex items-center gap-2"><button class="btn-soft whitespace-nowrap" type="button" data-scale-resolve="plannedProductionSetups" data-scale-value="${item.containers}">Use ${item.containers}-unit plan</button><button class="btn-soft whitespace-nowrap" type="button" data-scale-pdf="${item.containers}">PDF</button></span>` : `<button class="btn-soft whitespace-nowrap text-red-700" type="button" data-scale-resolve="investment" data-scale-value="${requiredInvestment}" data-scale-planned-setups="${item.containers}" title="Increase investment by ${escape(fmtMoney(gap))} and select the ${item.containers}-unit plan">Fund ${item.containers} breeding unit${item.containers === 1 ? "" : "s"} (+${escape(fmtMoney(gap))})</button>`; return `<tr class="border-t ${selected ? "bg-blue-50" : best ? "bg-amber-50" : ""}"><td class="p-2">${item.containers}</td><td class="p-2 text-right">${item.dryers}</td><td class="p-2 text-right">${item.fte}</td><td class="p-2 text-right">${escape(fmtKg(item.driedLarvaeCapacityKg))}</td><td class="p-2 text-right">${escape(fmtKg(item.frassKg))}</td><td class="p-2 text-right font-extrabold tabular-nums ${item.ebitda >= 0 ? "text-emerald-700" : "text-red-700"}">${escape(fmtMoney(item.ebitda))}${best && !selected ? `<span class="ml-2 inline-flex bg-amber-200 px-2 py-0.5 text-xs font-extrabold uppercase tracking-wide text-amber-950">Best</span>` : ""}</td><td class="p-2 text-right">${escape(fmtMoney(item.fundingRequired))}</td><td class="p-2 text-right">${action}</td></tr>`; }).join("")}</tbody></table>`;
+      document.getElementById("scaleCapacityKpis").innerHTML = [card("Egg capacity / breeder unit",`${number.format(values.eggsPerBatchG)} g / batch`),card("Total eggs / batch",`${number.format(s.totalEggsPerBatchG)} g`),card("Prepared feed / month",fmtKg(s.preparedFeedKg)),card("Wet larvae / month",fmtKg(s.wetLarvaeKg)),card("Dried larvae capacity",driedLarvaeEnabled?fmtKg(s.unprocessedDriedLarvaeCapacityKg):"Excluded",driedLarvaeEnabled?`${number.format(s.allocation.unprocessed*100)}% of total dried output`:"Excluded from sales in Product assumptions"),card("Protein Meal capacity",positive(values.proteinMealEnabled)?fmtKg(s.proteinMealCapacityKg):"Excluded",positive(values.proteinMealEnabled)?`${number.format(s.allocation.proteinMeal*100)}% allocation · ${number.format(values.proteinMealYieldPercent)}% yield · starts M${Math.max(1,Math.round(positive(values.proteinMealStartMonth)))}`:"Enable in Product assumptions"),card("Insect Oil capacity",positive(values.insectOilEnabled)?fmtKg(s.insectOilCapacityKg):"Excluded",positive(values.insectOilEnabled)?`${number.format(s.allocation.insectOil*100)}% allocation · ${number.format(values.insectOilYieldPercent)}% yield · starts M${Math.max(1,Math.round(positive(values.insectOilStartMonth)))}`:"Enable in Product assumptions"),card("Frass capacity",frassEnabled?fmtKg(s.frassKg):"Sales excluded",frassEnabled?`${number.format(values.frassYieldPreparedFeed)}% yield from prepared feed`:`${fmtKg(s.frassKg)} still produced as a physical by-product`),card("Dryers required",s.dryers,`${number.format(values.dryerAvailabilityPercent)}% availability`),card("Effective drying capacity",fmtKg(s.dryers*s.dryerMonthlyCapacityKg+s.backupDryingCapacityKg),`${number.format(s.dryerOperatingHours)} equipment-hours/month`),card("Feeding rooms",s.feedingRooms,`${number.format(values.feedingRoomTargetUtilization)}% planning ceiling`),card("Effective room capacity",fmtKg(s.feedingRooms*s.feedingRoomEffectiveCapacityKg),`${number.format(values.consecutiveMonthThroughputPercent)}% consecutive-month factor`),card("Production FTE",s.fte,`${s.shiftCoverageFte} required for shift cover`),card("Sifters required",s.sifters,`${number.format(s.sifterLoadKg)} kg/month separation load`),card("Sifter planned capacity",fmtKg(s.sifters*s.sifterPlannedCapacityKg),`${number.format(values.sifterTargetUtilization)}% maximum planned utilization`)].join("");
       const resolutionItems = items => (Array.isArray(items) ? items : []).map(item=>`<li>${escape(item)}</li>`).join("");
       const bottleneckCard = (resource,index) => `<section class="p-4 ${index === 0 ? "bg-amber-50" : ""}"><div class="flex flex-wrap items-start justify-between gap-2"><div><div class="font-extrabold">${index === 0 ? "Primary: " : ""}${escape(resource.name)}</div><div class="mt-1 text-xs text-zinc-500">${escape(resource.detail)}</div></div><div class="font-extrabold tabular-nums">${number.format(resource.utilization)}% utilized</div></div><p class="mt-2">${escape(resource.why)}</p><p class="mt-1 text-zinc-600">Remaining headroom: <strong>${escape(fmtKg(resource.headroom))} ${escape(resource.headroomLabel)}</strong></p><div class="mt-3 font-bold">Ways to resolve it</div><ul class="mt-1 list-disc space-y-1 pl-5 text-zinc-700">${resolutionItems(resource.resolutions)}</ul>${actionButton(resource.action)}</section>`;
       const expansionCard = `<section class="p-4"><div class="font-extrabold">Expansion constraint: ${escape(bottlenecks.expansion.name)}</div><p class="mt-1">${escape(bottlenecks.expansion.detail)}</p><ul class="mt-2 list-disc space-y-1 pl-5 text-zinc-700">${resolutionItems(bottlenecks.expansion.resolutions)}</ul>${actionButton(bottlenecks.expansion.action)}</section>`;
@@ -1615,7 +1852,7 @@
       document.getElementById("scaleBottleneckAnalysis").innerHTML = bottlenecks.resources.length ? `${bottlenecks.resources.map(bottleneckCard).join("")}${expansionCard}${commercialCard}` : expansionCard;
       document.getElementById("scaleCapacityFormula").innerHTML = [formulaLine("Total eggs per batch",`${s.containers} breeding units × ${values.eggsPerBatchG} g/unit`,`${number.format(s.totalEggsPerBatchG)} g`),formulaLine("Dry feedstock per batch",`${number.format(s.totalEggsPerBatchG)} g total eggs × ${values.dryFeedPerGramEggsKg} kg/g`,fmtKg(s.batchDryFeedKg)),formulaLine("Prepared feed per month",`${values.batchesPerMonth} batches × ${number.format(s.batchDryFeedKg)} kg × water factor ${number.format(1+values.waterLitersPer25Kg/25)}`,fmtKg(s.preparedFeedKg)),formulaLine("Wet-larvae capacity",`${number.format(s.totalEggsPerBatchG)} g eggs × ${values.batchesPerMonth} batches × ${values.theoreticalWetLarvaePerGramEggsKg} kg/g × ${values.hatchSuccess}% × ${values.survivalToHarvest}%`,fmtKg(s.wetLarvaeKg)),formulaLine("Effective dryer capacity",`${s.dryers} dryers × ${number.format(s.dryerMonthlyCapacityKg)} kg availability-adjusted capacity + ${number.format(s.backupDryingCapacityKg)} kg backup`,fmtKg(s.dryers*s.dryerMonthlyCapacityKg+s.backupDryingCapacityKg)),formulaLine("Dried output sold",`${number.format(s.wetLarvaeKg)} kg wet × ${values.driedRecovery}% recovery × ${number.format(100-values.postHarvestRejectPercent)}% accepted × ${values.salesUtilization}% sold`,fmtKg(s.driedLarvaeKg)),formulaLine("Frass produced",`${number.format(s.preparedFeedKg)} kg prepared feed × ${values.frassYieldPreparedFeed}% yield`,fmtKg(s.frassKg)),formulaLine("Frass sold",`${number.format(s.frassKg)} kg frass × ${values.frassSalesUtilization}% sold`,fmtKg(s.frassSoldKg))].join("");
       document.getElementById("scaleWorkforceKpis").innerHTML = [card("Production FTE",s.fte),card("Shift-coverage minimum",s.shiftCoverageFte,`${number.format(values.absenceCoveragePercent)}% absence cover`),card("Added FTE",s.addedFte),card("Feed per FTE",fmtKg(values.preparedFeedPerStaffHourKg*values.productiveHoursPerFte)),card("Monthly recurring cost",fmtMoney(s.monthlyCosts))].join("");
-      document.getElementById("scaleRecurringCosts").innerHTML = [line("Dry feedstock",fmtMoney(s.feedCost)),line("Frass handling and processing",fmtMoney(s.frassHandlingCost)),line("Packaging and fulfilment",fmtMoney(s.retailPackagingCost)),line("Payment / channel fees",fmtMoney(s.retailChannelFees)),line(`Marketing (${fmtMoney(s.marketingFixedCost)} fixed + ${number.format(values.marketingRevenuePercent)}% of revenue)`,fmtMoney(s.marketingCost)),line(`Production payroll (${s.fte} FTE; loaded cost)`,fmtMoney(s.payroll)),line("Breeding-system operating cost",fmtMoney(s.containerOpex)),line("Feeding-room climate and ventilation",fmtMoney(s.feedingRoomOpex)),line("Facility rent",fmtMoney(s.facilityRent)),line("Drying electricity",fmtMoney(s.electricityCost)),line("Process water / treatment",fmtMoney(s.waterCost)),line("Maintenance reserve",fmtMoney(s.maintenanceReserve)),line("Insurance",fmtMoney(values.insuranceMonthly)),line("Lab testing and QA",fmtMoney(values.labTestingMonthly)),line("Waste disposal and pest control",fmtMoney(values.wasteDisposalMonthly)),line("Fixed overhead (management and other overhead must be included here)",fmtMoney(s.overhead)),line("Total monthly cost",fmtMoney(s.monthlyCosts),true)].join("");
+      document.getElementById("scaleRecurringCosts").innerHTML = [line("Dry feedstock",fmtMoney(s.feedCost)),line("Frass handling and processing",fmtMoney(s.frassHandlingCost)),line("Packaging and fulfilment",fmtMoney(s.retailPackagingCost)),line("Payment / channel fees",fmtMoney(s.retailChannelFees)),line(`Marketing (${fmtMoney(s.marketingFixedCost)} fixed + ${number.format(values.marketingRevenuePercent)}% of revenue)`,fmtMoney(s.marketingCost)),line(`Production payroll (${s.fte} FTE; loaded cost)`,fmtMoney(s.payroll)),sharedCostLine("Owner salary",fmtMoney(s.ownerSalary)),line("Breeding-system operating cost",fmtMoney(s.containerOpex)),line("Feeding-room climate and ventilation",fmtMoney(s.feedingRoomOpex)),line("Facility rent",fmtMoney(s.facilityRent)),line("Drying electricity",fmtMoney(s.electricityCost)),line("Process water / treatment",fmtMoney(s.waterCost)),line("Maintenance reserve",fmtMoney(s.maintenanceReserve)),sharedCostLine("Insurance",fmtMoney(values.insuranceMonthly)),sharedCostLine("Lab testing and QA",fmtMoney(values.labTestingMonthly)),sharedCostLine("Waste disposal and pest control",fmtMoney(values.wasteDisposalMonthly)),sharedCostLine("Administrative overhead",fmtMoney(s.overhead)),line("Total monthly cost",fmtMoney(s.monthlyCosts),true)].join("");
       document.getElementById("scaleStaffingFormula").innerHTML = formulaLine("Feed-handling FTE",`${number.format(s.preparedFeedKg)} kg prepared feed ÷ (${values.preparedFeedPerStaffHourKg} kg/hour × ${values.productiveHoursPerFte} hours/FTE)`,`${Math.ceil(s.preparedFeedKg/(values.preparedFeedPerStaffHourKg*values.productiveHoursPerFte))} FTE`)+formulaLine("Shift-coverage FTE",`${values.minimumOperatorsPerShift} operators × ${values.productionShiftsPerDay} shift/day × ${values.productionDaysPerMonth} days × ${values.shiftHours} hours × ${number.format(100+values.absenceCoveragePercent)}% cover ÷ ${values.productiveHoursPerFte} hours/FTE`,`${s.shiftCoverageFte} FTE`)+formulaLine("Funded production FTE","Maximum of handling, shift coverage and minimum staffing",`${s.fte} FTE`)+formulaLine("Production payroll",`${s.fte} FTE × ${fmtMoney(values.monthlyCostPerAddedFte)} loaded cost`,`${fmtMoney(s.payroll)} / month`);
       document.getElementById("scaleSiteKpis").innerHTML = [card("Facility area",`${number.format(s.facilityAreaM2)} m²`),card("Fit-out capex",fmtMoney(s.fitOutCapex)),card("Monthly occupancy",fmtMoney(s.facilityRent)),card("Utilities + maintenance",fmtMoney(s.electricityCost+s.waterCost+s.maintenanceReserve))].join("");
       document.getElementById("scaleFacilityPlan").innerHTML = [line("Breeder colony room",`${number.format(s.containers ? values.breederRoomAreaM2 : 0)} m²`),line("Incubation and nursery",`${number.format(s.containers ? values.incubationNurseryAreaM2 : 0)} m²`),line("Feed preparation and hydration",`${number.format(s.containers ? values.feedPreparationAreaM2 : 0)} m²`),line("Feeding / grow-out rooms",`${number.format(s.feedingGrowOutAreaM2)} m²`),line("Harvesting, drying and sifting",`${number.format(s.containers ? values.sharedProcessingAreaM2 : 0)} m²`),line("Storage and dispatch",`${number.format(s.containers ? values.storageAreaM2 : 0)} m²`),line("Total planned footprint",`${number.format(s.facilityAreaM2)} m²`,true),line("Fit-out allowance",fmtMoney(s.fitOutCapex)),line("Monthly rent",fmtMoney(s.facilityRent),true)].join("");
@@ -1660,8 +1897,9 @@
     };
     function showTab(name, options = {}) {
       const selected = Object.prototype.hasOwnProperty.call(SCALE_TAB_ROUTES, name) ? name : "overview";
+      let selectedPanel = null;
       document.querySelectorAll("[data-scale-tab]").forEach(button => { const active=button.dataset.scaleTab===selected; button.classList.toggle("btn",active); button.classList.toggle("btn-soft",!active); button.setAttribute("aria-selected",String(active)); });
-      document.querySelectorAll("[data-scale-panel]").forEach(panel=>panel.classList.toggle("hidden",panel.dataset.scalePanel!==selected));
+      document.querySelectorAll("[data-scale-panel]").forEach(panel=>{ const active=panel.dataset.scalePanel===selected; panel.classList.toggle("hidden",!active); if(active) selectedPanel=panel; });
       localStorage.setItem(TAB_KEY,selected);
       if (options.updateUrl !== false) {
         const nextPath = `/console/scale-planning/${SCALE_TAB_ROUTES[selected]}/`;
@@ -1670,14 +1908,21 @@
           history[method]({ consoleSection:"scalePlanning", scalePlanningTab:selected }, "", nextPath);
         }
       }
+      if (options.scroll !== false && selectedPanel) requestAnimationFrame(() => {
+        const section = document.getElementById("scalePlanningSection");
+        const scrollingElement = document.scrollingElement || document.documentElement;
+        const top = section ? section.getBoundingClientRect().top + scrollingElement.scrollTop : selectedPanel.getBoundingClientRect().top + scrollingElement.scrollTop;
+        scrollingElement.scrollTo({ top:Math.max(0,top-16), behavior:options.scrollBehavior || "auto" });
+      });
     }
-    form.addEventListener("input", event => { if (!event.target.name) return; locallyEditedSinceLoadStarted=true; values[event.target.name]=n(event.target.value); render(); scheduleFirebaseSave(); });
-    investmentInput.addEventListener("input",()=>{ locallyEditedSinceLoadStarted=true; values.investment=wholeEuro(investmentInput.value); investmentInput.value=values.investment; render(); scheduleFirebaseSave(); });
-    investmentTypeInput.addEventListener("change",()=>{ locallyEditedSinceLoadStarted=true; values.investmentType=investmentTypeInput.value; render(); scheduleFirebaseSave(); });
+    form.addEventListener("input", event => { if (!event.target.name) return; markLocalEdit(); values[event.target.name]=event.target.type === "checkbox" ? (event.target.checked?1:0) : n(event.target.value); render(); scheduleFirebaseSave(); });
+    investmentInput.addEventListener("input",()=>{ markLocalEdit(); values.investment=wholeEuro(investmentInput.value); investmentInput.value=values.investment; render(); scheduleFirebaseSave(); });
+    investmentTypeInput.addEventListener("change",()=>{ markLocalEdit(); values.investmentType=investmentTypeInput.value; render(); scheduleFirebaseSave(); });
     document.getElementById("scaleSalesOutputToggle")?.addEventListener("click",()=>{ salesOutputMode=salesOutputMode==="sold"?"revenue":"sold"; render(); });
     document.getElementById("scalePlanningSection")?.addEventListener("input",event=>{
       const key=event.target.dataset.scenarioDriver;
       if(!key || selectedScenarioCase==="base") return;
+      markLocalEdit();
       scenarioOverrides[selectedScenarioCase]={ ...(scenarioOverrides[selectedScenarioCase]||{}), [key]:Math.max(0,n(event.target.value)) };
       localStorage.setItem(SCENARIO_STORAGE_KEY,JSON.stringify(scenarioOverrides));
       renderScenarioCases();
@@ -1686,9 +1931,9 @@
     document.getElementById("scalePlanningSection")?.addEventListener("click",event=>{
       const caseButton=event.target.closest("[data-scenario-case]");
       if(caseButton){ selectedScenarioCase=caseButton.dataset.scenarioCase; renderScenarioCases(); return; }
-      if(event.target.closest("#scaleScenarioReset")){ scenarioOverrides={}; localStorage.removeItem(SCENARIO_STORAGE_KEY); renderScenarioCases(); scheduleFirebaseSave(); status("Scenario cases reset to recommended values."); }
+      if(event.target.closest("#scaleScenarioReset")){ markLocalEdit(); scenarioOverrides={}; localStorage.removeItem(SCENARIO_STORAGE_KEY); renderScenarioCases(); scheduleFirebaseSave(); status("Scenario cases reset to recommended values."); }
     });
-    document.getElementById("scaleInvestmentTermsPlan")?.addEventListener("change",event=>{ const key=event.target.dataset.scaleInvestmentAssumption; if(!key||!["equityOwnershipPercent","equityDistributionPercent","equityExitYear","equityExitEbitdaMultiple"].includes(key)) return; locallyEditedSinceLoadStarted=true; const maximum=["equityOwnershipPercent","equityDistributionPercent"].includes(key)?100:Infinity; values[key]=Math.min(maximum,Math.max(0,n(event.target.value))); if(form.elements[key]) form.elements[key].value=values[key]; render(); scheduleFirebaseSave(); });
+    document.getElementById("scaleInvestmentTermsPlan")?.addEventListener("change",event=>{ const key=event.target.dataset.scaleInvestmentAssumption; if(!key||!["equityOwnershipPercent","equityDistributionPercent","equityExitYear","equityExitEbitdaMultiple"].includes(key)) return; markLocalEdit(); const maximum=["equityOwnershipPercent","equityDistributionPercent"].includes(key)?100:Infinity; values[key]=Math.min(maximum,Math.max(0,n(event.target.value))); if(form.elements[key]) form.elements[key].value=values[key]; render(); scheduleFirebaseSave(); });
     document.querySelectorAll("[data-scale-tab]").forEach(button=>button.addEventListener("click",()=>showTab(button.dataset.scaleTab)));
     document.getElementById("tabScalePlanning")?.addEventListener("click", () => showTab(localStorage.getItem(TAB_KEY) || "overview"));
     window.addEventListener("popstate", () => {
@@ -1718,14 +1963,16 @@
       const value = n(button.dataset.scaleValue);
       if (!Object.prototype.hasOwnProperty.call(DEFAULTS, key) || value < 0) return;
       values[key] = value;
+      if (key === "plannedProductionSetups" && value > 0) {
+        values.investment=investmentForLadderStep(values,value);
+      }
       const plannedSetups = n(button.dataset.scalePlannedSetups);
       if (plannedSetups > 0) values.plannedProductionSetups = Math.floor(plannedSetups);
-      locallyEditedSinceLoadStarted = true;
+      markLocalEdit();
       syncInputs();
       render();
       scheduleFirebaseSave();
     });
-    document.getElementById("scalePlanningReset")?.addEventListener("click",()=>{ if(!confirm("Reset every scale-planning assumption to its default value?")) return; locallyEditedSinceLoadStarted=true; values={...DEFAULTS}; syncInputs(); render(); scheduleFirebaseSave(); });
     document.getElementById("scalePlanningExportPdf")?.addEventListener("click", async event => {
       const button = event.currentTarget;
       const originalMarkup = button.innerHTML;
@@ -1764,7 +2011,7 @@
         button.innerHTML = originalMarkup;
       }
     });
-    syncInputs(); showTab(scaleTabFromPath() || localStorage.getItem(TAB_KEY) || "overview", { updateUrl:false }); render();
+    syncInputs(); showTab(scaleTabFromPath() || localStorage.getItem(TAB_KEY) || "overview", { updateUrl:false, scroll:false }); render();
     if (window.grubzScalePlanningRetailActuals) applyRetailActuals(window.grubzScalePlanningRetailActuals);
     status("Saved in this browser; waiting for Firebase connection.");
     if (window.grubzAdminReady) loadFromFirebase();
@@ -1775,5 +2022,5 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",mount);
     else mount();
   }
-  return { DEFAULTS, GROUPS, SCENARIO_CASE_DRIVERS, productComponents, scenario, cashTimelineForOperation, calculate, productionCostScenario, recommendedScenarioCases, scenarioCaseAnalysis, investmentReturnTimeline, financialGrowthForecast, investorPlanTimeline, analyzeBottlenecks, mount };
+  return { PLAN_HORIZON_MONTHS, INVESTMENT_LADDER_STEPS, DEFAULTS, GROUPS, SCENARIO_CASE_DRIVERS, productComponents, scenario, cashTimelineForOperation, calculate, retainedProfitGrowthPlan, integratedScalePlanTimeline, investmentForLadderStep, productionCostScenario, recommendedScenarioCases, scenarioCaseAnalysis, investmentReturnTimeline, financialGrowthForecast, investorPlanTimeline, analyzeBottlenecks, shouldKeepLocalAssumptions, assumptionPersistenceIssues, mount };
 });

@@ -151,7 +151,11 @@
 	      .console-page-sticky-header{position:sticky;top:var(--console-mobile-nav-height,0px);z-index:15;display:flex;flex-direction:column;gap:1rem;margin:-1rem -1rem 0;padding:1rem;background:rgba(244,244,245,.96);border-bottom:1px solid #d4d4d8;box-shadow:0 8px 18px -18px rgba(24,24,27,.65);backdrop-filter:blur(10px)}
 	      @media (min-width:1024px){.console-page-sticky-header{top:0;margin:-1.5rem -1.5rem 0;padding:1.5rem}}
 	      @media(max-width:639px){#collaborationDialog{border-radius:6px;padding:1rem}#collaborationDialogHeader{top:-1rem;margin:-1rem -1rem .75rem;padding:1rem;flex-wrap:wrap}}
-      .modal-panel{position:relative;background:#fff;border-radius:8px;width:min(96vw,880px);max-height:90vh;overflow:auto}
+	      .modal-panel{position:relative;background:#fff;border-radius:8px;width:min(96vw,880px);max-height:90vh;overflow:auto}
+	      #productsTable .product-status-cell .product-status-badge{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:.25rem .6rem;font-size:.72rem;font-weight:800}
+	      #productsTable .product-status-cell .product-status-badge::before{width:.45rem;height:.45rem;border-radius:999px;background:currentColor;content:""}
+	      #productsTable .product-status-cell .product-status-badge.is-active{border:1px solid #a7f3d0;background:#ecfdf5;color:#047857}
+	      #productsTable .product-status-cell .product-status-badge.is-inactive{border:1px solid #fecaca;background:#fef2f2;color:#b91c1c}
 	      @media(max-width:639px){
 	        #productsSection>[data-product-manager-panel="products"]>.flex{justify-content:stretch}
 	        #productsSection #newProductBtn{width:100%;min-height:2.75rem}
@@ -174,9 +178,6 @@
 	        #productsTable .product-stock-cell::before{content:"Stock"}
 	        #productsTable .product-price-cell{font-size:1.05rem;font-weight:800}
 	        #productsTable .product-status-cell{grid-area:status;border-top:1px solid #e4e4e7;padding-top:.65rem;padding-bottom:.65rem}
-	        #productsTable .product-status-cell .product-status-badge{display:inline-flex;border-radius:999px;padding:.25rem .6rem;font-size:.72rem;font-weight:800}
-	        #productsTable .product-status-cell .product-status-badge.is-active{border:1px solid #a7f3d0;background:#ecfdf5;color:#047857}
-	        #productsTable .product-status-cell .product-status-badge.is-hidden{border:1px solid #d4d4d8;background:#f4f4f5;color:#52525b}
 	        #ordersSection .console-page-sticky-header{gap:.5rem;padding:.55rem .75rem}
 	        #ordersSection .orders-header-layout{display:block}
 	        #ordersSection .orders-heading-copy{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:.25rem .6rem}
@@ -862,17 +863,17 @@
                 </div>
                 <div data-scale-panel="overview" role="tabpanel" class="space-y-4">
                   <div id="scaleOverviewKpis" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"></div>
-                  <div id="scaleOverviewCostKpis" class="grid gap-3 sm:grid-cols-2"></div>
+                  <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Product portfolio</h3><p class="mt-1 text-xs text-zinc-500">Product-level sold output, monthly revenue, dried-output allocation, capacity and launch timing.</p></div><div id="scaleOverviewCostKpis" class="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-4"></div></div>
                   <div class="grid gap-4 xl:grid-cols-2">
-                    <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Dried-larvae cost breakdown</h3><p class="mt-1 text-xs text-zinc-500">Separates cash conversion cost from the fully loaded manufacturing cost.</p></div><div id="scaleDriedCostBreakdown" class="divide-y text-sm"></div></div>
+                    <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Dried-larvae cost breakdown</h3><p class="mt-1 text-xs text-zinc-500">Separates cash conversion cost from the fully loaded manufacturing cost. Purple rows identify shared costs that are spread across production output.</p></div><div id="scaleDriedCostBreakdown" class="divide-y text-sm"></div></div>
                     <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Cost optimization scenarios</h3><p class="mt-1 text-xs text-zinc-500">Compares the current funded scale with improvement cases without changing saved assumptions.</p></div><div id="scaleCostOptimization" class="overflow-x-auto"></div></div>
                   </div>
                   <div class="panel overflow-hidden"><div class="flex flex-wrap items-start justify-between gap-2 border-b border-zinc-200 bg-zinc-50 px-4 py-3"><div><h3 class="font-extrabold">Dynamic scale-plan schematic</h3><p class="mt-1 text-xs text-zinc-500">Live material, equipment, people, site, utility, funding, and commercial flows.</p></div><div class="flex flex-wrap gap-2 text-xs"><span class="rounded-full bg-amber-100 px-2 py-1 font-bold text-amber-900">Inputs</span><span class="rounded-full bg-cyan-100 px-2 py-1 font-bold text-cyan-900">Production</span><span class="rounded-full bg-emerald-100 px-2 py-1 font-bold text-emerald-900">Outputs</span><span class="rounded-full bg-violet-100 px-2 py-1 font-bold text-violet-900">Resources</span></div></div><div id="scaleOverviewSchematic" class="overflow-x-auto bg-white p-3" aria-live="polite"></div></div>
                   <div class="space-y-4">
                     <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Investment return timeline</h3><p class="mt-1 text-xs text-zinc-500">Initial funding, ramp-up cash generation, break-even, and cumulative investor return.</p></div><div id="scaleInvestmentReturnTimeline" class="overflow-x-auto bg-white p-3"></div></div>
-                    <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">24-month financial growth timeline</h3><p class="mt-1 text-xs text-zinc-500">Revenue, expenses, EBITDA, and net profit as demand grows toward available output.</p></div><div id="scaleSalesGrowthChart" class="overflow-x-auto bg-white p-3"></div></div>
+                    <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">5-year financial growth timeline</h3><p class="mt-1 text-xs text-zinc-500">Revenue, expenses, EBITDA, and net profit as demand grows toward available output.</p></div><div id="scaleSalesGrowthChart" class="overflow-x-auto bg-white p-3"></div></div>
                   </div>
-                  <div class="panel overflow-hidden"><div class="flex items-center justify-between gap-4 border-b border-zinc-200 bg-zinc-50 px-4 py-3"><div><h3 class="font-extrabold">24-month dried larvae, frass and revenue timeline</h3><p class="mt-1 text-xs text-zinc-500">Toggle between sold kilograms and revenue for each output under the same operational ramp and predicted retail demand.</p></div><button id="scaleSalesOutputToggle" class="btn-soft shrink-0" type="button" aria-pressed="true">Show sold output</button></div><div id="scaleSalesOutputChart" class="overflow-x-auto bg-white p-3"></div></div>
+                  <div class="panel overflow-hidden"><div class="flex items-center justify-between gap-4 border-b border-zinc-200 bg-zinc-50 px-4 py-3"><div><h3 class="font-extrabold">5-year product output and revenue timeline</h3><p class="mt-1 text-xs text-zinc-500">Toggle between sold kilograms and revenue for unprocessed larvae, Protein Meal, Insect Oil and frass.</p></div><button id="scaleSalesOutputToggle" class="btn-soft shrink-0" type="button" aria-pressed="true">Show sold output</button></div><div id="scaleSalesOutputChart" class="overflow-x-auto bg-white p-3"></div></div>
                   <div id="scalePrimaryBottleneck" class="rounded-lg border p-4"></div>
                   <div class="grid gap-4 xl:grid-cols-2">
                     <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Affordable configuration</h3></div><div id="scaleConfiguration" class="divide-y text-sm"></div></div>
@@ -880,16 +881,16 @@
                   </div>
                 </div>
                 <div data-scale-panel="assumptions" role="tabpanel" class="hidden space-y-4">
-                  <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-950"><div><strong>Single source of truth.</strong> Changes here immediately update every capacity, staffing, investment, and financial result on this page.</div><button id="scalePlanningReset" class="btn-soft shrink-0" type="button">Reset assumptions</button></div>
-                  <form id="scaleAssumptionsForm" class="grid gap-4 xl:grid-cols-2"></form>
+                  <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Investment assumptions</h3><p class="mt-1 text-xs text-zinc-500">Set the available funding envelope and financing structure used throughout the plan.</p></div><div class="grid gap-4 p-4 lg:grid-cols-2"><label class="block"><span class="label">Available investment (€)</span><input id="scaleInvestmentInput" class="input mt-1 text-lg font-extrabold" type="number" min="0" step="1" inputmode="numeric"></label><label class="block"><span class="label">Investment structure</span><select id="scaleInvestmentType" class="input mt-1"><option value="equity">Equity investment</option><option value="loan">Term loan</option><option value="revenueShare">Revenue-share financing</option></select><span class="mt-2 block text-xs text-zinc-500">Select a structure to recalculate investor payments, the return timeline, and proposed terms.</span></label></div></div>
+                  <form id="scaleAssumptionsForm" class="space-y-4"></form>
                 </div>
                 <div data-scale-panel="investment" role="tabpanel" class="hidden space-y-4">
                   <div id="scaleInvestmentKpis" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"></div>
-                  <div class="panel p-4"><div class="grid gap-4 lg:grid-cols-2"><label class="block"><span class="label">Available investment (€)</span><input id="scaleInvestmentInput" class="input mt-1 text-lg font-extrabold" type="number" min="0" step="1" inputmode="numeric"></label><label class="block"><span class="label">Investment structure</span><select id="scaleInvestmentType" class="input mt-1"><option value="equity">Equity investment</option><option value="loan">Term loan</option><option value="revenueShare">Revenue-share financing</option></select><span class="mt-2 block text-xs text-zinc-500">Select a structure to recalculate investor payments, the return timeline, and proposed terms.</span></label></div></div>
                   <div id="scaleDecisionBanner" class="rounded-lg border p-4"></div>
                   <div id="scaleInvestmentTermsPlan" class="panel overflow-hidden"></div>
+                  <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Growth funded by retained profits</h3><p class="mt-1 text-xs text-zinc-500">Reserves a monthly share of earned net profit, accumulates it, and deploys the fund into the largest additional production scale it can support.</p></div><div id="scaleRetainedProfitGrowth" class="p-4"></div></div>
                   <div class="panel overflow-x-auto"><table class="w-full text-sm"><thead class="bg-zinc-50 text-left"><tr><th class="p-3">Investment component</th><th class="p-3 text-right">Quantity / basis</th><th class="p-3 text-right">Amount</th></tr></thead><tbody id="scaleInvestmentTable"></tbody></table></div>
-                  <div class="panel p-4"><h3 class="font-extrabold">Complete production-setup scenarios</h3><p class="mt-1 text-xs text-zinc-500">Each setup includes breeding capacity, feeding/grow-out space, trays and racks, harvesting, and matched drying capacity.</p><div id="scaleScenarioLadder" class="mt-3 overflow-x-auto"></div></div>
+                  <div class="panel p-4"><h3 class="font-extrabold">Complete production-setup scenarios</h3><p class="mt-1 text-xs text-zinc-500">Each setup includes breeding capacity, feeding/grow-out space, trays and racks, harvesting, and matched drying capacity. Select any affordable row to simulate a lower or higher plan.</p><div id="scaleScenarioLadder" class="mt-3 overflow-x-auto"></div></div>
                 </div>
                 <div data-scale-panel="capacity" role="tabpanel" class="hidden space-y-4">
                   <div id="scaleCapacityKpis" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"></div>
@@ -899,13 +900,14 @@
                 <div data-scale-panel="sales" role="tabpanel" class="hidden space-y-4">
                   <div id="scaleSalesActualsStatus" class="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-950">Loading the live GRUBZ product catalogue and current investment plan…</div>
                   <div id="scaleSalesKpis" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"></div>
-                  <div class="space-y-4"><div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Monthly retail sales requirements</h3><p class="mt-1 text-xs text-zinc-500">Kilograms of dried larvae and frass required together to cover operations and the selected investor payment.</p></div><div id="scaleSalesRequirements" class="divide-y text-sm"></div></div><div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">24-month sales prediction</h3><p class="mt-1 text-xs text-zinc-500">Dried-larvae and frass demand grow independently from their starting kilogram assumptions and are constrained by each output's available capacity.</p></div><div id="scaleSalesForecast" class="overflow-x-auto"></div></div></div>
+                  <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Dried-larvae product allocation</h3><p class="mt-1 text-xs text-zinc-500">Shows how dried output is split between unprocessed larvae, Protein Meal and Insect Oil. Products not yet started remain available as unprocessed dried larvae.</p></div><div id="scaleProductAllocation" class="divide-y text-sm"></div></div>
+                  <div class="space-y-4"><div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Monthly retail sales requirements</h3><p class="mt-1 text-xs text-zinc-500">Kilograms of dried larvae and frass required together to cover operations and the selected investor payment.</p></div><div id="scaleSalesRequirements" class="divide-y text-sm"></div></div><div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">5-year sales prediction</h3><p class="mt-1 text-xs text-zinc-500">Dried-larvae and frass demand grow independently from their starting kilogram assumptions and are constrained by each output's available capacity.</p></div><div id="scaleSalesForecast" class="overflow-x-auto"></div></div></div>
                   <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Real GRUBZ product requirements</h3><p class="mt-1 text-xs text-zinc-500">SKU-by-SKU capacity and sales required under the current production and investment plan.</p></div><div id="scaleSalesProductMix" class="overflow-x-auto"></div></div>
                   <div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Historical comparison · July to November</h3><p class="mt-1 text-xs text-zinc-500">Actual sales are shown for comparison and no longer overwrite the plan.</p></div><div id="scaleSalesActualMonths" class="overflow-x-auto"></div></div>
                 </div>
                 <div data-scale-panel="workforce" role="tabpanel" class="hidden space-y-4">
                   <div id="scaleWorkforceKpis" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"></div>
-                  <div class="grid gap-4 xl:grid-cols-2"><div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Monthly recurring costs</h3></div><div id="scaleRecurringCosts" class="divide-y text-sm"></div></div><div class="panel p-4"><h3 class="font-extrabold">Staffing calculation</h3><div id="scaleStaffingFormula" class="mt-3 space-y-2 text-sm"></div></div></div>
+                  <div class="grid gap-4 xl:grid-cols-2"><div class="panel overflow-hidden"><div class="border-b border-zinc-200 bg-zinc-50 px-4 py-3"><h3 class="font-extrabold">Monthly recurring costs</h3><p class="mt-1 text-xs text-zinc-500">Shared costs are highlighted because they are diluted across more output as the operation scales.</p></div><div id="scaleRecurringCosts" class="divide-y text-sm"></div></div><div class="panel p-4"><h3 class="font-extrabold">Staffing calculation</h3><div id="scaleStaffingFormula" class="mt-3 space-y-2 text-sm"></div></div></div>
                 </div>
                 <div data-scale-panel="site" role="tabpanel" class="hidden space-y-4">
                   <div id="scaleSiteKpis" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"></div>
@@ -2489,6 +2491,13 @@
                       <button class="btn-soft" type="button" data-boxnow-action="checkAddressDelivery">Check address</button>
                       <button class="btn-soft" type="button" data-boxnow-action="createOrderDelivery">Create order delivery</button>
                     </div>
+                    <div class="rounded-md border border-zinc-200 bg-zinc-50 p-3">
+                      <label class="label" for="boxNowDestinationLockerId">Find locker by ID</label>
+                      <div class="flex gap-2">
+                        <input id="boxNowDestinationLockerId" class="input min-w-0 flex-1" placeholder="Locker ID" autocomplete="off">
+                        <button class="btn-soft shrink-0" type="button" data-boxnow-action="findDestinationById">Find locker</button>
+                      </div>
+                    </div>
                     <div>
                       <label class="label" for="boxNowPlaygroundOrderId">Order ID for payload tests</label>
                       <input id="boxNowPlaygroundOrderId" class="input" placeholder="Order document ID">
@@ -3184,10 +3193,14 @@
 		                <div class="font-bold text-sm">BOX NOW locker</div>
 		                <button id="chooseManualBoxNowBtn" class="btn-soft text-sm" type="button">Choose locker</button>
 		              </div>
-		              <div id="manualBoxNowSummary" class="text-xs text-zinc-500">No locker selected.</div>
-		              <div class="grid sm:grid-cols-2 gap-2">
-		                <input id="manualBoxNowId" class="input" placeholder="Locker ID">
-		                <input id="manualBoxNowName" class="input" placeholder="Locker name">
+	              <div id="manualBoxNowSummary" class="text-xs text-zinc-500">No locker selected.</div>
+	              <div class="grid sm:grid-cols-2 gap-2">
+	                <div class="flex gap-2">
+	                  <input id="manualBoxNowId" class="input min-w-0 flex-1" placeholder="Locker ID">
+	                  <button id="findManualBoxNowBtn" class="btn-soft shrink-0 text-sm" type="button">Find</button>
+	                </div>
+	                <p id="manualBoxNowLookupMsg" class="self-center text-xs text-zinc-500" role="status" aria-live="polite"></p>
+	                <input id="manualBoxNowName" class="input" placeholder="Locker name">
 		                <input id="manualBoxNowAddressLine1" class="input sm:col-span-2" placeholder="Locker address line 1">
 		                <input id="manualBoxNowAddressLine2" class="input" placeholder="Address line 2">
 		                <input id="manualBoxNowPostalCode" class="input" placeholder="Postal code">
@@ -3512,6 +3525,7 @@
 	              <div class="flex gap-2">
 	                <input id="o_stripePaymentLink" class="input min-w-0 flex-1" type="url">
 	                <button id="copyOrderPaymentLinkBtn" class="btn-soft shrink-0" type="button">Copy link</button>
+	                <button id="emailOrderPaymentLinkBtn" class="btn shrink-0" type="button">Email link</button>
 	              </div>
 	              <div id="manualOrderPaymentLinkActions" class="mt-2 hidden grid grid-cols-2 gap-2">
 	                <button id="createManualTestPaymentLinkBtn" class="btn-soft" type="button">Create test link</button>
@@ -3593,6 +3607,23 @@
 	              </div>
 	            </div>
 	            <button id="sendFeedbackEmailBtn" class="btn-soft w-full" type="button">Preview &amp; send feedback request</button>
+	          </div>
+	        </section>
+	      </div>
+
+	      <div id="paymentLinkEmailPreviewModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="paymentLinkEmailPreviewTitle">
+	        <div class="modal-backdrop" data-close-modal="paymentLinkEmailPreviewModal"></div>
+	        <section class="modal-panel p-4 space-y-3">
+	          <div class="flex flex-wrap items-start justify-between gap-3">
+	            <div><h3 id="paymentLinkEmailPreviewTitle" class="font-extrabold text-lg">Stripe payment email preview</h3><p id="paymentLinkEmailPreviewRecipient" class="text-xs text-zinc-500"></p></div>
+	            <button id="closePaymentLinkEmailPreviewModal" class="btn-soft" type="button">Close</button>
+	          </div>
+	          <div><div class="label">Subject</div><div id="paymentLinkEmailPreviewSubject" class="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm font-semibold"></div></div>
+	          <iframe id="paymentLinkEmailPreviewFrame" class="h-[50vh] w-full rounded-md border border-zinc-200 bg-white" sandbox title="Stripe payment email preview"></iframe>
+	          <p id="paymentLinkEmailPreviewMsg" class="text-sm" role="status" aria-live="polite"></p>
+	          <div class="flex flex-wrap justify-end gap-2">
+	            <button id="testPaymentLinkEmailBtn" class="btn-soft" type="button">Test Email</button>
+	            <button id="sendPaymentLinkEmailBtn" class="btn" type="button">Send to customer</button>
 	          </div>
 	        </section>
 	      </div>
@@ -4715,8 +4746,16 @@
 	        reader.onerror = () => reject(new Error("Could not read image file."));
 	        reader.readAsDataURL(file);
 	      });
-	      const loadImageFromFile = file => new Promise((resolve, reject) => {
-	        const url = URL.createObjectURL(file);
+	      const loadImageFromFile = async file => {
+	        let bytes;
+	        try {
+	          bytes = await file.arrayBuffer();
+	        } catch (err) {
+	          throw new Error("The selected image changed before it could be read. Choose the image again and wait for it to be prepared.");
+	        }
+	        const snapshot = new Blob([bytes], { type:file.type || "application/octet-stream" });
+	        return new Promise((resolve, reject) => {
+	        const url = URL.createObjectURL(snapshot);
 	        const img = new Image();
 	        img.onload = () => {
 	          URL.revokeObjectURL(url);
@@ -4727,7 +4766,8 @@
 	          reject(new Error("Could not read this image. Use PNG, JPG, or WebP."));
 	        };
 	        img.src = url;
-	      });
+	        });
+	      };
 	      async function productImageDataUrl(file){
 	        const img = await loadImageFromFile(file);
 	        const maxSide = 1200;
@@ -4751,6 +4791,13 @@
 	        }
 	        throw new Error("The image could not be compressed below 450 KB. Choose a simpler or smaller image.");
 	      }
+	      const productImagePreparations = new WeakMap();
+	      const prepareProductImage = file => {
+	        if (!productImagePreparations.has(file)) {
+	          productImagePreparations.set(file, productImageDataUrl(file));
+	        }
+	        return productImagePreparations.get(file);
+	      };
       const boxNowRows = o => {
         const s = o?.shipping || {};
         const b = s.boxNow || {};
@@ -4913,7 +4960,8 @@
 		          !$("productModal").classList.contains("flex") &&
 		          !$("couponModal").classList.contains("flex") &&
 		          !$("manualOrderModal").classList.contains("flex") &&
-			          !$("orderModal").classList.contains("flex") &&
+		          !$("orderModal").classList.contains("flex") &&
+		          !$("paymentLinkEmailPreviewModal").classList.contains("flex") &&
 		          !$("orderNoteModal").classList.contains("flex") &&
 		          !$("customerModal").classList.contains("flex") &&
 		          !$("customerBoxNowModal").classList.contains("flex") &&
@@ -5170,7 +5218,8 @@
 	      $("closeProductModal").addEventListener("click", () => closeModal("productModal"));
 	      $("closeCouponModal").addEventListener("click", () => closeModal("couponModal"));
 	      $("closeCollaborationModal").addEventListener("click", () => closeModal("collaborationModal"));
-		      $("closeOrderModal").addEventListener("click", () => closeModal("orderModal"));
+	      $("closeOrderModal").addEventListener("click", () => closeModal("orderModal"));
+	      $("closePaymentLinkEmailPreviewModal").addEventListener("click", () => closeModal("paymentLinkEmailPreviewModal"));
 		      $("closeCustomerModal").addEventListener("click", () => closeModal("customerModal"));
 		      $("closeCustomerEmailHistoryModal").addEventListener("click", () => closeModal("customerEmailHistoryModal"));
 		      $("closeSubscriberNewsletterHistoryModal").addEventListener("click", () => closeModal("subscriberNewsletterHistoryModal"));
@@ -5189,6 +5238,7 @@
 	        closeModal("couponModal");
 	        closeModal("manualOrderModal");
 			        closeModal("orderModal");
+	        closeModal("paymentLinkEmailPreviewModal");
 	        closeModal("orderNoteModal");
 		        closeModal("customerModal");
 		        closeModal("customerEmailHistoryModal");
@@ -5333,10 +5383,11 @@
 	          if (section === "analytics") return Promise.all([loadAnalyticsOrders(), loadUxAnalytics(), loadFeedback()]);
 	          if (section === "scalePlanning") return Promise.all([loadAnalyticsOrders(),loadProducts()]).then(()=>publishScalePlanningRetailActuals());
 	          if (section === "orders") {
-	            const [ordersResult, settingsResult, chatResult] = await Promise.allSettled([
+	            const [ordersResult, settingsResult, chatResult, productsResult] = await Promise.allSettled([
 	              loadOrders(),
 	              loadSettings(),
 	              loadChatConversations(),
+	              loadProducts(),
 	            ]);
 	            if (ordersResult.status === "rejected") throw ordersResult.reason;
 	            if (settingsResult.status === "rejected") {
@@ -5344,6 +5395,9 @@
 	            }
 	            if (chatResult.status === "rejected") {
 	              console.warn("Order message indicators could not load", chatResult.reason);
+	            }
+	            if (productsResult.status === "rejected") {
+	              console.warn("Order product catalogue could not load", productsResult.reason);
 	            }
 	            return;
 	          }
@@ -6088,7 +6142,9 @@
 	          refreshPackingPresetSelects();
 	          return;
 	        }
-	        $("productsTable").innerHTML = products.map(p => `
+	        $("productsTable").innerHTML = products.map(p => {
+	          const isActive = p.active !== false;
+	          return `
 	          <tr class="hover:bg-zinc-50" data-product-id="${esc(p.id)}">
 	            <td class="product-image-cell p-3">
 	              ${p.image ? `<img class="thumb" src="${esc(imageSrc(p.image))}" alt="${esc(p.name || p.id)}">` : `<div class="thumb grid place-items-center text-xs text-zinc-400">No image</div>`}
@@ -6101,15 +6157,16 @@
 	              <div class="text-xs text-zinc-500">${esc(p.id)}</div>
             </td>
             <td class="product-price-cell p-3">${money(p.amount, p.currency)}</td>
-	            <td class="product-stock-cell p-3">${p.stock ?? ""}${p.allowBackorder ? `<div class="text-xs font-semibold text-amber-700">Backorders enabled</div>` : ""}</td>
+            <td class="product-stock-cell p-3">${p.stock ?? ""}${p.allowBackorder ? `<div class="text-xs font-semibold text-amber-700">Backorders enabled</div>` : ""}</td>
             <td class="product-status-cell p-3">
-              <span class="product-status-badge ${p.active ? "is-active" : "is-hidden"}">${p.active ? "Active" : "Hidden"}</span>
-              ${!p.active && productActivationMissingFields(p).length
+              <span class="product-status-badge ${isActive ? "is-active" : "is-inactive"}" aria-label="Product status: ${isActive ? "active" : "inactive"}">${isActive ? "Active" : "Inactive"}</span>
+              ${!isActive && productActivationMissingFields(p).length
                 ? `<div class="mt-1 max-w-[220px] text-xs text-amber-700">Missing: ${esc(productActivationMissingFields(p).join(", "))}</div>`
                 : ""}
             </td>
           </tr>
-        `).join("");
+        `;
+	        }).join("");
         refreshPackingPresetSelects();
       }
 
@@ -6216,6 +6273,22 @@
 	      }
 
 	      $("newProductBtn").addEventListener("click", () => openProduct({ active:false, currency:"eur", imageBg:"#f8f1eb" }));
+	      $("productEditorImagePanel").addEventListener("change", event => {
+	        const fileInput = event.target.closest("#p_uploadEn, #p_uploadEl");
+	        if (!fileInput) return;
+	        const file = fileInput.files && fileInput.files[0];
+	        if (!file) return;
+	        const imageLanguage = fileInput.id === "p_uploadEl" ? "el" : "en";
+	        setMsg("productMsg", `Preparing ${imageLanguage === "el" ? "Greek" : "English"} image...`);
+	        prepareProductImage(file).then(dataUrl => {
+	          if (fileInput.files && fileInput.files[0] === file) {
+	            const preparedBytes = Math.ceil((dataUrl.split(",")[1] || "").length * 3 / 4);
+	            setMsg("productMsg", `Image ready to upload (${Math.ceil(preparedBytes / 1024)} KB)`);
+	          }
+	        }).catch(err => {
+	          if (fileInput.files && fileInput.files[0] === file) setMsg("productMsg", err.message || "Image could not be prepared", false);
+	        });
+	      });
 	      $("productEditorImagePanel").addEventListener("click", async event => {
 	        const uploadButton = event.target.closest("[data-upload-product-image]");
 	        if (!uploadButton) return;
@@ -6229,7 +6302,7 @@
 	        try {
 	          uploadButton.disabled = true;
 	          setMsg("productMsg", "Preparing image...");
-	          const imageDataUrl = await productImageDataUrl(file);
+	          const imageDataUrl = await prepareProductImage(file);
 	          const preparedBytes = Math.ceil((imageDataUrl.split(",")[1] || "").length * 3 / 4);
 	          setMsg("productMsg", `Uploading optimized image (${Math.ceil(preparedBytes / 1024)} KB)...`);
 	          const data = await productAdminApi("/adminProductImage", { method:"POST", body: JSON.stringify({ productId:id, imageDataUrl, imageLanguage }) });
@@ -9954,6 +10027,9 @@
 	          body.radius = $("boxNowDestinationRadius").value.trim();
 	          body.requiredSize = $("boxNowDestinationSize").value;
 	        }
+	        if (action === "findDestinationById") {
+	          body.lockerId = $("boxNowDestinationLockerId").value.trim();
+	        }
 	        if (action === "buildOrderDeliveryPayload" || action === "createOrderDelivery") {
 	          body.orderId = $("boxNowPlaygroundOrderId").value.trim();
 	          body.paymentMode = $("boxNowPaymentMode")?.value === "auto" ? "" : $("boxNowPaymentMode")?.value || "";
@@ -11339,7 +11415,7 @@
 		      function fillCustomerBoxNowLocker(data = {}){
 		        const lockerId = boxNowMessageValue(data, ["boxnowLockerId", "lockerId", "locationId", "id"]);
 		        if (!lockerId) return false;
-		        setBoxNowLockerFields(activeBoxNowPickerTarget, {
+			        setBoxNowLockerFields(activeBoxNowPickerTarget, {
 		          id: lockerId,
 		          name: boxNowMessageValue(data, ["boxnowLockerName", "lockerName", "name", "title"]),
 		          postalCode: boxNowMessageValue(data, ["boxnowLockerPostalCode", "postalCode", "zip"]),
@@ -11348,10 +11424,11 @@
 		          lat: boxNowMessageValue(data, ["boxnowLockerLat", "lat", "latitude"]),
 		          lng: boxNowMessageValue(data, ["boxnowLockerLng", "lng", "lon", "longitude"]),
 		        });
-		        closeModal("customerBoxNowModal");
-		        setMsg(boxNowFields(activeBoxNowPickerTarget).messageId, "BOX NOW locker selected. Save to keep it.");
-		        return true;
-		      }
+			        closeModal("customerBoxNowModal");
+			        setMsg(boxNowFields(activeBoxNowPickerTarget).messageId, "BOX NOW locker selected. Save to keep it.");
+			        if (activeBoxNowPickerTarget === "manual") refreshManualShippingIfReady();
+			        return true;
+			      }
 
 	      function fillCustomer(customer){
 	        if (!customer) return;
@@ -11472,6 +11549,48 @@
 			        activeBoxNowPickerTarget = "manual";
 			        $("customerBoxNowFrame").src = customerBoxNowWidgetUrl("manual");
 			        openModal("customerBoxNowModal");
+			      });
+			      $("findManualBoxNowBtn").addEventListener("click", async () => {
+			        const button = $("findManualBoxNowBtn");
+			        const lookupMessage = $("manualBoxNowLookupMsg");
+			        const lockerId = $("manualBoxNowId").value.trim();
+			        if (!lockerId) {
+			          lookupMessage.className = "self-center text-xs text-red-600";
+			          lookupMessage.textContent = "Enter a locker ID first.";
+			          return;
+			        }
+			        button.disabled = true;
+			        button.textContent = "Finding…";
+			        lookupMessage.className = "self-center text-xs text-zinc-500";
+			        lookupMessage.textContent = `Finding locker ${lockerId}…`;
+			        try {
+			          const result = await api("/adminBoxNow", {
+			            method:"POST",
+			            body:JSON.stringify({ action:"findDestinationById", lockerId }),
+			          });
+			          if (result.found === false || !result.locker) {
+			            throw new Error(result.message || `BOX NOW locker ${lockerId} is not currently available for deliveries.`);
+			          }
+			          const locker = result.locker || {};
+			          setBoxNowLockerFields("manual", {
+			            id: String(locker.id ?? locker.locationId ?? lockerId),
+			            name: locker.name || locker.title || "",
+			            postalCode: locker.postalCode || locker.zip || "",
+			            addressLine1: locker.addressLine1 || locker.address || "",
+			            addressLine2: locker.addressLine2 || "",
+			            lat: locker.lat || locker.latitude || "",
+			            lng: locker.lng || locker.lon || locker.longitude || "",
+			          });
+			          lookupMessage.className = "self-center text-xs font-semibold text-emerald-700";
+			          lookupMessage.textContent = "Locker found and added.";
+			          await calculateManualOrderShipping();
+			        } catch (err) {
+			          lookupMessage.className = "self-center text-xs text-red-600";
+			          lookupMessage.textContent = err.message || "Locker lookup failed.";
+			        } finally {
+			          button.disabled = false;
+			          button.textContent = "Find";
+			        }
 			      });
 			      $("chooseOrderBoxNowBtn").addEventListener("click", () => {
 			        activeBoxNowPickerTarget = "order";
@@ -12912,6 +13031,29 @@
         }
       }
 
+      let manualShippingRefreshTimer = 0;
+      function refreshManualShippingIfReady(){
+        clearTimeout(manualShippingRefreshTimer);
+        const method = $("manualDeliveryMethod").value || "boxnow";
+        const ready = manualOrderRows().length > 0 && (
+          (method === "boxnow" && Boolean(boxNowLockerFromFields("manual").id)) ||
+          (method === "acs" && Boolean($("manualPostalCode").value.trim()))
+        );
+        if (!ready) {
+          $("manualShippingCents").value = "0";
+          $("manualShippingQuoteMsg").textContent = method === "boxnow"
+            ? "Choose or find a BOX NOW locker to calculate shipping."
+            : "Enter the delivery details, then calculate shipping.";
+          renderManualOrderItems();
+          return;
+        }
+        $("manualShippingCents").value = "0";
+        $("manualShippingQuoteMsg").className = "mt-1 text-xs text-zinc-500";
+        $("manualShippingQuoteMsg").textContent = "Shipping changed. Recalculating…";
+        renderManualOrderItems();
+        manualShippingRefreshTimer = setTimeout(() => calculateManualOrderShipping(), 250);
+      }
+
       function renderManualCustomerOptions(selectedKey = ""){
         const options = [...customers]
           .sort((a, b) => customerLabel(a).localeCompare(customerLabel(b)))
@@ -13000,7 +13142,18 @@
 	        `;
       }
 
-      function openManualOrder(){
+      async function openManualOrder(){
+        if (!products.length) {
+          const button = $("newManualOrderBtn");
+          button.disabled = true;
+          try {
+            await loadProducts();
+          } catch (err) {
+            setMsg("orderMsg", err.message || "Products could not be loaded for the new order.", false);
+          } finally {
+            button.disabled = false;
+          }
+        }
         const available = allOrderProducts();
         manualOrderItems = available.length ? [{ id: available[0].id, qty: 1 }] : [];
         manualOrderCustomerUid = "";
@@ -13148,10 +13301,72 @@
 	      setMsg("orderMsg", "The link is selected. Copy it with Ctrl/Cmd+C.");
 	    }
 	  });
+	  let paymentLinkPreviewOrderId = "";
+	  $("emailOrderPaymentLinkBtn").addEventListener("click", async () => {
+	    if (!selectedOrder) return setMsg("orderModalMsg", "Select an order first.", false);
+	    const recipient = String(selectedOrder.customer?.email || selectedOrder.customerEmail || "").trim();
+	    if (!recipient) return setMsg("orderModalMsg", "This order has no customer email address.", false);
+	    if (selectedOrder.stripeMode !== "live" || !String(selectedOrder.stripeSessionId || "").startsWith("cs_live_")) {
+	      return setMsg("orderModalMsg", "Only a live Stripe payment link can be emailed. Create a live link first.", false);
+	    }
+	    const button = $("emailOrderPaymentLinkBtn");
+	    try {
+	      button.disabled = true;
+	      button.textContent = "Loading…";
+	      setMsg("orderModalMsg", "Loading the payment email preview…");
+	      const result = await orderAdminApi("/adminOrders", {
+	        method:"POST",
+	        body:JSON.stringify({ action:"previewStripePaymentLinkEmail", id:selectedOrder.id }),
+	      });
+	      paymentLinkPreviewOrderId = selectedOrder.id;
+	      $("paymentLinkEmailPreviewRecipient").textContent = `To: ${result.preview.customerEmail} · BCC: info@grubz.gr`;
+	      $("paymentLinkEmailPreviewSubject").textContent = result.preview.message.subject || "";
+	      $("paymentLinkEmailPreviewFrame").srcdoc = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{margin:20px;font-family:Arial,Helvetica,sans-serif;color:#27272a}</style></head><body>${result.preview.message.html || ""}</body></html>`;
+	      $("paymentLinkEmailPreviewMsg").textContent = "";
+	      openModal("paymentLinkEmailPreviewModal");
+	    } catch (err) {
+	      setMsg("orderModalMsg", err.message || "Could not load the payment email preview.", false);
+	    } finally {
+	      button.textContent = "Email link";
+	      fillOrder(selectedOrder);
+	    }
+	  });
+	  async function sendPaymentLinkEmail(testOnly){
+	    if (!paymentLinkPreviewOrderId) return;
+	    const button = testOnly ? $("testPaymentLinkEmailBtn") : $("sendPaymentLinkEmailBtn");
+	    const originalText = testOnly ? "Test Email" : "Send to customer";
+	    try {
+	      button.disabled = true;
+	      button.textContent = "Sending…";
+	      $("paymentLinkEmailPreviewMsg").className = "text-sm";
+	      $("paymentLinkEmailPreviewMsg").textContent = testOnly ? "Sending test email to info@grubz.gr…" : "Sending payment link to the customer…";
+	      const result = await orderAdminApi("/adminOrders", {
+	        method:"POST",
+	        body:JSON.stringify({ action:"sendStripePaymentLinkEmail", id:paymentLinkPreviewOrderId, testOnly }),
+	      });
+	      if (result.paymentLinkEmail?.skipped) throw new Error("The email was not sent because email delivery is not configured.");
+	      $("paymentLinkEmailPreviewMsg").className = "text-sm text-emerald-700";
+	      $("paymentLinkEmailPreviewMsg").textContent = testOnly ? "Test email sent to info@grubz.gr." : `Payment link sent to ${result.paymentLinkEmail.recipient}.`;
+	      if (!testOnly) {
+	        await loadOrders();
+	        selectedOrder = orders.find(order => order.id === paymentLinkPreviewOrderId) || selectedOrder;
+	        fillOrder(selectedOrder);
+	        setMsg("orderMsg", `Payment link sent for ${orderNumber(selectedOrder)}.`);
+	      }
+	    } catch (err) {
+	      $("paymentLinkEmailPreviewMsg").className = "text-sm text-red-700";
+	      $("paymentLinkEmailPreviewMsg").textContent = err.message || "Could not send the payment link email.";
+	    } finally {
+	      button.disabled = false;
+	      button.textContent = originalText;
+	    }
+	  }
+	  $("testPaymentLinkEmailBtn").addEventListener("click", () => sendPaymentLinkEmail(true));
+	  $("sendPaymentLinkEmailBtn").addEventListener("click", () => sendPaymentLinkEmail(false));
       $("manualExistingCustomer").addEventListener("change", event => applyManualCustomer(event.target.value));
       $("manualDeliveryMethod").addEventListener("change", () => {
         updateManualDeliveryFields();
-        $("manualShippingQuoteMsg").textContent = "";
+        refreshManualShippingIfReady();
       });
 	  $("calculateManualShippingBtn").addEventListener("click", calculateManualOrderShipping);
       $("addOrderItemBtn").addEventListener("click", () => {
@@ -13188,6 +13403,7 @@
         if (!available.length) return setMsg("manualOrderMsg", "No products found.", false);
         manualOrderItems.push({ id: available[0].id, qty: 1 });
         renderManualOrderItems();
+        refreshManualShippingIfReady();
       });
       $("manualOrderItems").addEventListener("change", e => {
         const productSelect = e.target.closest("[data-manual-order-product]");
@@ -13201,6 +13417,7 @@
           if (manualOrderItems[index]) manualOrderItems[index].qty = Math.max(1, Math.round(Number(qtyInput.value || 1)));
         }
         renderManualOrderItems();
+        refreshManualShippingIfReady();
       });
       $("manualOrderItems").addEventListener("click", e => {
         const removeBtn = e.target.closest("[data-remove-manual-order-item]");
@@ -13208,6 +13425,7 @@
         const index = Number(removeBtn.dataset.removeManualOrderItem);
         manualOrderItems.splice(index, 1);
         renderManualOrderItems();
+        refreshManualShippingIfReady();
       });
 	      ["manualShippingCents", "manualDiscountCents", "manualDiscountPercent", "manualTotalOverrideCents"].forEach(id => {
 	        $(id).addEventListener("input", renderManualOrderItems);
@@ -13221,7 +13439,7 @@
           if (!items.length) return setMsg("manualOrderMsg", "Add at least one product.", false);
           const discountPercent = Number($("manualDiscountPercent").value || 0);
           if (!Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent > 100) return setMsg("manualOrderMsg", "Discount percentage must be between 0 and 100.", false);
-          setMsg("manualOrderMsg", "Creating new order...");
+          setMsg("manualOrderMsg", "Calculating shipping and creating new order...");
           const result = await orderAdminApi("/adminOrders", {
             method:"POST",
             body: JSON.stringify({
@@ -13582,6 +13800,14 @@
 	        setBoxNowLockerFields("order", o.shipping?.boxNow || {});
 	        $("o_stripePaymentLink").value = o.stripePaymentLink || o.paymentLink || "";
 	        $("copyOrderPaymentLinkBtn").disabled = !$("o_stripePaymentLink").value.trim();
+	        const canEmailPaymentLink = Boolean(
+	          $("o_stripePaymentLink").value.trim() &&
+	          String(o.customer?.email || o.customerEmail || "").trim() &&
+	          o.stripeMode === "live" &&
+	          String(o.stripeSessionId || "").startsWith("cs_live_") &&
+	          String(o.paymentStatus || "").toLowerCase() !== "paid"
+	        );
+	        $("emailOrderPaymentLinkBtn").disabled = !canEmailPaymentLink;
 	        $("manualOrderPaymentLinkActions").classList.toggle("hidden", o.manual !== true);
 	        const manualPaymentLinkDisabled = o.manual !== true || String(o.paymentStatus || "").toLowerCase() === "paid";
 	        $("createManualTestPaymentLinkBtn").disabled = manualPaymentLinkDisabled;

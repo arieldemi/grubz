@@ -16,7 +16,7 @@ test("Google Sheets snapshot contains every Scale Planning console tab", () => {
   }
 });
 
-test("Scenarios snapshot contains editable drivers and reconciled 24-month cash schedules", () => {
+test("Scenarios snapshot contains editable drivers and reconciled 5-year cash schedules", () => {
   const overrides = model.recommendedScenarioCases(model.DEFAULTS);
   overrides.conservative.frassSalesUtilization = 20;
   const snapshot = sheets.buildSnapshot(model, { ...model.DEFAULTS, scenarioCases:overrides }, null);
@@ -28,7 +28,7 @@ test("Scenarios snapshot contains editable drivers and reconciled 24-month cash 
   assert.equal(driver[2],20);
   assert.equal(driver[3],model.DEFAULTS.frassSalesUtilization);
   assert.equal(funding.length,4);
-  assert.equal(rows.slice(monthlyHeader+1).length,24);
+  assert.equal(rows.slice(monthlyHeader+1).length,60);
   assert.ok(rows.slice(monthlyHeader+1).every(row => row.length === 14));
   assert.ok(rows.slice(monthlyHeader+1,monthlyHeader+5).every(row => row[2] === 0 && row[3] === 0));
 });
@@ -39,9 +39,9 @@ test("Scale Ladder matches the model and never reports negative saleable output"
   const rows = snapshot.sheets["Scale Ladder"].slice(5);
   const result = model.calculate(values);
 
-  assert.equal(rows.length, 11);
+  assert.equal(rows.length, 20);
   assert.ok(rows.every(row => row[3] >= 0 && row[4] >= 0));
-  for (const units of [1,2,3,5,10]) {
+  for (const units of [1,2,3,5,10,20,50,100]) {
     const row = rows.find(item => item[0] === units);
     const expected = model.scenario(values, units);
     assert.equal(row[17], model.cashTimelineForOperation(values,expected).requiredCapital);
@@ -102,6 +102,32 @@ test("Overview production-cost KPI does not change with sale price", () => {
 
   assert.equal(metric(low)?.[1], metric(high)?.[1]);
   assert.equal(metric(low)?.[3], metric(high)?.[3]);
+});
+
+test("Overview includes Protein Meal and Insect Oil portfolio results", () => {
+  const values = { ...model.DEFAULTS, proteinMealEnabled:1, proteinMealAllocationPercent:25, insectOilEnabled:1, insectOilAllocationPercent:20, proteinMealStartMonth:7, insectOilStartMonth:10 };
+  const snapshot = sheets.buildSnapshot(model, values, null);
+  const rows = snapshot.sheets.Overview;
+  const proteinMeal = rows.find(row => row[0] === "Protein Meal");
+  const insectOil = rows.find(row => row[0] === "Insect Oil");
+
+  assert.equal(proteinMeal?.[1],"Included");
+  assert.ok(proteinMeal?.[2] > 0);
+  assert.match(proteinMeal?.[5],/starts month 7/);
+  assert.equal(insectOil?.[1],"Included");
+  assert.ok(insectOil?.[2] > 0);
+  assert.match(insectOil?.[5],/starts month 10/);
+});
+
+test("Overview marks excluded Dried larvae and Frass products", () => {
+  const snapshot = sheets.buildSnapshot(model,{ ...model.DEFAULTS,driedLarvaeEnabled:0,frassEnabled:0 },null);
+  const dried = snapshot.sheets.Overview.find(row=>row[0]==="Dried larvae");
+  const frass = snapshot.sheets.Overview.find(row=>row[0]==="Frass");
+
+  assert.equal(dried?.[1],"Excluded");
+  assert.equal(dried?.[2],0);
+  assert.equal(frass?.[1],"Excluded");
+  assert.equal(frass?.[2],0);
 });
 
 test("monthly recurring-cost display reconciles exactly to the model total", () => {
